@@ -1,6 +1,6 @@
-# Digital Garden & Portofolio Pribadi
+# Digital Museum & Portofolio Pribadi
 
-Website portofolio pribadi sekaligus **Digital Garden** modern yang dibangun dengan HTML5 murni, Tailwind CSS (via CDN), Vanilla JavaScript (ES6+ Modules), dan backend gratis berbasis Google Sheets, Google Drive, serta Google Apps Script.
+Website portofolio pribadi sekaligus **Digital Museum** modern yang dibangun dengan HTML5 murni, Tailwind CSS (via CDN), Vanilla JavaScript (ES6+ Modules), dan backend gratis berbasis Google Sheets, Google Drive, serta Google Apps Script.
 
 Repositori publik ini hanya berisi halaman antarmuka pembaca (`index.html`, `category.html`, `showcase.html`). Seluruh panel pengelola konten (CRUD) dan catatan privat (`is_private = true`) ditempatkan terpisah di sisi backend Google Apps Script (`Admin.html` via `HtmlService`).
 
@@ -23,7 +23,7 @@ Repositori publik ini hanya berisi halaman antarmuka pembaca (`index.html`, `cat
 
 ```text
 /
-├── index.html               # Halaman utama Digital Garden (publik)
+├── index.html               # Halaman utama Digital Museum (publik)
 ├── category.html            # Halaman filter kategori dinamis berbasis ?cat=... (publik)
 ├── showcase.html            # Halaman standalone khusus Recruiter (karya pilihan, CV & pendidikan)
 ├── sw.js                    # Service Worker untuk caching aset statis & dukungan offline
@@ -33,12 +33,13 @@ Repositori publik ini hanya berisi halaman antarmuka pembaca (`index.html`, `cat
 │   ├── config.js            # URL API backend, daftar kategori awal, helper sanitasi URL & tanggal
 │   ├── theme.js             # Pengelola pergantian Light Mode / Dark Mode
 │   ├── api.js               # Pengambilan data publik (?action=list) & cache localStorage
-│   ├── render.js            # Pembentuk kartu karya, navigasi kategori, daftar CV & showcase
+│   ├── profile-sections.js  # Pengubah tautan kontak (hyperlink) & perender riwayat CV/Tentang
+│   ├── render.js            # Pembentuk kartu karya, navigasi kategori, dan daftar showcase
 │   ├── modal.js             # Modal detail fleksibel (galeri foto, demo app, PDF Drive, mode baca)
 │   └── app.js               # Titik masuk inisialisasi halaman dan registrasi Service Worker
 ├── backend/
 │   ├── Code.gs              # REST API publik (doGet) + endpoint terproteksi Admin.html
-│   └── Admin.html           # Antarmuka pengelola CRUD, kompresi Canvas, profil, CV & catatan privat
+│   └── Admin.html           # Antarmuka pengelola di Apps Script (tidak perlu disimpan di repo publik)
 ├── README.md                # Panduan proyek, setup, dan deployment
 └── ARCHITECTURE.md          # Materi belajar arsitektur sistem, diagram alur, dan mekanisme cache
 ```
@@ -48,13 +49,13 @@ Repositori publik ini hanya berisi halaman antarmuka pembaca (`index.html`, `cat
 ## Panduan Setup Google Drive & Google Sheets
 
 ### 1. Siapkan Folder Google Drive
-1. Buka Google Drive dan buat folder khusus, misalnya `Digital_Garden_Assets`.
+1. Buka Google Drive dan buat folder khusus, misalnya `Digital_Museum_Assets`.
 2. Buka folder tersebut, lalu salin **Folder ID** dari address bar browser:
    `https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQrStUvWxYz`
    *(Bagian setelah `/folders/` adalah `DRIVE_FOLDER_ID` Anda)*.
 
 ### 2. Siapkan Google Sheets
-1. Buat Google Spreadsheet baru, misalnya `Digital_Garden_DB`.
+1. Buat Google Spreadsheet baru, misalnya `Digital_Museum_DB`.
 2. Anda boleh membiarkan spreadsheet kosong. Saat fungsi `setupProperties` dijalankan, `Code.gs` otomatis membuat empat sheet:
    - **`Karya`**: `ID`, `Tanggal`, `Judul`, `Kategori`, `Deskripsi`, `Link_File`, `Link_Demo`, `Tipe_Media`, `is_recruiter_pick`, `is_private`.
    - **`Profil`**: Tabel `Key` dan `Value` untuk menyimpan nama situs (`site_name`), foto profil (`avatar_url`), bio hero, teks bagian Tentang, teks Showcase, dan copyright footer.

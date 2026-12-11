@@ -6,8 +6,14 @@ import {
   parseLinkList,
   sanitizeImageUrl,
   sanitizeUrl,
-  toDriveDownloadUrl,
 } from './config.js';
+import {
+  renderAboutCvSection,
+  renderContactWithLinks,
+  renderRecruiterCvSection,
+} from './profile-sections.js';
+
+export { renderAboutCvSection, renderRecruiterCvSection };
 
 function isLikelyImageUrl(url) {
   if (!url) return false;
@@ -135,6 +141,11 @@ export function renderProfile(profile) {
       return;
     }
 
+    if (key === 'about_card_2_desc') {
+      renderContactWithLinks(el, profile[key]);
+      return;
+    }
+
     el.textContent = profile[key];
   });
 
@@ -143,7 +154,7 @@ export function renderProfile(profile) {
     if (path.endsWith('showcase.html')) {
       document.title = `Recruiter Showcase — ${profile.site_name}`;
     } else if (!path.endsWith('category.html')) {
-      document.title = `${profile.site_name} — Digital Garden & Portfolio`;
+      document.title = `${profile.site_name} — Digital Museum & Portfolio`;
     }
   }
 }
@@ -248,7 +259,7 @@ export function renderWorksGrid(container, works, onOpenDetail) {
     titleEl.textContent = work.judul;
 
     const excerptEl = document.createElement('p');
-    excerptEl.className = 'mt-2 text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e] line-clamp-3';
+    excerptEl.className = 'mt-2 text-sm leading-relaxed text-justify text-[#57534e] dark:text-[#a8a29e] line-clamp-3';
     excerptEl.textContent = extractExcerpt(work.deskripsi, 130);
 
     topContent.append(metaRow, titleEl, excerptEl);
@@ -342,7 +353,7 @@ export function renderShowcaseList(container, works, onOpenDetail) {
     title.textContent = work.judul;
 
     const desc = document.createElement('p');
-    desc.className = 'mt-2 text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]';
+    desc.className = 'mt-2 text-sm leading-relaxed text-justify text-[#57534e] dark:text-[#a8a29e]';
     desc.textContent = extractExcerpt(work.deskripsi, 210);
 
     header.append(meta, title, desc);
@@ -374,116 +385,4 @@ export function renderShowcaseList(container, works, onOpenDetail) {
     row.appendChild(content);
     container.appendChild(row);
   }
-}
-
-function renderCvColumn(container, entries, emptyText) {
-  if (!container) return;
-  container.innerHTML = '';
-
-  if (!entries || entries.length === 0) {
-    const empty = document.createElement('p');
-    empty.className = 'text-sm text-[#78716c] dark:text-[#a8a29e]';
-    empty.textContent = emptyText;
-    container.appendChild(empty);
-    return;
-  }
-
-  for (const item of entries) {
-    const row = document.createElement('article');
-    row.className = 'pb-5 border-b border-[#e5e2dc] dark:border-[#2a2a26] last:border-b-0 last:pb-0';
-
-    if (item.periode_tahun) {
-      const period = document.createElement('p');
-      period.className = 'text-xs font-mono-tabular text-[#78716c] dark:text-[#a8a29e]';
-      period.textContent = item.periode_tahun;
-      row.appendChild(period);
-    }
-
-    const role = document.createElement('h4');
-    role.className = 'mt-1 font-editorial text-base sm:text-lg font-semibold text-[#141413] dark:text-[#f4f3ee]';
-    role.textContent = item.gelar_posisi;
-
-    const org = document.createElement('p');
-    org.className = 'mt-0.5 text-sm font-medium text-[#1d4ed8] dark:text-[#60a5fa]';
-    org.textContent = item.institusi_perusahaan;
-
-    row.append(role, org);
-
-    if (item.deskripsi_singkat) {
-      const desc = document.createElement('p');
-      desc.className = 'mt-2 text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]';
-      desc.textContent = item.deskripsi_singkat;
-      row.appendChild(desc);
-    }
-
-    container.appendChild(row);
-  }
-}
-
-function sortCvLatestFirst(entries) {
-  const score = (period) => {
-    const s = String(period || '').toLowerCase();
-    if (/sekarang|present|saat ini|aktif/.test(s)) return 9999;
-    const years = s.match(/\d{4}/g);
-    return years ? Math.max(...years.map(Number)) : 0;
-  };
-  return [...(entries || [])].sort((a, b) => score(b.periode_tahun) - score(a.periode_tahun));
-}
-
-export function renderRecruiterCvSection(cvEntries, cvDriveUrl) {
-  const sorted = sortCvLatestFirst(cvEntries);
-  const expList = sorted.filter((e) => e.tipe === 'Pengalaman Kerja');
-  const eduList = sorted.filter((e) => e.tipe === 'Pendidikan').slice(0, 1);
-
-  renderCvColumn(
-    document.getElementById('cv-experience-list'),
-    expList,
-    'Belum ada data pengalaman kerja.'
-  );
-  renderCvColumn(
-    document.getElementById('cv-education-list'),
-    eduList,
-    'Belum ada data pendidikan terakhir.'
-  );
-
-  const downloadBtn = document.getElementById('download-cv-btn');
-  const emptyHint = document.getElementById('cv-empty-hint');
-  const safeDownloadUrl = toDriveDownloadUrl(cvDriveUrl || '');
-
-  if (downloadBtn && emptyHint) {
-    if (safeDownloadUrl) {
-      downloadBtn.href = safeDownloadUrl;
-      downloadBtn.classList.remove('hidden');
-      emptyHint.classList.add('hidden');
-    } else {
-      downloadBtn.removeAttribute('href');
-      downloadBtn.classList.add('hidden');
-      emptyHint.classList.remove('hidden');
-    }
-  }
-}
-
-export function renderAboutCvSection(cvEntries) {
-  const sorted = sortCvLatestFirst(cvEntries);
-  const eduList = sorted.filter((e) => e.tipe === 'Pendidikan');
-  const trainingList = sorted.filter((e) => /pelatihan|sertifikasi|kursus|bootcamp/i.test(e.tipe));
-  const expList = sorted.filter(
-    (e) => e.tipe !== 'Pendidikan' && !/pelatihan|sertifikasi|kursus|bootcamp/i.test(e.tipe)
-  );
-
-  renderCvColumn(
-    document.getElementById('about-education-list'),
-    eduList,
-    'Belum ada data riwayat pendidikan.'
-  );
-  renderCvColumn(
-    document.getElementById('about-training-list'),
-    trainingList,
-    'Belum ada data pelatihan atau sertifikasi.'
-  );
-  renderCvColumn(
-    document.getElementById('about-experience-list'),
-    expList,
-    'Belum ada data pengalaman kerja atau organisasi.'
-  );
 }

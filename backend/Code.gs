@@ -1,5 +1,5 @@
 /**
- * Digital Garden & Portfolio Backend (Google Apps Script)
+ * Digital Museum & Portfolio Backend (Google Apps Script)
  * Layanan:
  * 1. Public REST API (doGet ?action=list) -> hanya mengirim data is_private = false, profil, Profil_CV, & cv_drive_url.
  * 2. Private Admin Web UI (doGet tanpa ?action=list) -> menyajikan Admin.html via HtmlService,
@@ -20,20 +20,20 @@ var CV_HEADERS = [
 ];
 var DEFAULT_PROFILE_ROWS = [
   ['site_name', 'Fellix Adebayo'],
-  ['hero_kicker', 'Digital Garden & Arsip Karya'],
+  ['hero_kicker', "Fellix's Digital Museum"],
   ['hero_headline', 'Merawat ide menjadi sistem web, antarmuka, dan catatan terbuka.'],
   ['hero_bio', 'Ruang dokumentasi hidup tempat saya menyimpan proyek pengembangan web, aplikasi internal, eksplorasi desain visual, pengalaman organisasi, serta esai teknis yang terus bertumbuh seiring waktu.'],
   ['avatar_url', './src/assets/images/avatar_fellix_adebayo.png'],
-  ['about_title', 'Tentang Taman Digital Ini'],
+  ['about_title', "Tentang Fellix's Digital Museum"],
   ['about_desc', 'Dibangun tanpa dependensi framework berat agar tetap cepat, mudah dirawat, dan dapat diakses langsung sebagai situs statis di GitHub Pages dengan Google Sheets dan Google Drive sebagai repositori konten pribadi.'],
   ['about_card_1_title', '01. Fokus Rekayasa & Desain'],
   ['about_card_1_desc', 'Menjembatani arsitektur kode yang bersih dengan tipografi editorial yang nyaman dibaca di berbagai ukuran layar.'],
-  ['about_card_2_title', '02. Kurasi Khusus Rekruter'],
-  ['about_card_2_desc', 'Setiap karya unggulan ditandai secara selektif dan dirangkum dalam halaman Recruiter Showcase yang siap dibagikan.'],
+  ['about_card_2_title', 'Hubungi Saya'],
+  ['about_card_2_desc', 'Email: fellixadebayo@gmail.com'],
   ['showcase_kicker', 'Ringkasan Kurasi Untuk Rekruter'],
   ['showcase_title', 'Karya Pilihan & Dampak Utama'],
   ['showcase_desc', 'Halaman ringkas ini menghimpun proyek pilihan lintas disiplin tanpa perlu menelusuri seluruh arsip situs. Klik setiap entri untuk melihat dokumentasi, tautan demo, atau pratinjau dokumen.'],
-  ['footer_text', 'Fellix Adebayo — Digital Garden & Portofolio Pribadi'],
+  ['footer_text', 'Fellix Adebayo — Digital Museum & Portofolio Pribadi'],
 ];
 var DEFAULT_CV_ROWS = [
   ['cv_exp_01', 'Pengalaman Kerja', 'Studio Produk Digital Nusantara', 'Frontend & Product Engineer', '2024 – Sekarang', 'Merancang antarmuka aplikasi web berkinerja tinggi, sistem desain lintas tim, serta alur kerja internal berbasis API ringan.'],
@@ -233,7 +233,7 @@ function doGet(e) {
     }
 
     return HtmlService.createHtmlOutputFromFile('Admin')
-      .setTitle('Panel Pengelola & Catatan Privat — Digital Garden')
+      .setTitle('Panel Pengelola & Catatan Privat — Digital Museum')
       .addMetaTag('viewport', 'width=device-width, initial-scale=1');
   } catch (err) {
     return jsonResponse_({ status: 'error', message: err.message || String(err) });

@@ -21,7 +21,7 @@ export const CONFIG = {
     'Kepanitiaan dan Organisasi':
       'Kepemimpinan acara, manajemen tim lintas divisi, dan dokumentasi program komunitas.',
     Writing:
-      'Esai teknis, catatan pembelajaran Digital Garden, dan rangkuman riset terbuka.',
+      'Esai teknis, catatan pembelajaran Digital Museum, dan rangkuman riset terbuka.',
   },
 
   MEDIA_TYPE_LABELS: {
@@ -49,25 +49,24 @@ export const CONFIG = {
 
 export const DEFAULT_PROFILE = {
   site_name: 'Fellix Adebayo',
-  hero_kicker: 'Digital Garden & Arsip Karya',
+  hero_kicker: "Fellix's Digital Museum",
   hero_headline: 'Merawat ide menjadi sistem web, antarmuka, dan catatan terbuka.',
   hero_bio:
     'Ruang dokumentasi hidup tempat saya menyimpan proyek pengembangan web, aplikasi internal, eksplorasi desain visual, pengalaman organisasi, serta esai teknis yang terus bertumbuh seiring waktu.',
   avatar_url: './src/assets/images/avatar_fellix_adebayo.png',
-  about_title: 'Tentang Taman Digital Ini',
+  about_title: "Tentang Fellix's Digital Museum",
   about_desc:
     'Dibangun tanpa dependensi framework berat agar tetap cepat, mudah dirawat, dan dapat diakses langsung sebagai situs statis di GitHub Pages dengan Google Sheets dan Google Drive sebagai repositori konten pribadi.',
   about_card_1_title: '01. Fokus Rekayasa & Desain',
   about_card_1_desc:
     'Menjembatani arsitektur kode yang bersih dengan tipografi editorial yang nyaman dibaca di berbagai ukuran layar.',
-  about_card_2_title: '02. Kurasi Khusus Rekruter',
-  about_card_2_desc:
-    'Setiap karya unggulan ditandai secara selektif dan dirangkum dalam halaman Recruiter Showcase yang siap dibagikan.',
+  about_card_2_title: 'Hubungi Saya',
+  about_card_2_desc: 'Email: fellixadebayo@gmail.com',
   showcase_kicker: 'Ringkasan Kurasi Untuk Rekruter',
   showcase_title: 'Karya Pilihan & Dampak Utama',
   showcase_desc:
     'Halaman ringkas ini menghimpun proyek pilihan lintas disiplin tanpa perlu menelusuri seluruh arsip situs. Klik setiap entri untuk melihat dokumentasi, tautan demo, atau pratinjau dokumen.',
-  footer_text: 'Fellix Adebayo — Digital Garden & Portofolio Pribadi',
+  footer_text: 'Fellix Adebayo — Digital Museum & Portofolio Pribadi',
 };
 
 export const SEED_CV = [
@@ -180,10 +179,10 @@ export const SEED_WORKS = [
   {
     id: 'work_2026_05',
     tanggal: '2026-07-21',
-    judul: 'Mengapa Situs Portofolio Modern Sebaiknya Bersifat Seperti Taman Digital',
+    judul: 'Mengapa Situs Portofolio Modern Sebaiknya Bersifat Seperti Digital Museum',
     kategori: 'Writing',
     deskripsi:
-      'Portofolio tradisional sering kali terasa seperti museum statis: hanya menampilkan karya yang sudah selesai sempurna, lalu dilupakan selama bertahun-tahun.\n\n## Dari Galeri Statis ke Taman Digital\nKonsep Digital Garden mengajak kita memperlakukan situs pribadi sebagai ruang belajar yang hidup. Catatan tidak harus menunggu sempurna untuk dipublikasikan, melainkan dirawat, diperbarui, dan ditautkan dengan proyek nyata.\n\n## Tiga Prinsip yang Saya Terapkan\n- Dokumentasikan proses berpikir di balik keputusan teknis, bukan hanya hasil akhir.\n- Susun arsip berdasarkan topik sehingga pembaca mudah menelusuri pola minat Anda.\n- Jaga arsitektur tetap sederhana agar Anda betah menulis dan memperbarui isi kapan saja.\n\n```js\n// Kesederhanaan arsitektur menjaga konsistensi berkarya\nconst gardenPrinciple = "Tulis untuk dirimu di masa depan, bagikan untuk orang lain";\n```\n\nDengan memisahkan lapisan tampilan statis dan penyimpanan terstruktur di Google Sheets, tidak ada lagi hambatan teknis saat ingin menambahkan catatan baru.',
+      'Portofolio tradisional sering kali terasa seperti arsip kaku yang ditinggalkan selama bertahun-tahun.\n\n## Dari Galeri Statis ke Digital Museum\nKonsep Digital Museum mengajak kita memperlakukan situs pribadi sebagai ruang pameran hidup yang terus dirawat. Catatan dan proyek dikurasi, diperbarui, dan ditautkan lintas disiplin.\n\n## Tiga Prinsip yang Saya Terapkan\n- Dokumentasikan proses berpikir di balik keputusan teknis, bukan hanya hasil akhir.\n- Susun arsip berdasarkan topik sehingga pembaca mudah menelusuri pola minat Anda.\n- Jaga arsitektur tetap sederhana agar Anda betah menulis dan memperbarui isi kapan saja.\n\n```js\n// Kesederhanaan arsitektur menjaga konsistensi berkarya\nconst museumPrinciple = "Tulis untuk dirimu di masa depan, bagikan untuk orang lain";\n```\n\nDengan memisahkan lapisan tampilan statis dan penyimpanan terstruktur di Google Sheets, tidak ada lagi hambatan teknis saat ingin menambahkan catatan baru.',
     link_file: '',
     link_demo: '',
     tipe_media: 'article',

@@ -113,7 +113,7 @@ function updateCategoryHeader(activeCat) {
     if (titleEl) titleEl.textContent = 'Semua Kategori';
     if (descEl) {
       descEl.textContent =
-        'Jelajahi seluruh proyek, dokumen, dan catatan terbuka dari semua kategori Digital Garden.';
+        'Jelajahi seluruh proyek, dokumen, dan catatan terbuka dari semua kategori Digital Museum.';
     }
     sepEl?.classList.add('hidden');
     crumbEl?.classList.add('hidden');
@@ -149,17 +149,7 @@ function renderShowcaseView() {
 
 async function refreshWorks(forceRefresh = false) {
   try {
-    const result = await loadWorks({
-      forceRefresh,
-      onBackgroundUpdate: (freshItems, freshProfile, freshCv, freshCvUrl) => {
-        allWorks = freshItems;
-        if (freshProfile) currentProfile = freshProfile;
-        if (Array.isArray(freshCv)) currentCvEntries = freshCv;
-        if (typeof freshCvUrl === 'string') currentCvDriveUrl = freshCvUrl;
-        currentSource = 'remote';
-        applyFiltersAndRender();
-      },
-    });
+    const result = await loadWorks({ forceRefresh });
     allWorks = result.items;
     if (result.profile) currentProfile = result.profile;
     if (Array.isArray(result.cvEntries)) currentCvEntries = result.cvEntries;
@@ -167,10 +157,13 @@ async function refreshWorks(forceRefresh = false) {
     currentSource = result.source;
     applyFiltersAndRender();
   } catch (err) {
+    applyFiltersAndRender();
     const countEl = document.getElementById('works-result-count') || document.getElementById('showcase-count');
     if (countEl) {
       countEl.textContent = `Gagal memuat data: ${err.message}`;
     }
+  } finally {
+    document.documentElement.classList.remove('dg-hydrating');
   }
 }
 

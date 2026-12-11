@@ -89,7 +89,16 @@ html.dark body {
   transform: translateY(0) scale(1);
 }
 
-/* Comfortable long-form article typography inside Digital Garden reading mode */
+/* Pre-hydration fade to prevent flashing stale fallback profile text */
+html.dg-hydrating [data-profile] {
+  opacity: 0;
+}
+
+[data-profile] {
+  transition: opacity 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Comfortable long-form article typography inside Digital Museum reading mode */
 .prose-garden {
   max-width: 68ch;
   line-height: 1.75;
@@ -118,6 +127,7 @@ html.dark body {
 .prose-garden p {
   margin-bottom: 1.1rem;
   color: var(--text-secondary);
+  text-align: justify;
 }
 
 .prose-garden ul {

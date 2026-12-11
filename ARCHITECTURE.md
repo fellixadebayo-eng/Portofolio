@@ -111,6 +111,7 @@ Seluruh skrip JavaScript dan backend dipecah menjadi berkas-berkas kecil di bawa
 | `js/config.js` | Konstanta, kategori awal, validasi URL aman | Mengubah URL backend atau daftar kategori cukup dari satu tempat. |
 | `js/theme.js` | Logika Light / Dark Mode | Tidak tercampur dengan logika pengambilan data atau kartu UI. |
 | `js/api.js` | Komunikasi API publik & cache `localStorage` | Mudah mengganti sumber data di masa depan tanpa menyentuh HTML. |
+| `js/profile-sections.js` | Hyperlink kontak otomatis & blok riwayat CV | Menjaga perenderan riwayat pendidikan, pelatihan, dan pengalaman tetap terpisah. |
 | `js/render.js` | Membangun elemen DOM kartu & navigasi aman | Jika tata letak kartu berubah, file API dan modal tidak perlu disentuh. |
 | `js/modal.js` | Pratinjau galeri, demo, PDF, dan pembaca artikel | Mendukung berbagai tipe media baru secara modular. |
 | `js/app.js` | Penghubung event halaman & registrasi `sw.js` | Alur startup tiap halaman terbaca jelas dari atas ke bawah. |

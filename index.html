@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Fellix Adebayo — Digital Museum & Portfolio</title>
+    <title>Fellix Adebayo — Digital Museum &amp; Portfolio</title>
     <meta
       name="description"
-      content="Website portofolio pribadi dan Digital Museumminimalis berbasis HTML5, Tailwind CSS, Vanilla JS, dan Google Apps Script."
+      content="Website portofolio pribadi dan Digital Museum minimalis berbasis HTML5, Tailwind CSS, Vanilla JS, dan Google Apps Script."
     />
-    <meta property="og:title" content="Fellix Adebayo — Digital Museum & Portfolio" />
+    <meta property="og:title" content="Fellix Adebayo — Digital Museum &amp; Portfolio" />
     <meta
       property="og:description"
-      content="Website portofolio pribadi dan Digital Museumminimalis berbasis HTML5, Tailwind CSS, Vanilla JS, dan Google Apps Script."
+      content="Website portofolio pribadi dan Digital Museum minimalis berbasis HTML5, Tailwind CSS, Vanilla JS, dan Google Apps Script."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -31,6 +31,10 @@
           if (saved === 'dark' || (!saved && prefersDark)) {
             document.documentElement.classList.add('dark');
           }
+          document.documentElement.classList.add('dg-hydrating');
+          setTimeout(function () {
+            document.documentElement.classList.remove('dg-hydrating');
+          }, 5500);
         } catch (e) {}
       })();
     </script>
@@ -61,9 +65,7 @@
           href="./index.html"
           data-profile="site_name"
           class="font-editorial text-lg sm:text-xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee] whitespace-nowrap shrink-0"
-        >
-          Fellix Adebayo
-        </a>
+        >&nbsp;</a>
 
         <!-- Zone 2: Concise single-line navigation links -->
         <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6 text-sm font-medium text-[#57534e] dark:text-[#a8a29e]">
@@ -81,20 +83,14 @@
           </a>
         </nav>
 
-        <!-- Zone 3: Single primary action -->
-        <div class="flex items-center gap-3 shrink-0">
-          <a
-            href="./showcase.html"
-            class="inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#1d4ed8] hover:bg-[#1e40af] dark:bg-[#3b82f6] dark:hover:bg-[#2563eb] text-white transition-colors whitespace-nowrap shrink-0"
-          >
-            Showcase Rekruter
-          </a>
+        <!-- Mobile menu trigger (desktop nav remains single-line centered/right) -->
+        <div class="flex items-center gap-3 shrink-0 md:hidden">
           <button
             type="button"
             id="mobile-menu-btn"
             aria-label="Buka menu navigasi"
             aria-expanded="false"
-            class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] text-[#141413] dark:text-[#f4f3ee]"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] text-[#141413] dark:text-[#f4f3ee]"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
@@ -108,7 +104,7 @@
         <div class="flex flex-col gap-2 text-sm font-medium">
           <a href="./index.html" class="py-2 text-[#141413] dark:text-[#f4f3ee]">Beranda</a>
           <a href="./category.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Semua Kategori</a>
-          <a href="./showcase.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Showcase Rekruter</a>
+          <a href="./showcase.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Recruiter</a>
           <a href="#tentang" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Tentang</a>
         </div>
       </nav>
@@ -120,15 +116,9 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           <div class="lg:col-span-7 flex flex-col justify-between">
             <div>
-              <p data-profile="hero_kicker" class="text-xs sm:text-sm font-medium text-[#1d4ed8] dark:text-[#60a5fa] mb-3">
-               Fellix's Digital Museum
-              </p>
-              <h1 data-profile="hero_headline" class="font-editorial headline-balance text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.12] text-[#141413] dark:text-[#f4f3ee]">
-               There is too much thing to share. And I want to share it with You!
-              </h1>
-              <p data-profile="hero_bio" class="mt-5 text-base sm:text-[17px] leading-relaxed text-[#57534e] dark:text-[#a8a29e] max-w-2xl">
-                Hai, aku Fellix Adebayo. Seorang pria kelahiran tahun 2000, yang kebetulan punya banyak hobi (yang skillnya biasa-biasa aja). Nice to meet you here! Enjoy the tour!
-              </p>
+              <p data-profile="hero_kicker" class="text-xs sm:text-sm font-medium text-[#1d4ed8] dark:text-[#60a5fa] mb-3 min-h-[1.25rem]"></p>
+              <h1 data-profile="hero_headline" class="font-editorial headline-balance text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.12] text-[#141413] dark:text-[#f4f3ee] min-h-[4rem]"></h1>
+              <p data-profile="hero_bio" class="mt-5 text-base sm:text-[17px] leading-relaxed text-justify text-[#57534e] dark:text-[#a8a29e] max-w-2xl min-h-[3.5rem]"></p>
             </div>
 
             <div class="mt-8 flex flex-wrap items-center gap-4">
@@ -163,8 +153,8 @@
             <div class="h-full min-h-[280px] sm:min-h-[340px] rounded-2xl overflow-hidden border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#f3f1ec] dark:bg-[#161614]">
               <img
                 data-profile="avatar_url"
-                src="./src/assets/images/avatar_fellix_adebayo.png"
-                alt="Potret studio Fellix Adebayo, pengembang perangkat lunak dan desainer"
+                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                alt="Potret profil"
                 class="w-full h-full object-cover object-top"
                 loading="eager"
                 referrerpolicy="no-referrer"
@@ -260,30 +250,18 @@
         <div id="works-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </section>
 
-      <!-- About & Digital MuseumPhilosophy Section -->
+      <!-- About & Digital Museum Section -->
       <section id="tentang" class="border-t border-[#e5e2dc] dark:border-[#2a2a26] bg-[#f3f1ec]/40 dark:bg-[#161614]/40">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-            <div class="lg:col-span-5">
-              <h2 data-profile="about_title" class="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee]">
-                Tentang Taman Digital Ini
-              </h2>
-              <p data-profile="about_desc" class="mt-3 text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]">
-                Dibangun tanpa dependensi framework berat agar tetap cepat, mudah dirawat, dan dapat diakses langsung sebagai situs statis di GitHub Pages dengan Google Sheets dan Google Drive sebagai repositori konten pribadi.
-              </p>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div class="lg:col-span-7">
+              <h2 data-profile="about_title" class="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee]"></h2>
+              <p data-profile="about_desc" class="mt-3 text-sm leading-relaxed text-justify text-[#57534e] dark:text-[#a8a29e]"></p>
             </div>
-            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div class="lg:col-span-5">
               <div class="p-6 rounded-xl border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#161614]">
-                <h3 data-profile="about_card_1_title" class="font-semibold text-base text-[#141413] dark:text-[#f4f3ee]">01. Fokus Rekayasa &amp; Desain</h3>
-                <p data-profile="about_card_1_desc" class="mt-2 text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]">
-                  Menjembatani arsitektur kode yang bersih dengan tipografi editorial yang nyaman dibaca di berbagai ukuran layar.
-                </p>
-              </div>
-              <div class="p-6 rounded-xl border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#161614]">
-                <h3 data-profile="about_card_2_title" class="font-semibold text-base text-[#141413] dark:text-[#f4f3ee]">02. Kurasi Khusus Rekruter</h3>
-                <p data-profile="about_card_2_desc" class="mt-2 text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]">
-                  Setiap karya unggulan ditandai secara selektif dan dirangkum dalam halaman Recruiter Showcase yang siap dibagikan.
-                </p>
+                <h3 data-profile="about_card_2_title" class="font-semibold text-base text-[#141413] dark:text-[#f4f3ee]"></h3>
+                <p data-profile="about_card_2_desc" class="mt-2 text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]"></p>
               </div>
             </div>
           </div>
@@ -327,11 +305,11 @@
     <!-- Quiet Public Footer -->
     <footer class="border-t border-[#e5e2dc] dark:border-[#2a2a26] no-print">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#78716c] dark:text-[#a8a29e]">
-        <p data-profile="footer_text">Fellix Adebayo — Digital Museum&amp; Portofolio Pribadi</p>
+        <p data-profile="footer_text"></p>
         <div class="flex flex-wrap items-center gap-5">
           <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>
           <a href="./category.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Kategori</a>
-          <a href="./showcase.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Recruiter Showcase</a>
+          <a href="./showcase.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Recruiter</a>
         </div>
       </div>
     </footer>

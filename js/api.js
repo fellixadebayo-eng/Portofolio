@@ -139,9 +139,11 @@ export function clearCache() {
 }
 
 /**
- * Mengambil karya publik, profil situs, Profil_CV, dan cv_drive_url dengan pola Stale-While-Revalidate.
+ * Mengambil karya publik, profil situs, Profil_CV, dan cv_drive_url dengan pola Network-First.
+ * Data terbaru dari Google Apps Script langsung dimuat agar perubahan Backoffice langsung tampil,
+ * sementara localStorage dipakai sebagai cadangan cepat saat offline atau koneksi melambat.
  */
-export async function loadWorks({ forceRefresh = false, onBackgroundUpdate = null } = {}) {
+export async function loadWorks({ forceRefresh = false } = {}) {
   const apiUrl = getApiUrl();
 
   if (!apiUrl) {
@@ -152,55 +154,55 @@ export async function loadWorks({ forceRefresh = false, onBackgroundUpdate = nul
     return { items: seeded, profile, cvEntries, cvDriveUrl: '', source: 'local' };
   }
 
-  const cachedWorks = !forceRefresh ? getCachedWorks() : null;
-  const cachedProfile = !forceRefresh ? getCachedProfile() : null;
-  const cachedCv = !forceRefresh ? getCachedCvEntries() : null;
-  const cachedCvUrl = !forceRefresh ? getCachedCvUrl() : '';
-
   const fetchRemote = async () => {
     const url = `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}action=list&_t=${Date.now()}`;
-    const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-    if (!res.ok) throw new Error(`Gagal memuat data (${res.status})`);
-    const json = await res.json();
-    if (json.status !== 'success' || !Array.isArray(json.data)) {
-      throw new Error(json.message || 'Format respons backend tidak sesuai.');
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 5000) : null;
+    try {
+      const res = await fetch(url, {
+        method: 'GET',
+        redirect: 'follow',
+        cache: 'no-store',
+        signal: controller ? controller.signal : undefined,
+      });
+      if (!res.ok) throw new Error(`Gagal memuat data (${res.status})`);
+      const json = await res.json();
+      if (json.status !== 'success' || !Array.isArray(json.data)) {
+        throw new Error(json.message || 'Format respons backend tidak sesuai.');
+      }
+      const freshWorks = sortWorksDesc(filterPublicOnly(json.data.map(normalizeWork)));
+      const freshProfile = normalizeProfile(json.profile);
+      const freshCv = Array.isArray(json.cv_entries) ? json.cv_entries.map(normalizeCvEntry) : [];
+      const freshCvUrl = sanitizeUrl(String(json.cv_drive_url || ''));
+      saveCache(freshWorks, freshProfile, freshCv, freshCvUrl);
+      return { items: freshWorks, profile: freshProfile, cvEntries: freshCv, cvDriveUrl: freshCvUrl };
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
-    const freshWorks = sortWorksDesc(filterPublicOnly(json.data.map(normalizeWork)));
-    const freshProfile = normalizeProfile(json.profile);
-    const freshCv = Array.isArray(json.cv_entries) ? json.cv_entries.map(normalizeCvEntry) : [];
-    const freshCvUrl = sanitizeUrl(String(json.cv_drive_url || ''));
-    saveCache(freshWorks, freshProfile, freshCv, freshCvUrl);
-    return { items: freshWorks, profile: freshProfile, cvEntries: freshCv, cvDriveUrl: freshCvUrl };
   };
 
-  if (cachedWorks && cachedWorks.length > 0) {
-    const fallbackProfile = cachedProfile || normalizeProfile(DEFAULT_PROFILE);
-    const fallbackCv = cachedCv || [];
-    fetchRemote()
-      .then((fresh) => {
-        const changed =
-          JSON.stringify(fresh.items) !== JSON.stringify(cachedWorks) ||
-          JSON.stringify(fresh.profile) !== JSON.stringify(fallbackProfile) ||
-          JSON.stringify(fresh.cvEntries) !== JSON.stringify(fallbackCv) ||
-          fresh.cvDriveUrl !== cachedCvUrl;
-        if (onBackgroundUpdate && changed) {
-          onBackgroundUpdate(fresh.items, fresh.profile, fresh.cvEntries, fresh.cvDriveUrl);
-        }
-      })
-      .catch((err) => {
-        console.warn('Pembaruan latar belakang dilewati:', err.message);
-      });
-    return {
-      items: cachedWorks,
-      profile: fallbackProfile,
-      cvEntries: fallbackCv,
-      cvDriveUrl: cachedCvUrl,
-      source: 'cache',
-    };
+  try {
+    const fresh = await fetchRemote();
+    return { ...fresh, source: 'remote' };
+  } catch (err) {
+    if (!forceRefresh) {
+      const cachedWorks = getCachedWorks();
+      const cachedProfile = getCachedProfile();
+      const cachedCv = getCachedCvEntries();
+      const cachedCvUrl = getCachedCvUrl();
+      if (cachedWorks && cachedProfile) {
+        console.warn('Menggunakan cache lokal sementara:', err.message);
+        return {
+          items: cachedWorks,
+          profile: cachedProfile,
+          cvEntries: cachedCv || [],
+          cvDriveUrl: cachedCvUrl,
+          source: 'cache',
+        };
+      }
+    }
+    throw err;
   }
-
-  const fresh = await fetchRemote();
-  return { ...fresh, source: 'remote' };
 }
 
 export function extractAllCategories(items) {

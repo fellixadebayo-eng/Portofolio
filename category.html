@@ -6,7 +6,7 @@
     <title>Kategori Karya — Fellix Adebayo</title>
     <meta
       name="description"
-      content="Jelajahi karya dan catatan berdasarkan kategori spesifik di Digital Garden Fellix Adebayo."
+      content="Jelajahi karya dan catatan berdasarkan kategori spesifik di Digital Museum Fellix Adebayo."
     />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,6 +24,10 @@
           if (saved === 'dark' || (!saved && prefersDark)) {
             document.documentElement.classList.add('dark');
           }
+          document.documentElement.classList.add('dg-hydrating');
+          setTimeout(function () {
+            document.documentElement.classList.remove('dg-hydrating');
+          }, 5500);
         } catch (e) {}
       })();
     </script>
@@ -52,9 +56,7 @@
           href="./index.html"
           data-profile="site_name"
           class="font-editorial text-lg sm:text-xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee] whitespace-nowrap shrink-0"
-        >
-          Fellix Adebayo
-        </a>
+        >&nbsp;</a>
 
         <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6 text-sm font-medium text-[#57534e] dark:text-[#a8a29e]">
           <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
@@ -71,19 +73,13 @@
           </a>
         </nav>
 
-        <div class="flex items-center gap-3 shrink-0">
-          <a
-            href="./showcase.html"
-            class="inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#1d4ed8] hover:bg-[#1e40af] dark:bg-[#3b82f6] dark:hover:bg-[#2563eb] text-white transition-colors whitespace-nowrap shrink-0"
-          >
-            Showcase Rekruter
-          </a>
+        <div class="flex items-center gap-3 shrink-0 md:hidden">
           <button
             type="button"
             id="mobile-menu-btn"
             aria-label="Buka menu navigasi"
             aria-expanded="false"
-            class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] text-[#141413] dark:text-[#f4f3ee]"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] text-[#141413] dark:text-[#f4f3ee]"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
@@ -96,7 +92,7 @@
         <div class="flex flex-col gap-2 text-sm font-medium">
           <a href="./index.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Beranda</a>
           <a href="./category.html" class="py-2 text-[#141413] dark:text-[#f4f3ee]">Semua Kategori</a>
-          <a href="./showcase.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Showcase Rekruter</a>
+          <a href="./showcase.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Recruiter</a>
           <a href="./index.html#tentang" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Tentang</a>
         </div>
       </nav>
@@ -190,11 +186,11 @@
 
     <footer class="border-t border-[#e5e2dc] dark:border-[#2a2a26] no-print">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#78716c] dark:text-[#a8a29e]">
-        <p data-profile="footer_text">Fellix Adebayo — Digital Garden &amp; Portofolio Pribadi</p>
+        <p data-profile="footer_text"></p>
         <div class="flex flex-wrap items-center gap-5">
           <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>
           <a href="./category.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Kategori</a>
-          <a href="./showcase.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Recruiter Showcase</a>
+          <a href="./showcase.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Recruiter</a>
         </div>
       </div>
     </footer>
