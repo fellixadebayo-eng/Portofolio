@@ -1,10 +1,11 @@
-const CACHE_NAME = 'dg-static-v1.8';
+const CACHE_NAME = 'dg-static-v2.0';
 
 const SHELL_ASSETS = [
   './',
   './index.html',
   './category.html',
   './showcase.html',
+  './private.html',
   './css/styles.css',
   './js/config.js',
   './js/theme.js',
@@ -13,6 +14,7 @@ const SHELL_ASSETS = [
   './js/render.js',
   './js/modal.js',
   './js/app.js',
+  './js/private.js',
 ];
 
 self.addEventListener('install', (event) => {

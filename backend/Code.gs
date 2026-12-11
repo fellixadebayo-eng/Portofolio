@@ -59,18 +59,10 @@ function ensureSheet_(name, headers, seedRows) {
   return sheet;
 }
 
-function getOrCreateSheet_() {
-  return ensureSheet_(getConfig_().sheetName, HEADERS, null);
-}
-function getOrCreateProfileSheet_() {
-  return ensureSheet_(PROFILE_SHEET_NAME, ['Key', 'Value'], getDefaultProfileRows_());
-}
-function getOrCreateCvSheet_() {
-  return ensureSheet_(CV_SHEET_NAME, CV_HEADERS, getDefaultCvRows_());
-}
-function getOrCreateSettingsSheet_() {
-  return ensureSheet_(SETTINGS_SHEET_NAME, ['Kunci', 'Nilai'], [['cv_drive_url', '']]);
-}
+function getOrCreateSheet_() { return ensureSheet_(getConfig_().sheetName, HEADERS, null); }
+function getOrCreateProfileSheet_() { return ensureSheet_(PROFILE_SHEET_NAME, ['Key', 'Value'], getDefaultProfileRows_()); }
+function getOrCreateCvSheet_() { return ensureSheet_(CV_SHEET_NAME, CV_HEADERS, getDefaultCvRows_()); }
+function getOrCreateSettingsSheet_() { return ensureSheet_(SETTINGS_SHEET_NAME, ['Kunci', 'Nilai'], [['cv_drive_url', '']]); }
 
 function readProfile_() {
   var values = getOrCreateProfileSheet_().getDataRange().getValues();
@@ -94,17 +86,10 @@ function readSettings_() {
 }
 
 function ensureCvHeaders_(sheet) {
-  if (sheet.getLastColumn() < CV_HEADERS.length) {
-    sheet.getRange(1, 1, 1, CV_HEADERS.length).setValues([CV_HEADERS]);
-  }
+  if (sheet.getLastColumn() < CV_HEADERS.length) sheet.getRange(1, 1, 1, CV_HEADERS.length).setValues([CV_HEADERS]);
 }
-
-function isTrainingType_(tipe) {
-  return /pelatihan|sertifikasi|course|kursus|bootcamp/i.test(tipe || '');
-}
-function isSkillType_(tipe) {
-  return /^skills?$/i.test(tipe || '');
-}
+function isTrainingType_(tipe) { return /pelatihan|sertifikasi|course|kursus|bootcamp/i.test(tipe || ''); }
+function isSkillType_(tipe) { return /^skills?$/i.test(tipe || ''); }
 
 function readCvRows_() {
   var sheet = getOrCreateCvSheet_();
@@ -156,14 +141,11 @@ function getConfig_() {
     ownerEmail: props.getProperty('OWNER_EMAIL') || DEFAULT_OWNER_EMAIL,
     driveFolderId: props.getProperty('DRIVE_FOLDER_ID') || '',
     adminKey: props.getProperty('ADMIN_KEY') || props.getProperty('ADMIN_PIN') || '',
+    privatePassword: props.getProperty('PRIVATE_PASSWORD') || '',
     tokenSecret: secret,
   };
 }
-
-function jsonResponse_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
-
+function jsonResponse_(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
 function constantTimeEqual_(a, b) {
   var strA = String(a || ''), strB = String(b || '');
   if (strA.length !== strB.length) return false;
@@ -171,23 +153,21 @@ function constantTimeEqual_(a, b) {
   for (var i = 0; i < strA.length; i++) diff |= strA.charCodeAt(i) ^ strB.charCodeAt(i);
   return diff === 0;
 }
-
-function signToken_(expiryMs, secret) {
-  var sigBytes = Utilities.computeHmacSha256Signature(String(expiryMs), secret);
-  var sigHex = sigBytes.map(function (b) {
+function signToken_(expiryMs, secret, scope) {
+  var payload = (scope || 'admin') + ':' + String(expiryMs);
+  var sigHex = Utilities.computeHmacSha256Signature(payload, secret).map(function (b) {
     var v = (b < 0 ? b + 256 : b).toString(16);
     return v.length === 1 ? '0' + v : v;
   }).join('');
   return expiryMs + '.' + sigHex;
 }
-
-function verifyToken_(token) {
+function verifyToken_(token, scope) {
   if (!token || typeof token !== 'string') return false;
   var parts = token.split('.');
   if (parts.length !== 2) return false;
   var expiryMs = Number(parts[0]);
   if (!expiryMs || Date.now() > expiryMs) return false;
-  return constantTimeEqual_(token, signToken_(expiryMs, getConfig_().tokenSecret));
+  return constantTimeEqual_(token, signToken_(expiryMs, getConfig_().tokenSecret, scope || 'admin'));
 }
 
 function checkOwnerIdentity_() {
@@ -259,29 +239,49 @@ function doGet(e) {
   }
 }
 
-/* ==========================================================================
-   Fungsi Server-Side untuk Admin.html (dipanggil via google.script.run)
-   ========================================================================== */
+function doPost(e) {
+  try {
+    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    var action = String(body.action || '');
+    var privateRows = function () { return readAllRows_().filter(function (item) { return item.is_private === true; }); };
+    if (action === 'private_login') {
+      var cache = CacheService.getScriptCache();
+      var fails = Number(cache.get('priv_fail_cnt') || '0');
+      if (fails >= 5) return jsonResponse_({ status: 'error', message: 'Terlalu banyak percobaan gagal. Tunggu 5 menit.' });
+      var cfg = getConfig_();
+      var expected = cfg.privatePassword || cfg.adminKey;
+      if (!expected || expected === 'GANTI_KUNCI_ADMIN_RAHASIA') {
+        return jsonResponse_({ status: 'error', message: 'PRIVATE_PASSWORD atau ADMIN_KEY belum diatur di Apps Script.' });
+      }
+      if (!constantTimeEqual_(String(body.password || '').trim(), expected)) {
+        cache.put('priv_fail_cnt', String(fails + 1), 300);
+        return jsonResponse_({ status: 'error', message: 'Kata sandi halaman privat tidak valid.' });
+      }
+      cache.remove('priv_fail_cnt');
+      return jsonResponse_({ status: 'success', token: signToken_(Date.now() + 2 * 60 * 60 * 1000, cfg.tokenSecret, 'priv'), data: privateRows() });
+    }
+    if (action === 'private_list') {
+      if (!verifyToken_(body.token, 'priv')) return jsonResponse_({ status: 'error', message: 'Sesi kedaluwarsa. Silakan masukkan kata sandi ulang.' });
+      return jsonResponse_({ status: 'success', data: privateRows() });
+    }
+    return jsonResponse_({ status: 'error', message: 'Aksi tidak dikenal.' });
+  } catch (err) {
+    return jsonResponse_({ status: 'error', message: err.message || String(err) });
+  }
+}
 
 function adminLogin(adminKey) {
   var identity = checkOwnerIdentity_();
   if (!identity.allowed) throw new Error('Akun Google Anda tidak memiliki izin akses.');
   var cfg = getConfig_();
-  if (!cfg.adminKey || cfg.adminKey === 'GANTI_KUNCI_ADMIN_RAHASIA') {
-    throw new Error('ADMIN_KEY belum diatur di Script Properties Apps Script.');
-  }
-  if (!constantTimeEqual_(String(adminKey || '').trim(), cfg.adminKey)) {
-    throw new Error('Kunci rahasia ADMIN_KEY tidak valid.');
-  }
-  var expiry = Date.now() + 12 * 60 * 60 * 1000;
-  return { status: 'success', token: signToken_(expiry, cfg.tokenSecret), ownerEmail: cfg.ownerEmail };
+  if (!cfg.adminKey || cfg.adminKey === 'GANTI_KUNCI_ADMIN_RAHASIA') throw new Error('ADMIN_KEY belum diatur di Script Properties Apps Script.');
+  if (!constantTimeEqual_(String(adminKey || '').trim(), cfg.adminKey)) throw new Error('Kunci rahasia ADMIN_KEY tidak valid.');
+  return { status: 'success', token: signToken_(Date.now() + 12 * 60 * 60 * 1000, cfg.tokenSecret, 'admin'), ownerEmail: cfg.ownerEmail };
 }
 
 function requireAdmin_(token) {
   var identity = checkOwnerIdentity_();
-  if (!identity.allowed || !verifyToken_(token)) {
-    throw new Error('Sesi tidak valid atau telah kedaluwarsa. Silakan masuk ulang.');
-  }
+  if (!identity.allowed || !verifyToken_(token, 'admin')) throw new Error('Sesi tidak valid atau telah kedaluwarsa. Silakan masuk ulang.');
 }
 
 function adminListAll(token) {

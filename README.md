@@ -13,6 +13,7 @@ Repositori publik ini hanya berisi halaman antarmuka pembaca (`index.html`, `cat
   - `index.html`: Ringkasan profil, statistik arsip, navigasi kategori dinamis, pencarian cepat (*live search*), dan daftar karya terbaru.
   - `category.html`: Halaman arsip dinamis berdasarkan parameter URL (`?cat=Design`, `?cat=Web%20Developer`, dan kategori baru lainnya).
   - `showcase.html`: Tampilan terisolasi khusus rekruter yang menampilkan karya pilihan (`is_recruiter_pick = true`), ringkasan CV lengkap (**Pengalaman Kerja**, **Pengalaman Organisasi**, **Pendidikan**, **Sertifikasi/Pelatihan/Course**, dan **Skills**), serta tombol **Unduh CV (PDF)** tanpa distraksi menu kategori atau kotak pencarian.
+  - `private.html`: Halaman khusus pemilik untuk membaca entri privat (`is_private = true`) yang dilindungi kata sandi dan diverifikasi langsung di server Apps Script (`doPost`).
 - **Mode Terang & Gelap**: Dukungan Dark/Light Mode otomatis yang tersimpan di `localStorage`.
 - **Caching Cepat & Offline-Ready**: Kombinasi Service Worker (`sw.js`) untuk aset statis dan `localStorage` (*Stale-While-Revalidate*) untuk data karya, profil situs, `Profil_CV`, dan link CV.
 - **Panel Pengelola, Profil, CV & Kompresi Gambar Otomatis di Backend**: Dikelola langsung dari Web App Google Apps Script (`backend/Admin.html`), diamankan dengan verifikasi akun pemilik (`OWNER_EMAIL`) dan kunci rahasia (`ADMIN_KEY`). Foto yang diunggah otomatis dikompresi di browser via HTML5 Canvas (maksimal 1400px, WebP/JPEG kualitas 0.8) sebelum dikirim ke Google Drive.
@@ -26,6 +27,7 @@ Repositori publik ini hanya berisi halaman antarmuka pembaca (`index.html`, `cat
 ├── index.html               # Halaman utama Digital Museum (publik)
 ├── category.html            # Halaman filter kategori dinamis berbasis ?cat=... (publik)
 ├── showcase.html            # Halaman standalone khusus Recruiter (karya pilihan, CV & pendidikan)
+├── private.html             # Halaman catatan & karya privat ber-password (verifikasi server)
 ├── sw.js                    # Service Worker untuk caching aset statis & dukungan offline
 ├── css/
 │   └── styles.css           # Gaya tipografi editorial, variabel Light/Dark, mode baca & cetak
@@ -36,9 +38,10 @@ Repositori publik ini hanya berisi halaman antarmuka pembaca (`index.html`, `cat
 │   ├── profile-sections.js  # Pengubah tautan kontak (hyperlink) & perender riwayat CV/Tentang
 │   ├── render.js            # Pembentuk kartu karya, navigasi kategori, dan daftar showcase
 │   ├── modal.js             # Modal detail fleksibel (galeri foto, demo app, PDF Drive, mode baca)
+│   ├── private.js           # Autentikasi dan tampilan daftar catatan privat di private.html
 │   └── app.js               # Titik masuk inisialisasi halaman dan registrasi Service Worker
 ├── backend/
-│   ├── Code.gs              # REST API publik (doGet) + endpoint terproteksi Admin.html
+│   ├── Code.gs              # REST API publik (doGet), API privat (doPost), & endpoint Admin.html
 │   ├── SeedData.gs          # Data CV preset Fellix 2025 & fungsi syncCvPresetToSheets
 │   └── Admin.html           # Antarmuka pengelola di Apps Script (tidak perlu disimpan di repo publik)
 ├── README.md                # Panduan proyek, setup, dan deployment
@@ -77,6 +80,7 @@ Repositori publik ini hanya berisi halaman antarmuka pembaca (`index.html`, `cat
    - `OWNER_EMAIL` : `fellixadebayo@gmail.com`
    - `DRIVE_FOLDER_ID` : `<ID Folder Google Drive Anda>`
    - `ADMIN_KEY` : `<Kunci rahasia pilihan Anda, minimal 8 karakter>`
+   - `PRIVATE_PASSWORD` *(opsional)* : `<Sandi khusus Halaman Privat jika ingin dibedakan dari ADMIN_KEY>`
 6. Kembali ke tab **Editor**, pilih fungsi `setupProperties` pada dropdown toolbar atas, lalu klik **Run** satu kali untuk membuat empat sheet beserta header Google Sheets dan `TOKEN_SECRET`. Izinkan akses Sheets dan Drive saat diminta.
 7. Klik **Deploy > New deployment** di kanan atas:
    - **Select type**: `Web app`

@@ -77,12 +77,40 @@
           <a href="./category.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
             Kategori
           </a>
-          <a href="./showcase.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
-            Recruiter
-          </a>
-          <a href="#tentang" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
-            Tentang
-          </a>
+          <div class="relative" id="header-access-dropdown">
+            <button
+              type="button"
+              id="header-dropdown-btn"
+              aria-expanded="false"
+              aria-haspopup="true"
+              class="inline-flex items-center gap-1.5 hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>Halaman Khusus</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div
+              id="header-dropdown-menu"
+              role="menu"
+              class="hidden absolute right-0 mt-2 w-48 py-1.5 rounded-xl border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#161614] shadow-lg z-40"
+            >
+              <a
+                href="./showcase.html"
+                role="menuitem"
+                class="block px-4 py-2 text-sm text-[#141413] dark:text-[#f4f3ee] hover:bg-[#f3f1ec] dark:hover:bg-[#22221f] transition-colors"
+              >
+                Halaman Rekruter
+              </a>
+              <a
+                href="./private.html"
+                role="menuitem"
+                class="block px-4 py-2 text-sm text-[#141413] dark:text-[#f4f3ee] hover:bg-[#f3f1ec] dark:hover:bg-[#22221f] transition-colors"
+              >
+                Halaman Privat
+              </a>
+            </div>
+          </div>
         </nav>
 
         <!-- Mobile menu trigger (desktop nav remains single-line centered/right) -->
@@ -106,8 +134,8 @@
         <div class="flex flex-col gap-2 text-sm font-medium">
           <a href="./index.html" class="py-2 text-[#141413] dark:text-[#f4f3ee]">Beranda</a>
           <a href="./category.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Semua Kategori</a>
-          <a href="./showcase.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Recruiter</a>
-          <a href="#tentang" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Tentang</a>
+          <a href="./showcase.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Halaman Rekruter</a>
+          <a href="./private.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Halaman Privat</a>
         </div>
       </nav>
     </header>
@@ -278,7 +306,8 @@
         <div class="flex flex-wrap items-center gap-5">
           <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>
           <a href="./category.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Kategori</a>
-          <a href="./showcase.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Recruiter</a>
+          <a href="./showcase.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Halaman Rekruter</a>
+          <a href="./private.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Halaman Privat</a>
         </div>
       </div>
     </footer>

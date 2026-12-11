@@ -312,13 +312,4 @@ export function renderRecruiterCvSection(cvEntries, cvDriveUrl) {
     headerDownloadBtn.setAttribute('rel', 'noopener noreferrer');
     headerDownloadBtn.onclick = null;
   }
-
-  const downloadBtn = document.getElementById('download-cv-btn');
-  const emptyHint = document.getElementById('cv-empty-hint');
-
-  if (downloadBtn && emptyHint) {
-    downloadBtn.href = safeDownloadUrl;
-    downloadBtn.classList.remove('hidden');
-    emptyHint.classList.add('hidden');
-  }
 }

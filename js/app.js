@@ -40,6 +40,33 @@ function wireMobileMenu() {
   });
 }
 
+function wireHeaderDropdown() {
+  const btn = document.getElementById('header-dropdown-btn');
+  const menu = document.getElementById('header-dropdown-menu');
+  const wrap = document.getElementById('header-access-dropdown');
+  if (!btn || !menu || !wrap) return;
+
+  const closeMenu = () => {
+    menu.classList.add('hidden');
+    btn.setAttribute('aria-expanded', 'false');
+  };
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const willOpen = menu.classList.contains('hidden');
+    menu.classList.toggle('hidden', !willOpen);
+    btn.setAttribute('aria-expanded', String(willOpen));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!wrap.contains(e.target)) closeMenu();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMenu();
+  });
+}
+
 function registerServiceWorker() {
   if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {
@@ -177,6 +204,7 @@ async function refreshWorks(forceRefresh = false) {
 function init() {
   initThemeToggle();
   wireMobileMenu();
+  wireHeaderDropdown();
   registerServiceWorker();
 
   const searchInput = document.getElementById('live-search-input');

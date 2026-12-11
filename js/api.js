@@ -8,7 +8,7 @@ import {
   sanitizeUrl,
 } from './config.js';
 
-function normalizeWork(raw) {
+export function normalizeWork(raw) {
   return {
     id: String(raw.id || raw.ID || `work_${Date.now()}`),
     tanggal: String(raw.tanggal || raw.Tanggal || new Date().toISOString().slice(0, 10)).slice(0, 10),

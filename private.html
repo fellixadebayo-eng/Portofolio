@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Halaman Privat — Fellix Adebayo</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('dg_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              editorial: ['Fraunces', 'Georgia', 'serif'],
+              sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#faf9f6] text-[#141413] dark:bg-[#0d0d0c] dark:text-[#f4f3ee] selection:bg-blue-600 selection:text-white">
+    <header class="sticky top-0 z-30 border-b border-[#e5e2dc] dark:border-[#2a2a26] bg-[#faf9f6]/95 dark:bg-[#0d0d0c]/95 backdrop-blur-sm no-print">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        <a
+          href="./index.html"
+          data-profile="site_name"
+          class="font-editorial text-lg sm:text-xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee] whitespace-nowrap shrink-0"
+        >Fellix Adebayo</a>
+
+        <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6 text-sm font-medium text-[#57534e] dark:text-[#a8a29e]">
+          <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
+            Beranda
+          </a>
+          <a href="./category.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
+            Kategori
+          </a>
+          <div class="relative" id="header-access-dropdown">
+            <button
+              type="button"
+              id="header-dropdown-btn"
+              aria-expanded="false"
+              aria-haspopup="true"
+              class="inline-flex items-center gap-1.5 text-[#141413] dark:text-[#f4f3ee] underline underline-offset-4 decoration-1 transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>Halaman Khusus</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div
+              id="header-dropdown-menu"
+              role="menu"
+              class="hidden absolute right-0 mt-2 w-48 py-1.5 rounded-xl border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#161614] shadow-lg z-40"
+            >
+              <a
+                href="./showcase.html"
+                role="menuitem"
+                class="block px-4 py-2 text-sm text-[#141413] dark:text-[#f4f3ee] hover:bg-[#f3f1ec] dark:hover:bg-[#22221f] transition-colors"
+              >
+                Halaman Rekruter
+              </a>
+              <a
+                href="./private.html"
+                role="menuitem"
+                class="block px-4 py-2 text-sm font-semibold text-[#1d4ed8] dark:text-[#60a5fa] hover:bg-[#f3f1ec] dark:hover:bg-[#22221f] transition-colors"
+              >
+                Halaman Privat
+              </a>
+            </div>
+          </div>
+        </nav>
+
+        <div class="flex items-center gap-3 shrink-0 md:hidden">
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            aria-label="Buka menu navigasi"
+            aria-expanded="false"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] text-[#141413] dark:text-[#f4f3ee]"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav" class="hidden md:hidden border-t border-[#e5e2dc] dark:border-[#2a2a26] px-4 py-3 bg-[#faf9f6] dark:bg-[#0d0d0c]">
+        <div class="flex flex-col gap-2 text-sm font-medium">
+          <a href="./index.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Beranda</a>
+          <a href="./category.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Semua Kategori</a>
+          <a href="./showcase.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Halaman Rekruter</a>
+          <a href="./private.html" class="py-2 text-[#141413] dark:text-[#f4f3ee]">Halaman Privat</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex-1">
+      <!-- Password Gate -->
+      <section id="private-gate" class="max-w-lg mx-auto px-4 sm:px-6 py-16 sm:py-24">
+        <div class="surface-card rounded-2xl p-6 sm:p-8 space-y-5">
+          <div>
+            <p class="text-xs font-medium text-[#1d4ed8] dark:text-[#60a5fa]">Akses Terbatas Pemilik</p>
+            <h1 class="mt-1 font-editorial text-2xl sm:text-3xl font-semibold text-[#141413] dark:text-[#f4f3ee]">
+              Halaman Catatan Privat
+            </h1>
+            <p class="mt-2 text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]">
+              Data privat tidak pernah dimuat ke halaman publik. Masukkan kata sandi privat Anda untuk memverifikasi akses langsung di server backend.
+            </p>
+          </div>
+
+          <form id="private-login-form" class="space-y-4">
+            <div>
+              <label for="private-password-input" class="block text-xs font-medium text-[#57534e] dark:text-[#a8a29e] mb-1.5">
+                Kata Sandi Privat / ADMIN_KEY
+              </label>
+              <input
+                id="private-password-input"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="Masukkan kata sandi..."
+                class="w-full px-3.5 py-2.5 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] text-[#141413] dark:text-[#f4f3ee] focus:border-[#1d4ed8] dark:focus:border-[#60a5fa] outline-none"
+              />
+            </div>
+
+            <p id="private-login-error" class="hidden text-xs text-red-600 dark:text-red-400"></p>
+
+            <div class="flex items-center justify-between gap-3">
+              <button
+                type="submit"
+                id="private-submit-btn"
+                class="px-5 py-2.5 text-sm font-medium rounded-lg bg-[#141413] hover:bg-[#292927] dark:bg-[#f4f3ee] dark:hover:bg-[#e5e2dc] text-[#faf9f6] dark:text-[#141413] transition-colors whitespace-nowrap shrink-0"
+              >
+                Buka Catatan Privat
+              </button>
+              <button
+                type="button"
+                id="theme-toggle-btn"
+                aria-label="Ubah tema tampilan"
+                class="inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] text-[#57534e] dark:text-[#a8a29e] hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors whitespace-nowrap shrink-0"
+              >
+                <span id="theme-toggle-icon" aria-hidden="true"></span>
+                <span id="theme-toggle-label">Mode Gelap</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Unlocked Private Works Content -->
+      <section id="private-content" class="hidden">
+        <div class="border-b border-[#e5e2dc] dark:border-[#2a2a26] bg-[#f3f1ec]/55 dark:bg-[#161614]/55">
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <p class="text-xs font-medium text-[#1d4ed8] dark:text-[#60a5fa]">Arsip Privat Terverifikasi</p>
+                <h2 class="mt-1 font-editorial text-2xl sm:text-4xl font-semibold text-[#141413] dark:text-[#f4f3ee]">
+                  Catatan &amp; Karya Privat
+                </h2>
+                <p id="private-result-count" class="mt-1.5 text-sm font-mono-tabular text-[#57534e] dark:text-[#a8a29e]">
+                  0 entri privat
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  id="private-refresh-btn"
+                  class="px-4 py-2 text-xs sm:text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#1e1e1b] text-[#141413] dark:text-[#f4f3ee] transition-colors whitespace-nowrap shrink-0"
+                >
+                  Muat Ulang
+                </button>
+                <button
+                  type="button"
+                  id="private-lock-btn"
+                  class="px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#141413] hover:bg-[#292927] dark:bg-[#f4f3ee] dark:hover:bg-[#e5e2dc] text-[#faf9f6] dark:text-[#141413] transition-colors whitespace-nowrap shrink-0"
+                >
+                  Kunci Halaman
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <input
+                id="private-search-input"
+                type="search"
+                placeholder="Cari catatan privat..."
+                aria-label="Cari catatan privat"
+                class="flex-1 max-w-md px-4 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] text-[#141413] dark:text-[#f4f3ee] outline-none focus:border-[#1d4ed8]"
+              />
+              <select
+                id="private-category-select"
+                aria-label="Filter kategori privat"
+                class="px-3.5 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] text-[#141413] dark:text-[#f4f3ee] outline-none"
+              >
+                <option value="all">Semua Kategori</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div id="private-works-list" class="flex flex-col gap-3"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-[#e5e2dc] dark:border-[#2a2a26] no-print">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#78716c] dark:text-[#a8a29e]">
+        <p data-profile="footer_text" class="whitespace-pre-line">Fellix Adebayo — Digital Museum &amp; Portofolio Pribadi</p>
+        <div class="flex flex-wrap items-center gap-5">
+          <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>
+          <a href="./category.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Kategori</a>
+          <a href="./showcase.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Halaman Rekruter</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./js/private.js"></script>
+  </body>
+</html>
