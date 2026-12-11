@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kategori Karya — Arka Pratama</title>
+    <meta
+      name="description"
+      content="Jelajahi karya dan catatan berdasarkan kategori spesifik di Digital Garden Arka Pratama."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('dg_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              editorial: ['Fraunces', 'Georgia', 'serif'],
+              sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#faf9f6] text-[#141413] dark:bg-[#0d0d0c] dark:text-[#f4f3ee] selection:bg-blue-600 selection:text-white">
+    <header class="sticky top-0 z-30 border-b border-[#e5e2dc] dark:border-[#2a2a26] bg-[#faf9f6]/95 dark:bg-[#0d0d0c]/95 backdrop-blur-sm no-print">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        <a
+          href="./index.html"
+          data-profile="site_name"
+          class="font-editorial text-lg sm:text-xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee] whitespace-nowrap shrink-0"
+        >
+          Arka Pratama
+        </a>
+
+        <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6 text-sm font-medium text-[#57534e] dark:text-[#a8a29e]">
+          <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
+            Beranda
+          </a>
+          <a href="./category.html" class="text-[#141413] dark:text-[#f4f3ee] underline underline-offset-4 decoration-1 whitespace-nowrap shrink-0">
+            Kategori
+          </a>
+          <a href="./showcase.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
+            Recruiter
+          </a>
+          <a href="./index.html#tentang" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
+            Tentang
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <a
+            href="./showcase.html"
+            class="inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#1d4ed8] hover:bg-[#1e40af] dark:bg-[#3b82f6] dark:hover:bg-[#2563eb] text-white transition-colors whitespace-nowrap shrink-0"
+          >
+            Showcase Rekruter
+          </a>
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            aria-label="Buka menu navigasi"
+            aria-expanded="false"
+            class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] text-[#141413] dark:text-[#f4f3ee]"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav" class="hidden md:hidden border-t border-[#e5e2dc] dark:border-[#2a2a26] px-4 py-3 bg-[#faf9f6] dark:bg-[#0d0d0c]">
+        <div class="flex flex-col gap-2 text-sm font-medium">
+          <a href="./index.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Beranda</a>
+          <a href="./category.html" class="py-2 text-[#141413] dark:text-[#f4f3ee]">Semua Kategori</a>
+          <a href="./showcase.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Showcase Rekruter</a>
+          <a href="./index.html#tentang" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Tentang</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex-1">
+      <section class="border-b border-[#e5e2dc] dark:border-[#2a2a26] bg-[#f3f1ec]/55 dark:bg-[#161614]/55">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <div class="flex items-center gap-2 text-xs text-[#78716c] dark:text-[#a8a29e] mb-3">
+                <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>
+                <span aria-hidden="true">/</span>
+                <span>Kategori</span>
+                <span id="breadcrumb-cat-sep" class="hidden" aria-hidden="true">/</span>
+                <span id="breadcrumb-cat-name" class="hidden text-[#141413] dark:text-[#f4f3ee]"></span>
+              </div>
+              <h1 id="category-page-title" class="font-editorial headline-balance text-3xl sm:text-4xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee]">
+                Direktori Kategori
+              </h1>
+              <p id="category-page-desc" class="mt-2.5 text-sm sm:text-base text-[#57534e] dark:text-[#a8a29e] max-w-2xl">
+                Pilih kategori untuk meninjau proyek, dokumen, maupun catatan spesifik dalam topik tertentu.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                id="theme-toggle-btn"
+                aria-label="Ubah tema tampilan"
+                class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#1e1e1b] text-[#57534e] dark:text-[#a8a29e] hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors whitespace-nowrap shrink-0"
+              >
+                <span id="theme-toggle-icon" aria-hidden="true"></span>
+                <span id="theme-toggle-label">Mode Gelap</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Category Tabs -->
+          <nav
+            id="dynamic-category-nav"
+            aria-label="Pilih kategori"
+            class="mt-7 flex flex-wrap items-center gap-2"
+          ></nav>
+
+          <!-- Search & Media Filter within Category -->
+          <div class="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="relative flex-1 max-w-md">
+              <svg
+                class="w-4 h-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+              </svg>
+              <input
+                id="live-search-input"
+                type="search"
+                placeholder="Saring karya di kategori ini..."
+                aria-label="Cari karya dalam kategori"
+                class="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] text-[#141413] dark:text-[#f4f3ee] placeholder:text-[#78716c] focus:border-[#1d4ed8] dark:focus:border-[#60a5fa] outline-none"
+              />
+            </div>
+
+            <select
+              id="media-filter-select"
+              aria-label="Filter tipe media"
+              class="px-3.5 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] text-[#141413] dark:text-[#f4f3ee] outline-none focus:border-[#1d4ed8] dark:focus:border-[#60a5fa]"
+            >
+              <option value="all">Semua Format</option>
+              <option value="image">Galeri Foto / Visual</option>
+              <option value="app_demo">Aplikasi &amp; Demo</option>
+              <option value="document">Dokumen / PDF</option>
+              <option value="article">Tulisan &amp; Catatan</option>
+            </select>
+
+            <span id="works-result-count" class="text-xs font-mono-tabular text-[#78716c] dark:text-[#a8a29e] sm:ml-auto">
+              Memuat...
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div id="works-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+    </main>
+
+    <footer class="border-t border-[#e5e2dc] dark:border-[#2a2a26] no-print">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#78716c] dark:text-[#a8a29e]">
+        <p data-profile="footer_text">Arka Pratama — Digital Garden &amp; Portofolio Pribadi</p>
+        <div class="flex flex-wrap items-center gap-5">
+          <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>
+          <a href="./category.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Kategori</a>
+          <a href="./showcase.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Recruiter Showcase</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

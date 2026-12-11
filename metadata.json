@@ -1,0 +1,6 @@
+{
+  "name": "Arka Pratama — Digital Garden & Portfolio",
+  "description": "Website portofolio pribadi dan Digital Garden minimalis berbasis HTML5, Tailwind CSS, Vanilla JS, dan Google Apps Script.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
