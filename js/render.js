@@ -8,12 +8,11 @@ import {
   sanitizeUrl,
 } from './config.js';
 import {
-  renderAboutCvSection,
   renderContactWithLinks,
   renderRecruiterCvSection,
 } from './profile-sections.js';
 
-export { renderAboutCvSection, renderRecruiterCvSection };
+export { renderRecruiterCvSection };
 
 function isLikelyImageUrl(url) {
   if (!url) return false;
@@ -259,7 +258,7 @@ export function renderWorksGrid(container, works, onOpenDetail) {
     titleEl.textContent = work.judul;
 
     const excerptEl = document.createElement('p');
-    excerptEl.className = 'mt-2 text-sm leading-relaxed text-justify text-[#57534e] dark:text-[#a8a29e] line-clamp-3';
+    excerptEl.className = 'mt-2 text-sm leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e] line-clamp-3';
     excerptEl.textContent = extractExcerpt(work.deskripsi, 130);
 
     topContent.append(metaRow, titleEl, excerptEl);
@@ -353,7 +352,7 @@ export function renderShowcaseList(container, works, onOpenDetail) {
     title.textContent = work.judul;
 
     const desc = document.createElement('p');
-    desc.className = 'mt-2 text-sm leading-relaxed text-justify text-[#57534e] dark:text-[#a8a29e]';
+    desc.className = 'mt-2 text-sm leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e]';
     desc.textContent = extractExcerpt(work.deskripsi, 210);
 
     header.append(meta, title, desc);

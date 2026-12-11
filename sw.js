@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dg-static-v1.4';
+const CACHE_NAME = 'dg-static-v1.6';
 
 const SHELL_ASSETS = [
   './',
@@ -49,20 +49,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Untuk aset statis satu origin: Network-First agar pembaruan langsung terlihat, fallback cache saat offline
+  // Untuk aset statis satu origin: Stale-While-Revalidate agar langsung tampil dari cache SW saat sudah pernah dimuat
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
-        try {
-          const networkResponse = await fetch(req);
-          if (networkResponse && networkResponse.ok) {
-            cache.put(req, networkResponse.clone());
-          }
-          return networkResponse;
-        } catch {
-          const cachedResponse = await cache.match(req);
-          return cachedResponse || new Response('Offline', { status: 503 });
-        }
+        const cachedResponse = await cache.match(req);
+        const networkPromise = fetch(req)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.ok) {
+              cache.put(req, networkResponse.clone());
+            }
+            return networkResponse;
+          })
+          .catch(() => null);
+
+        return cachedResponse || networkPromise || new Response('Offline', { status: 503 });
       })
     );
   }

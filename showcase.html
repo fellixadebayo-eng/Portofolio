@@ -24,10 +24,12 @@
           if (saved === 'dark' || (!saved && prefersDark)) {
             document.documentElement.classList.add('dark');
           }
-          document.documentElement.classList.add('dg-hydrating');
-          setTimeout(function () {
-            document.documentElement.classList.remove('dg-hydrating');
-          }, 5500);
+          if (!localStorage.getItem('dg_profile_cache_v1')) {
+            document.documentElement.classList.add('dg-hydrating');
+            setTimeout(function () {
+              document.documentElement.classList.remove('dg-hydrating');
+            }, 5500);
+          }
         } catch (e) {}
       })();
     </script>
@@ -79,27 +81,17 @@
               />
               <div class="min-w-0 flex-1">
                 <p data-profile="showcase_kicker" class="text-xs font-medium text-[#1d4ed8] dark:text-[#60a5fa] min-h-[1rem]"></p>
-                <h1 data-profile="showcase_title" class="mt-1 font-editorial headline-balance text-2xl sm:text-4xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee] min-h-[2.5rem]"></h1>
-                <p data-profile="showcase_desc" class="mt-3 text-sm sm:text-base leading-relaxed text-justify text-[#57534e] dark:text-[#a8a29e] min-h-[4rem]"></p>
+                <h1 data-profile="showcase_title" class="mt-1 font-editorial headline-balance text-2xl sm:text-4xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee] whitespace-pre-line min-h-[2.5rem]"></h1>
+                <p data-profile="showcase_desc" class="mt-3 text-sm sm:text-base leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e] min-h-[4rem]"></p>
 
                 <div class="mt-6 flex flex-wrap items-center gap-2.5 no-print">
-                  <button
-                    type="button"
-                    id="print-showcase-btn"
+                  <a
+                    id="header-download-cv-btn"
+                    href="#recruiter-cv-section"
                     class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#141413] hover:bg-[#292927] dark:bg-[#f4f3ee] dark:hover:bg-[#e5e2dc] text-[#faf9f6] dark:text-[#141413] transition-colors whitespace-nowrap shrink-0"
                   >
-                    Cetak / Simpan PDF
-                  </button>
-                  <button
-                    type="button"
-                    id="copy-showcase-link-btn"
-                    class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#1e1e1b] hover:border-[#78716c] text-[#141413] dark:text-[#f4f3ee] transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                    <span id="copy-showcase-label">Salin Tautan</span>
-                  </button>
+                    Unduh CV
+                  </a>
                   <button
                     type="button"
                     id="theme-toggle-btn"
@@ -126,16 +118,26 @@
       </section>
 
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
-        <!-- Ringkasan Pengalaman Kerja, Pendidikan Terakhir & Unduh CV (Di Atas Karya) -->
+        <!-- Ringkasan Pengalaman Kerja, Pendidikan, Sertifikasi & Pelatihan (Di Atas Karya) -->
         <section id="recruiter-cv-section" aria-labelledby="cv-section-heading" class="space-y-8">
-          <div>
-            <p class="text-xs font-medium text-[#1d4ed8] dark:text-[#60a5fa]">Latar Belakang Profesional</p>
-            <h2 id="cv-section-heading" class="mt-1 font-editorial text-2xl sm:text-3xl font-semibold text-[#141413] dark:text-[#f4f3ee]">
-              Pengalaman Kerja &amp; Pendidikan Terakhir
-            </h2>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p class="text-xs font-medium text-[#1d4ed8] dark:text-[#60a5fa]">Latar Belakang Profesional</p>
+              <h2 id="cv-section-heading" class="mt-1 font-editorial text-2xl sm:text-3xl font-semibold text-[#141413] dark:text-[#f4f3ee]">
+                Pengalaman Kerja, Pendidikan &amp; Sertifikasi
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              id="toggle-full-cv-btn"
+              class="hidden inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#1e1e1b] hover:border-[#78716c] text-[#141413] dark:text-[#f4f3ee] transition-colors whitespace-nowrap shrink-0 no-print"
+            >
+              Lihat Selengkapnya
+            </button>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div class="space-y-4">
               <h3 class="text-sm font-semibold text-[#141413] dark:text-[#f4f3ee] pb-2 border-b border-[#e5e2dc] dark:border-[#2a2a26]">
                 Pengalaman Kerja
@@ -145,9 +147,16 @@
 
             <div class="space-y-4">
               <h3 class="text-sm font-semibold text-[#141413] dark:text-[#f4f3ee] pb-2 border-b border-[#e5e2dc] dark:border-[#2a2a26]">
-                Pendidikan Terakhir
+                Pendidikan
               </h3>
               <div id="cv-education-list" class="space-y-5"></div>
+            </div>
+
+            <div class="space-y-4">
+              <h3 class="text-sm font-semibold text-[#141413] dark:text-[#f4f3ee] pb-2 border-b border-[#e5e2dc] dark:border-[#2a2a26]">
+                Sertifikasi &amp; Pelatihan
+              </h3>
+              <div id="cv-training-list" class="space-y-5"></div>
             </div>
           </div>
 
@@ -187,13 +196,39 @@
 
     <footer class="border-t border-[#e5e2dc] dark:border-[#2a2a26] no-print">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#78716c] dark:text-[#a8a29e]">
-        <p data-profile="footer_text"></p>
+        <p data-profile="footer_text" class="whitespace-pre-line"></p>
         <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">
           Kembali ke Portofolio Lengkap
         </a>
       </div>
     </footer>
 
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('dg_profile_cache_v1');
+          if (!raw) return;
+          var p = JSON.parse(raw);
+          if (!p || typeof p !== 'object') return;
+          var els = document.querySelectorAll('[data-profile]');
+          for (var i = 0; i < els.length; i++) {
+            var el = els[i];
+            var k = el.getAttribute('data-profile');
+            if (!k || typeof p[k] !== 'string' || !p[k].trim()) continue;
+            var val = p[k].trim();
+            if (el.tagName === 'IMG') {
+              if (val.indexOf('avatar_creative_builder_1796955380242.jpg') !== -1) {
+                val = './src/assets/images/avatar_fellix_adebayo.png';
+              }
+              if (/^(https?:\/\/|\.\/|\/src\/assets\/|data:image\/)/.test(val)) el.src = val;
+            } else {
+              el.textContent = val;
+            }
+          }
+          document.documentElement.classList.remove('dg-hydrating');
+        } catch (e) {}
+      })();
+    </script>
     <script type="module" src="./js/app.js"></script>
   </body>
 </html>

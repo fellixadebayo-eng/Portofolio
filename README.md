@@ -59,7 +59,7 @@ Repositori publik ini hanya berisi halaman antarmuka pembaca (`index.html`, `cat
 2. Anda boleh membiarkan spreadsheet kosong. Saat fungsi `setupProperties` dijalankan, `Code.gs` otomatis membuat empat sheet:
    - **`Karya`**: `ID`, `Tanggal`, `Judul`, `Kategori`, `Deskripsi`, `Link_File`, `Link_Demo`, `Tipe_Media`, `is_recruiter_pick`, `is_private`.
    - **`Profil`**: Tabel `Key` dan `Value` untuk menyimpan nama situs (`site_name`), foto profil (`avatar_url`), bio hero, teks bagian Tentang, teks Showcase, dan copyright footer.
-   - **`Profil_CV`**: `ID`, `Tipe` (`Pendidikan` atau `Pengalaman Kerja`), `Institusi_Perusahaan`, `Gelar_Posisi`, `Periode_Tahun`, dan `Deskripsi_Singkat`.
+   - **`Profil_CV`**: `ID`, `Tipe` (`Pendidikan`, `Pelatihan & Sertifikasi`, atau `Pengalaman Kerja`), `Institusi_Perusahaan` (*Sekolah/Kampus* atau *Perusahaan Penyelenggara*), `Gelar_Posisi` (*Jurusan* / nama pelatihan / posisi), `Periode_Tahun` (*Tahun*), `Deskripsi_Singkat`, `IPK`, dan `Prestasi`.
    - **`Pengaturan`**: Tabel `Kunci` dan `Nilai` untuk menyimpan baris `cv_drive_url` (tautan Google Drive file CV PDF Anda).
 
 ---

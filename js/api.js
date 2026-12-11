@@ -33,14 +33,32 @@ function normalizeProfile(raw) {
 }
 
 function normalizeCvEntry(raw) {
-  const tipeRaw = String(raw.tipe || raw.Tipe || '').trim();
+  const tipe = String(raw.tipe || raw.Tipe || '').trim() || 'Pengalaman Kerja';
+  const inst = String(
+    raw.sekolah_kampus ||
+      raw.perusahaan_penyelenggara ||
+      raw.institusi_perusahaan ||
+      raw.Institusi_Perusahaan ||
+      ''
+  ).trim();
+  const role = String(raw.jurusan || raw.gelar_posisi || raw.Gelar_Posisi || '').trim();
+  const period = String(raw.tahun || raw.periode_tahun || raw.Periode_Tahun || '').trim();
+  const desc = String(raw.deskripsi_singkat || raw.Deskripsi_Singkat || '').trim();
+  const ipk = String(raw.ipk || raw.IPK || '').trim();
+  const prestasi = String(raw.prestasi || raw.Prestasi || (tipe === 'Pendidikan' ? desc : '')).trim();
   return {
     id: String(raw.id || raw.ID || `cv_${Date.now()}`),
-    tipe: tipeRaw || 'Pengalaman Kerja',
-    institusi_perusahaan: String(raw.institusi_perusahaan || raw.Institusi_Perusahaan || '').trim(),
-    gelar_posisi: String(raw.gelar_posisi || raw.Gelar_Posisi || '').trim(),
-    periode_tahun: String(raw.periode_tahun || raw.Periode_Tahun || '').trim(),
-    deskripsi_singkat: String(raw.deskripsi_singkat || raw.Deskripsi_Singkat || '').trim(),
+    tipe,
+    institusi_perusahaan: inst,
+    gelar_posisi: role,
+    periode_tahun: period,
+    deskripsi_singkat: desc,
+    sekolah_kampus: tipe === 'Pendidikan' ? inst : '',
+    jurusan: tipe === 'Pendidikan' ? role : '',
+    ipk,
+    prestasi,
+    perusahaan_penyelenggara: /pelatihan|sertifikasi|kursus|bootcamp/i.test(tipe) ? inst : '',
+    tahun: /pelatihan|sertifikasi|kursus|bootcamp/i.test(tipe) ? period : '',
   };
 }
 
@@ -139,11 +157,10 @@ export function clearCache() {
 }
 
 /**
- * Mengambil karya publik, profil situs, Profil_CV, dan cv_drive_url dengan pola Network-First.
- * Data terbaru dari Google Apps Script langsung dimuat agar perubahan Backoffice langsung tampil,
- * sementara localStorage dipakai sebagai cadangan cepat saat offline atau koneksi melambat.
+ * Jika sudah pernah dimuat sebelumnya, langsung kembalikan data backend yang tersimpan di cache
+ * agar halaman tidak pernah kosong dan tidak fallback ke dummy, lalu perbarui di latar belakang.
  */
-export async function loadWorks({ forceRefresh = false } = {}) {
+export async function loadWorks({ forceRefresh = false, onBackgroundUpdate = null } = {}) {
   const apiUrl = getApiUrl();
 
   if (!apiUrl) {
@@ -154,55 +171,55 @@ export async function loadWorks({ forceRefresh = false } = {}) {
     return { items: seeded, profile, cvEntries, cvDriveUrl: '', source: 'local' };
   }
 
+  const cachedWorks = !forceRefresh ? getCachedWorks() : null;
+  const cachedProfile = !forceRefresh ? getCachedProfile() : null;
+  const cachedCv = !forceRefresh ? getCachedCvEntries() : null;
+  const cachedCvUrl = !forceRefresh ? getCachedCvUrl() : '';
+
   const fetchRemote = async () => {
     const url = `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}action=list&_t=${Date.now()}`;
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(() => controller.abort(), 5000) : null;
-    try {
-      const res = await fetch(url, {
-        method: 'GET',
-        redirect: 'follow',
-        cache: 'no-store',
-        signal: controller ? controller.signal : undefined,
-      });
-      if (!res.ok) throw new Error(`Gagal memuat data (${res.status})`);
-      const json = await res.json();
-      if (json.status !== 'success' || !Array.isArray(json.data)) {
-        throw new Error(json.message || 'Format respons backend tidak sesuai.');
-      }
-      const freshWorks = sortWorksDesc(filterPublicOnly(json.data.map(normalizeWork)));
-      const freshProfile = normalizeProfile(json.profile);
-      const freshCv = Array.isArray(json.cv_entries) ? json.cv_entries.map(normalizeCvEntry) : [];
-      const freshCvUrl = sanitizeUrl(String(json.cv_drive_url || ''));
-      saveCache(freshWorks, freshProfile, freshCv, freshCvUrl);
-      return { items: freshWorks, profile: freshProfile, cvEntries: freshCv, cvDriveUrl: freshCvUrl };
-    } finally {
-      if (timeoutId) clearTimeout(timeoutId);
+    const res = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+    if (!res.ok) throw new Error(`Gagal memuat data (${res.status})`);
+    const json = await res.json();
+    if (json.status !== 'success' || !Array.isArray(json.data)) {
+      throw new Error(json.message || 'Format respons backend tidak sesuai.');
     }
+    const freshWorks = sortWorksDesc(filterPublicOnly(json.data.map(normalizeWork)));
+    const freshProfile = normalizeProfile(json.profile);
+    const freshCv = Array.isArray(json.cv_entries) ? json.cv_entries.map(normalizeCvEntry) : [];
+    const freshCvUrl = sanitizeUrl(String(json.cv_drive_url || ''));
+    saveCache(freshWorks, freshProfile, freshCv, freshCvUrl);
+    return { items: freshWorks, profile: freshProfile, cvEntries: freshCv, cvDriveUrl: freshCvUrl };
   };
 
-  try {
-    const fresh = await fetchRemote();
-    return { ...fresh, source: 'remote' };
-  } catch (err) {
-    if (!forceRefresh) {
-      const cachedWorks = getCachedWorks();
-      const cachedProfile = getCachedProfile();
-      const cachedCv = getCachedCvEntries();
-      const cachedCvUrl = getCachedCvUrl();
-      if (cachedWorks && cachedProfile) {
-        console.warn('Menggunakan cache lokal sementara:', err.message);
-        return {
-          items: cachedWorks,
-          profile: cachedProfile,
-          cvEntries: cachedCv || [],
-          cvDriveUrl: cachedCvUrl,
-          source: 'cache',
-        };
-      }
-    }
-    throw err;
+  if (cachedWorks !== null && cachedProfile !== null) {
+    const fallbackCv = cachedCv || [];
+    fetchRemote()
+      .then((fresh) => {
+        const changed =
+          JSON.stringify(fresh.items) !== JSON.stringify(cachedWorks) ||
+          JSON.stringify(fresh.profile) !== JSON.stringify(cachedProfile) ||
+          JSON.stringify(fresh.cvEntries) !== JSON.stringify(fallbackCv) ||
+          fresh.cvDriveUrl !== cachedCvUrl;
+        if (onBackgroundUpdate && changed) {
+          onBackgroundUpdate(fresh.items, fresh.profile, fresh.cvEntries, fresh.cvDriveUrl);
+        }
+      })
+      .catch((err) => {
+        console.warn('Pembaruan latar belakang dilewati:', err.message);
+      });
+
+    return {
+      items: cachedWorks,
+      profile: cachedProfile,
+      cvEntries: fallbackCv,
+      cvDriveUrl: cachedCvUrl,
+      source: 'cache',
+    };
   }
+
+  const fresh = await fetchRemote();
+  return { ...fresh, source: 'remote' };
 }
 
 export function extractAllCategories(items) {

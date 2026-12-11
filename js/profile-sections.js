@@ -65,29 +65,96 @@ function renderCvColumn(container, entries, emptyText) {
     const row = document.createElement('article');
     row.className = 'pb-5 border-b border-[#e5e2dc] dark:border-[#2a2a26] last:border-b-0 last:pb-0';
 
-    if (item.periode_tahun) {
-      const period = document.createElement('p');
-      period.className = 'text-xs font-mono-tabular text-[#78716c] dark:text-[#a8a29e]';
-      period.textContent = item.periode_tahun;
-      row.appendChild(period);
-    }
+    const isEdu = item.tipe === 'Pendidikan';
+    const isTrain = /pelatihan|sertifikasi|kursus|bootcamp/i.test(item.tipe);
 
-    const role = document.createElement('h4');
-    role.className =
-      'mt-1 font-editorial text-base sm:text-lg font-semibold text-[#141413] dark:text-[#f4f3ee]';
-    role.textContent = item.gelar_posisi;
+    if (isEdu) {
+      const school = document.createElement('h4');
+      school.className =
+        'font-editorial text-base sm:text-lg font-semibold text-[#141413] dark:text-[#f4f3ee]';
+      school.textContent = item.sekolah_kampus || item.institusi_perusahaan;
+      row.appendChild(school);
 
-    const org = document.createElement('p');
-    org.className = 'mt-0.5 text-sm font-medium text-[#1d4ed8] dark:text-[#60a5fa]';
-    org.textContent = item.institusi_perusahaan;
+      const majorText = item.jurusan || item.gelar_posisi;
+      if (majorText) {
+        const major = document.createElement('p');
+        major.className = 'mt-0.5 text-sm font-medium text-[#1d4ed8] dark:text-[#60a5fa]';
+        major.textContent = majorText;
+        row.appendChild(major);
+      }
 
-    row.append(role, org);
+      const metaParts = [];
+      if (item.ipk && item.ipk !== '-') metaParts.push(`IPK: ${item.ipk}`);
+      if (item.periode_tahun) metaParts.push(item.periode_tahun);
+      if (metaParts.length > 0) {
+        const meta = document.createElement('p');
+        meta.className = 'mt-1 text-xs font-mono-tabular text-[#78716c] dark:text-[#a8a29e]';
+        meta.textContent = metaParts.join(' · ');
+        row.appendChild(meta);
+      }
 
-    if (item.deskripsi_singkat) {
-      const desc = document.createElement('p');
-      desc.className = 'mt-2 text-sm leading-relaxed text-justify text-[#57534e] dark:text-[#a8a29e]';
-      desc.textContent = item.deskripsi_singkat;
-      row.appendChild(desc);
+      const achText = item.prestasi || item.deskripsi_singkat;
+      if (achText) {
+        const ach = document.createElement('p');
+        ach.className = 'mt-2 text-sm leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e]';
+        ach.textContent = `Prestasi: ${achText}`;
+        row.appendChild(ach);
+      }
+    } else if (isTrain) {
+      const yearText = item.tahun || item.periode_tahun;
+      if (yearText) {
+        const year = document.createElement('p');
+        year.className = 'text-xs font-mono-tabular text-[#78716c] dark:text-[#a8a29e]';
+        year.textContent = `Tahun ${yearText}`;
+        row.appendChild(year);
+      }
+
+      const orgName = item.perusahaan_penyelenggara || item.institusi_perusahaan;
+      const titleText = item.gelar_posisi || orgName;
+      const title = document.createElement('h4');
+      title.className =
+        'mt-1 font-editorial text-base sm:text-lg font-semibold text-[#141413] dark:text-[#f4f3ee]';
+      title.textContent = titleText;
+      row.appendChild(title);
+
+      if (orgName && orgName !== titleText) {
+        const org = document.createElement('p');
+        org.className = 'mt-0.5 text-sm font-medium text-[#1d4ed8] dark:text-[#60a5fa]';
+        org.textContent = orgName;
+        row.appendChild(org);
+      }
+
+      if (item.deskripsi_singkat) {
+        const desc = document.createElement('p');
+        desc.className = 'mt-2 text-sm leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e]';
+        desc.textContent = item.deskripsi_singkat;
+        row.appendChild(desc);
+      }
+    } else {
+      if (item.periode_tahun) {
+        const period = document.createElement('p');
+        period.className = 'text-xs font-mono-tabular text-[#78716c] dark:text-[#a8a29e]';
+        period.textContent = item.periode_tahun;
+        row.appendChild(period);
+      }
+
+      const role = document.createElement('h4');
+      role.className =
+        'mt-1 font-editorial text-base sm:text-lg font-semibold text-[#141413] dark:text-[#f4f3ee]';
+      role.textContent = item.gelar_posisi;
+
+      const org = document.createElement('p');
+      org.className = 'mt-0.5 text-sm font-medium text-[#1d4ed8] dark:text-[#60a5fa]';
+      org.textContent = item.institusi_perusahaan;
+
+      row.append(role, org);
+
+      if (item.deskripsi_singkat) {
+        const desc = document.createElement('p');
+        desc.className = 'mt-2 text-sm leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e]';
+        desc.textContent = item.deskripsi_singkat;
+        row.appendChild(desc);
+      }
     }
 
     container.appendChild(row);
@@ -95,34 +162,84 @@ function renderCvColumn(container, entries, emptyText) {
 }
 
 function sortCvLatestFirst(entries) {
-  const score = (period) => {
-    const s = String(period || '').toLowerCase();
+  const score = (item) => {
+    const s = String(item.tahun || item.periode_tahun || '').toLowerCase();
     if (/sekarang|present|saat ini|aktif/.test(s)) return 9999;
     const years = s.match(/\d{4}/g);
     return years ? Math.max(...years.map(Number)) : 0;
   };
-  return [...(entries || [])].sort((a, b) => score(b.periode_tahun) - score(a.periode_tahun));
+  return [...(entries || [])].sort((a, b) => score(b) - score(a));
 }
+
+let showFullCv = false;
 
 export function renderRecruiterCvSection(cvEntries, cvDriveUrl) {
   const sorted = sortCvLatestFirst(cvEntries);
-  const expList = sorted.filter((e) => e.tipe === 'Pengalaman Kerja');
-  const eduList = sorted.filter((e) => e.tipe === 'Pendidikan').slice(0, 1);
+  const eduList = sorted.filter((e) => e.tipe === 'Pendidikan');
+  const trainingList = sorted.filter((e) =>
+    /pelatihan|sertifikasi|kursus|bootcamp/i.test(e.tipe)
+  );
+  const expList = sorted.filter(
+    (e) => e.tipe !== 'Pendidikan' && !/pelatihan|sertifikasi|kursus|bootcamp/i.test(e.tipe)
+  );
+
+  const visibleExp = showFullCv ? expList : expList.slice(0, 1);
+  const visibleEdu = showFullCv ? eduList : eduList.slice(0, 1);
+  const visibleTrain = showFullCv ? trainingList : trainingList.slice(0, 1);
 
   renderCvColumn(
     document.getElementById('cv-experience-list'),
-    expList,
+    visibleExp,
     'Belum ada data pengalaman kerja.'
   );
   renderCvColumn(
     document.getElementById('cv-education-list'),
-    eduList,
-    'Belum ada data pendidikan terakhir.'
+    visibleEdu,
+    'Belum ada data pendidikan.'
   );
+  renderCvColumn(
+    document.getElementById('cv-training-list'),
+    visibleTrain,
+    'Belum ada data sertifikasi atau pelatihan.'
+  );
+
+  const hasMore = expList.length > 1 || eduList.length > 1 || trainingList.length > 1;
+  const toggleBtn = document.getElementById('toggle-full-cv-btn');
+  if (toggleBtn) {
+    if (hasMore) {
+      toggleBtn.classList.remove('hidden');
+      toggleBtn.textContent = showFullCv ? 'Tampilkan Ringkas' : 'Lihat Selengkapnya';
+      toggleBtn.setAttribute('aria-expanded', String(showFullCv));
+      toggleBtn.onclick = () => {
+        showFullCv = !showFullCv;
+        renderRecruiterCvSection(cvEntries, cvDriveUrl);
+      };
+    } else {
+      toggleBtn.classList.add('hidden');
+    }
+  }
+
+  const safeDownloadUrl = toDriveDownloadUrl(cvDriveUrl || '');
+  const headerDownloadBtn = document.getElementById('header-download-cv-btn');
+  if (headerDownloadBtn) {
+    if (safeDownloadUrl) {
+      headerDownloadBtn.href = safeDownloadUrl;
+      headerDownloadBtn.setAttribute('target', '_blank');
+      headerDownloadBtn.setAttribute('rel', 'noopener noreferrer');
+      headerDownloadBtn.onclick = null;
+    } else {
+      headerDownloadBtn.href = '#recruiter-cv-section';
+      headerDownloadBtn.removeAttribute('target');
+      headerDownloadBtn.removeAttribute('rel');
+      headerDownloadBtn.onclick = (e) => {
+        e.preventDefault();
+        window.print();
+      };
+    }
+  }
 
   const downloadBtn = document.getElementById('download-cv-btn');
   const emptyHint = document.getElementById('cv-empty-hint');
-  const safeDownloadUrl = toDriveDownloadUrl(cvDriveUrl || '');
 
   if (downloadBtn && emptyHint) {
     if (safeDownloadUrl) {
@@ -135,31 +252,4 @@ export function renderRecruiterCvSection(cvEntries, cvDriveUrl) {
       emptyHint.classList.remove('hidden');
     }
   }
-}
-
-export function renderAboutCvSection(cvEntries) {
-  const sorted = sortCvLatestFirst(cvEntries);
-  const eduList = sorted.filter((e) => e.tipe === 'Pendidikan');
-  const trainingList = sorted.filter((e) =>
-    /pelatihan|sertifikasi|kursus|bootcamp/i.test(e.tipe)
-  );
-  const expList = sorted.filter(
-    (e) => e.tipe !== 'Pendidikan' && !/pelatihan|sertifikasi|kursus|bootcamp/i.test(e.tipe)
-  );
-
-  renderCvColumn(
-    document.getElementById('about-education-list'),
-    eduList,
-    'Belum ada data riwayat pendidikan.'
-  );
-  renderCvColumn(
-    document.getElementById('about-training-list'),
-    trainingList,
-    'Belum ada data pelatihan atau sertifikasi.'
-  );
-  renderCvColumn(
-    document.getElementById('about-experience-list'),
-    expList,
-    'Belum ada data pengalaman kerja atau organisasi.'
-  );
 }

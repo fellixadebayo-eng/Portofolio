@@ -1,8 +1,7 @@
 import { extractAllCategories, loadWorks } from './api.js';
-import { CONFIG, DEFAULT_PROFILE, SEED_CV } from './config.js';
+import { CONFIG } from './config.js';
 import { openDetailModal } from './modal.js';
 import {
-  renderAboutCvSection,
   renderCategoryNav,
   renderProfile,
   renderRecruiterCvSection,
@@ -13,8 +12,8 @@ import {
 import { initThemeToggle } from './theme.js';
 
 let allWorks = [];
-let currentProfile = { ...DEFAULT_PROFILE };
-let currentCvEntries = [...SEED_CV];
+let currentProfile = null;
+let currentCvEntries = [];
 let currentCvDriveUrl = '';
 let currentSource = 'local';
 
@@ -67,9 +66,6 @@ function applyFiltersAndRender() {
   const activeCat = pageKind === 'category' ? getQueryCategory() : '';
 
   renderStats({ works: allWorks, categories, source: currentSource });
-  if (pageKind === 'index') {
-    renderAboutCvSection(currentCvEntries);
-  }
   renderCategoryNav(
     document.getElementById('dynamic-category-nav'),
     categories,
@@ -109,6 +105,8 @@ function updateCategoryHeader(activeCat) {
   const sepEl = document.getElementById('breadcrumb-cat-sep');
   const crumbEl = document.getElementById('breadcrumb-cat-name');
 
+  const siteLabel = currentProfile?.site_name || 'Portofolio';
+
   if (!activeCat) {
     if (titleEl) titleEl.textContent = 'Semua Kategori';
     if (descEl) {
@@ -117,7 +115,7 @@ function updateCategoryHeader(activeCat) {
     }
     sepEl?.classList.add('hidden');
     crumbEl?.classList.add('hidden');
-    document.title = `Kategori Karya — ${currentProfile.site_name}`;
+    document.title = `Kategori Karya — ${siteLabel}`;
     return;
   }
 
@@ -132,7 +130,7 @@ function updateCategoryHeader(activeCat) {
     crumbEl.classList.remove('hidden');
     crumbEl.textContent = activeCat;
   }
-  document.title = `${activeCat} — ${currentProfile.site_name}`;
+  document.title = `${activeCat} — ${siteLabel}`;
 }
 
 function renderShowcaseView() {
@@ -149,7 +147,17 @@ function renderShowcaseView() {
 
 async function refreshWorks(forceRefresh = false) {
   try {
-    const result = await loadWorks({ forceRefresh });
+    const result = await loadWorks({
+      forceRefresh,
+      onBackgroundUpdate: (freshItems, freshProfile, freshCv, freshCvUrl) => {
+        allWorks = freshItems;
+        if (freshProfile) currentProfile = freshProfile;
+        if (Array.isArray(freshCv)) currentCvEntries = freshCv;
+        if (typeof freshCvUrl === 'string') currentCvDriveUrl = freshCvUrl;
+        currentSource = 'remote';
+        applyFiltersAndRender();
+      },
+    });
     allWorks = result.items;
     if (result.profile) currentProfile = result.profile;
     if (Array.isArray(result.cvEntries)) currentCvEntries = result.cvEntries;
@@ -157,7 +165,6 @@ async function refreshWorks(forceRefresh = false) {
     currentSource = result.source;
     applyFiltersAndRender();
   } catch (err) {
-    applyFiltersAndRender();
     const countEl = document.getElementById('works-result-count') || document.getElementById('showcase-count');
     if (countEl) {
       countEl.textContent = `Gagal memuat data: ${err.message}`;
@@ -167,33 +174,9 @@ async function refreshWorks(forceRefresh = false) {
   }
 }
 
-function wireShowcaseActions() {
-  const printBtn = document.getElementById('print-showcase-btn');
-  if (printBtn) {
-    printBtn.addEventListener('click', () => window.print());
-  }
-
-  const copyBtn = document.getElementById('copy-showcase-link-btn');
-  const copyLabel = document.getElementById('copy-showcase-label');
-  if (copyBtn && copyLabel) {
-    copyBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        copyLabel.textContent = 'Tautan Disalin';
-        setTimeout(() => {
-          copyLabel.textContent = 'Salin Tautan';
-        }, 2000);
-      } catch {
-        copyLabel.textContent = 'Salin dari Address Bar';
-      }
-    });
-  }
-}
-
 function init() {
   initThemeToggle();
   wireMobileMenu();
-  wireShowcaseActions();
   registerServiceWorker();
 
   const searchInput = document.getElementById('live-search-input');

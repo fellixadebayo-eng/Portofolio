@@ -31,10 +31,12 @@
           if (saved === 'dark' || (!saved && prefersDark)) {
             document.documentElement.classList.add('dark');
           }
-          document.documentElement.classList.add('dg-hydrating');
-          setTimeout(function () {
-            document.documentElement.classList.remove('dg-hydrating');
-          }, 5500);
+          if (!localStorage.getItem('dg_profile_cache_v1')) {
+            document.documentElement.classList.add('dg-hydrating');
+            setTimeout(function () {
+              document.documentElement.classList.remove('dg-hydrating');
+            }, 5500);
+          }
         } catch (e) {}
       })();
     </script>
@@ -117,8 +119,8 @@
           <div class="lg:col-span-7 flex flex-col justify-between">
             <div>
               <p data-profile="hero_kicker" class="text-xs sm:text-sm font-medium text-[#1d4ed8] dark:text-[#60a5fa] mb-3 min-h-[1.25rem]"></p>
-              <h1 data-profile="hero_headline" class="font-editorial headline-balance text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.12] text-[#141413] dark:text-[#f4f3ee] min-h-[4rem]"></h1>
-              <p data-profile="hero_bio" class="mt-5 text-base sm:text-[17px] leading-relaxed text-justify text-[#57534e] dark:text-[#a8a29e] max-w-2xl min-h-[3.5rem]"></p>
+              <h1 data-profile="hero_headline" class="font-editorial headline-balance text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.12] text-[#141413] dark:text-[#f4f3ee] whitespace-pre-line min-h-[4rem]"></h1>
+              <p data-profile="hero_bio" class="mt-5 text-base sm:text-[17px] leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e] max-w-2xl min-h-[3.5rem]"></p>
             </div>
 
             <div class="mt-8 flex flex-wrap items-center gap-4">
@@ -256,45 +258,12 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <div class="lg:col-span-7">
               <h2 data-profile="about_title" class="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee]"></h2>
-              <p data-profile="about_desc" class="mt-3 text-sm leading-relaxed text-justify text-[#57534e] dark:text-[#a8a29e]"></p>
+              <p data-profile="about_desc" class="mt-3 text-sm leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e]"></p>
             </div>
             <div class="lg:col-span-5">
               <div class="p-6 rounded-xl border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#161614]">
                 <h3 data-profile="about_card_2_title" class="font-semibold text-base text-[#141413] dark:text-[#f4f3ee]"></h3>
-                <p data-profile="about_card_2_desc" class="mt-2 text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]"></p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Dynamic Background from Google Sheets (Pendidikan Lengkap, Pelatihan & Pengalaman) -->
-          <div id="about-background-section" class="mt-12 pt-10 border-t border-[#e5e2dc] dark:border-[#2a2a26] space-y-8">
-            <div>
-              <p class="text-xs font-medium text-[#1d4ed8] dark:text-[#60a5fa]">Rekam Jejak Lengkap</p>
-              <h3 class="mt-1 font-editorial text-xl sm:text-2xl font-semibold text-[#141413] dark:text-[#f4f3ee]">
-                Pendidikan, Pelatihan &amp; Pengalaman
-              </h3>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div class="space-y-4">
-                <h4 class="text-sm font-semibold text-[#141413] dark:text-[#f4f3ee] pb-2 border-b border-[#e5e2dc] dark:border-[#2a2a26]">
-                  Riwayat Pendidikan
-                </h4>
-                <div id="about-education-list" class="space-y-5"></div>
-              </div>
-
-              <div class="space-y-4">
-                <h4 class="text-sm font-semibold text-[#141413] dark:text-[#f4f3ee] pb-2 border-b border-[#e5e2dc] dark:border-[#2a2a26]">
-                  Pelatihan &amp; Sertifikasi
-                </h4>
-                <div id="about-training-list" class="space-y-5"></div>
-              </div>
-
-              <div class="space-y-4">
-                <h4 class="text-sm font-semibold text-[#141413] dark:text-[#f4f3ee] pb-2 border-b border-[#e5e2dc] dark:border-[#2a2a26]">
-                  Pengalaman Kerja &amp; Organisasi
-                </h4>
-                <div id="about-experience-list" class="space-y-5"></div>
+                <p data-profile="about_card_2_desc" class="mt-2 text-sm leading-relaxed whitespace-pre-line text-[#57534e] dark:text-[#a8a29e]"></p>
               </div>
             </div>
           </div>
@@ -305,7 +274,7 @@
     <!-- Quiet Public Footer -->
     <footer class="border-t border-[#e5e2dc] dark:border-[#2a2a26] no-print">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#78716c] dark:text-[#a8a29e]">
-        <p data-profile="footer_text"></p>
+        <p data-profile="footer_text" class="whitespace-pre-line"></p>
         <div class="flex flex-wrap items-center gap-5">
           <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>
           <a href="./category.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Kategori</a>
@@ -314,6 +283,32 @@
       </div>
     </footer>
 
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('dg_profile_cache_v1');
+          if (!raw) return;
+          var p = JSON.parse(raw);
+          if (!p || typeof p !== 'object') return;
+          var els = document.querySelectorAll('[data-profile]');
+          for (var i = 0; i < els.length; i++) {
+            var el = els[i];
+            var k = el.getAttribute('data-profile');
+            if (!k || typeof p[k] !== 'string' || !p[k].trim()) continue;
+            var val = p[k].trim();
+            if (el.tagName === 'IMG') {
+              if (val.indexOf('avatar_creative_builder_1796955380242.jpg') !== -1) {
+                val = './src/assets/images/avatar_fellix_adebayo.png';
+              }
+              if (/^(https?:\/\/|\.\/|\/src\/assets\/|data:image\/)/.test(val)) el.src = val;
+            } else {
+              el.textContent = val;
+            }
+          }
+          document.documentElement.classList.remove('dg-hydrating');
+        } catch (e) {}
+      })();
+    </script>
     <script type="module" src="./js/app.js"></script>
   </body>
 </html>

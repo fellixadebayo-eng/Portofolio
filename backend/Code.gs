@@ -16,7 +16,7 @@ var HEADERS = [
   'Link_File', 'Link_Demo', 'Tipe_Media', 'is_recruiter_pick', 'is_private',
 ];
 var CV_HEADERS = [
-  'ID', 'Tipe', 'Institusi_Perusahaan', 'Gelar_Posisi', 'Periode_Tahun', 'Deskripsi_Singkat',
+  'ID', 'Tipe', 'Institusi_Perusahaan', 'Gelar_Posisi', 'Periode_Tahun', 'Deskripsi_Singkat', 'IPK', 'Prestasi',
 ];
 var DEFAULT_PROFILE_ROWS = [
   ['site_name', 'Fellix Adebayo'],
@@ -36,10 +36,10 @@ var DEFAULT_PROFILE_ROWS = [
   ['footer_text', 'Fellix Adebayo — Digital Museum & Portofolio Pribadi'],
 ];
 var DEFAULT_CV_ROWS = [
-  ['cv_exp_01', 'Pengalaman Kerja', 'Studio Produk Digital Nusantara', 'Frontend & Product Engineer', '2024 – Sekarang', 'Merancang antarmuka aplikasi web berkinerja tinggi, sistem desain lintas tim, serta alur kerja internal berbasis API ringan.'],
-  ['cv_edu_01', 'Pendidikan', 'Universitas Teknologi Indonesia', 'S1 Teknik Informatika', '2021 – 2025', 'Fokus pada rekayasa perangkat lunak web, interaksi manusia-komputer, dan arsitektur sistem informasi terbuka.'],
-  ['cv_edu_02', 'Pendidikan', 'SMA Negeri 1 Unggulan', 'Jurusan Matematika & Ilmu Pengetahuan Alam', '2018 – 2021', 'Aktif di klub pemrograman dan riset ilmiah remaja tingkat regional.'],
-  ['cv_trn_01', 'Pelatihan & Sertifikasi', 'Program Pengembangan Cloud & Web Modern', 'Sertifikasi Full-Stack Web & Otomasi API', '2024', 'Menyelesaikan kurikulum arsitektur aplikasi web statis, pengelolaan REST API, dan optimasi aksesibilitas.'],
+  ['cv_exp_01', 'Pengalaman Kerja', 'Studio Produk Digital Nusantara', 'Frontend & Product Engineer', '2024 – Sekarang', 'Merancang antarmuka aplikasi web berkinerja tinggi, sistem desain lintas tim, serta alur kerja internal berbasis API ringan.', '', ''],
+  ['cv_edu_01', 'Pendidikan', 'Universitas Teknologi Indonesia', 'S1 Teknik Informatika', '2021 – 2025', '', '3.85', 'Lulus dengan predikat pujian serta aktif pada proyek riset aplikasi web terbuka.'],
+  ['cv_edu_02', 'Pendidikan', 'SMA Negeri 1 Unggulan', 'Matematika & Ilmu Pengetahuan Alam', '2018 – 2021', '', '-', 'Juara karya ilmiah remaja bidang teknologi informasi tingkat regional.'],
+  ['cv_trn_01', 'Pelatihan & Sertifikasi', 'Program Pengembangan Cloud & Web Modern', 'Full-Stack Web & Otomasi API', '2024', '', '', ''],
 ];
 
 function setupProperties() {
@@ -107,19 +107,40 @@ function readSettings_() {
   return result;
 }
 
+function ensureCvHeaders_(sheet) {
+  if (sheet.getLastColumn() < CV_HEADERS.length) {
+    sheet.getRange(1, 1, 1, CV_HEADERS.length).setValues([CV_HEADERS]);
+  }
+}
+
 function readCvRows_() {
-  var values = getOrCreateCvSheet_().getDataRange().getValues();
+  var sheet = getOrCreateCvSheet_();
+  ensureCvHeaders_(sheet);
+  var values = sheet.getDataRange().getValues();
   var rows = [];
   for (var i = 1; i < values.length; i++) {
     var r = values[i];
     if (!r[0] && !r[2]) continue;
+    var tipe = String(r[1] || 'Pengalaman Kerja');
+    var inst = String(r[2] || '');
+    var role = String(r[3] || '');
+    var period = String(r[4] || '');
+    var desc = String(r[5] || '');
+    var ipk = String(r[6] || '');
+    var prestasi = String(r[7] || '');
     rows.push({
       id: String(r[0] || ''),
-      tipe: String(r[1] || 'Pengalaman Kerja'),
-      institusi_perusahaan: String(r[2] || ''),
-      gelar_posisi: String(r[3] || ''),
-      periode_tahun: String(r[4] || ''),
-      deskripsi_singkat: String(r[5] || ''),
+      tipe: tipe,
+      institusi_perusahaan: inst,
+      gelar_posisi: role,
+      periode_tahun: period,
+      deskripsi_singkat: desc,
+      sekolah_kampus: tipe === 'Pendidikan' ? inst : '',
+      jurusan: tipe === 'Pendidikan' ? role : '',
+      ipk: ipk,
+      prestasi: prestasi || (tipe === 'Pendidikan' ? desc : ''),
+      perusahaan_penyelenggara: /pelatihan|sertifikasi|kursus|bootcamp/i.test(tipe) ? inst : '',
+      tahun: /pelatihan|sertifikasi|kursus|bootcamp/i.test(tipe) ? period : '',
     });
   }
   return rows;
@@ -316,11 +337,31 @@ function adminSaveSettings(token, settingsData) {
 
 function adminSaveCv(token, data) {
   requireAdmin_(token);
-  if (!data || !data.institusi_perusahaan || !data.gelar_posisi) {
-    throw new Error('Institusi/Perusahaan dan Gelar/Posisi wajib diisi.');
-  }
+  if (!data) throw new Error('Data CV tidak valid.');
   var tipe = String(data.tipe || 'Pengalaman Kerja').trim() || 'Pengalaman Kerja';
+  var isEdu = tipe === 'Pendidikan';
+  var isTrain = /pelatihan|sertifikasi|kursus|bootcamp/i.test(tipe);
+  var inst = String(
+    (isEdu ? data.sekolah_kampus : isTrain ? data.perusahaan_penyelenggara : '') ||
+    data.institusi_perusahaan || ''
+  ).trim();
+  var role = String(
+    (isEdu ? data.jurusan : '') || data.gelar_posisi || (isTrain ? inst : '')
+  ).trim();
+  var period = String((isTrain ? data.tahun : '') || data.periode_tahun || '').trim();
+  var desc = String(data.deskripsi_singkat || '').trim();
+  var ipk = isEdu ? String(data.ipk || '').trim() : '';
+  var prestasi = isEdu ? String(data.prestasi || '').trim() : '';
+
+  if (!inst) {
+    throw new Error(isEdu ? 'Sekolah/Kampus wajib diisi.' : isTrain ? 'Perusahaan penyelenggara wajib diisi.' : 'Institusi/Perusahaan wajib diisi.');
+  }
+  if (!role && !isTrain) {
+    throw new Error(isEdu ? 'Jurusan wajib diisi.' : 'Gelar/Posisi wajib diisi.');
+  }
+
   var sheet = getOrCreateCvSheet_();
+  ensureCvHeaders_(sheet);
   var values = sheet.getDataRange().getValues();
   var targetRow = -1;
   if (data.id) {
@@ -329,13 +370,7 @@ function adminSaveCv(token, data) {
     }
   }
   var id = targetRow !== -1 ? String(data.id) : 'cv_' + Date.now();
-  var rowValues = [
-    id, tipe,
-    String(data.institusi_perusahaan).trim(),
-    String(data.gelar_posisi).trim(),
-    String(data.periode_tahun || '').trim(),
-    String(data.deskripsi_singkat || '').trim(),
-  ];
+  var rowValues = [id, tipe, inst, role, period, desc, ipk, prestasi];
   if (targetRow !== -1) sheet.getRange(targetRow, 1, 1, CV_HEADERS.length).setValues([rowValues]);
   else sheet.appendRow(rowValues);
   return { status: 'success', cv_entries: readCvRows_() };

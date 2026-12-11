@@ -92,37 +92,41 @@ export const SEED_CV = [
     id: 'cv_edu_01',
     tipe: 'Pendidikan',
     institusi_perusahaan: 'Universitas Teknologi Indonesia',
-    gelar_posisi: 'S1 Teknik Informatika',
+    gelar_posisi: 'Teknik Informatika',
+    sekolah_kampus: 'Universitas Teknologi Indonesia',
+    jurusan: 'Teknik Informatika',
+    ipk: '3.85',
+    prestasi: 'Lulus dengan predikat pujian serta aktif pada proyek riset aplikasi web terbuka.',
     periode_tahun: '2021 – 2025',
-    deskripsi_singkat:
-      'Fokus pada rekayasa perangkat lunak web, interaksi manusia-komputer, dan arsitektur sistem informasi terbuka.',
   },
   {
     id: 'cv_edu_02',
     tipe: 'Pendidikan',
     institusi_perusahaan: 'SMA Negeri 1 Unggulan',
-    gelar_posisi: 'Jurusan Matematika & Ilmu Pengetahuan Alam',
+    gelar_posisi: 'Matematika & Ilmu Pengetahuan Alam',
+    sekolah_kampus: 'SMA Negeri 1 Unggulan',
+    jurusan: 'Matematika & Ilmu Pengetahuan Alam',
+    ipk: '-',
+    prestasi: 'Aktif di klub pemrograman dan riset ilmiah remaja tingkat regional.',
     periode_tahun: '2018 – 2021',
-    deskripsi_singkat:
-      'Aktif di klub pemrograman dan riset ilmiah remaja tingkat regional.',
   },
   {
     id: 'cv_trn_01',
     tipe: 'Pelatihan & Sertifikasi',
     institusi_perusahaan: 'Program Pengembangan Cloud & Web Modern',
-    gelar_posisi: 'Sertifikasi Full-Stack Web & Otomasi API',
+    perusahaan_penyelenggara: 'Program Pengembangan Cloud & Web Modern',
+    gelar_posisi: 'Full-Stack Web & Otomasi API',
+    tahun: '2024',
     periode_tahun: '2024',
-    deskripsi_singkat:
-      'Menyelesaikan kurikulum arsitektur aplikasi web statis, pengelolaan REST API, dan optimasi aksesibilitas.',
   },
   {
     id: 'cv_trn_02',
     tipe: 'Pelatihan & Sertifikasi',
     institusi_perusahaan: 'Lokakarya Desain Sistem & Tipografi',
-    gelar_posisi: 'Pelatihan UI Architecture & Editorial Grid',
+    perusahaan_penyelenggara: 'Lokakarya Desain Sistem & Tipografi',
+    gelar_posisi: 'UI Architecture & Editorial Grid',
+    tahun: '2023',
     periode_tahun: '2023',
-    deskripsi_singkat:
-      'Pendalaman sistem desain modular, hirarki tipografi, dan standar kontras WCAG AA.',
   },
 ];
 
@@ -313,11 +317,13 @@ export function formatDateID(isoDate) {
 export function extractExcerpt(text, maxLength = 135) {
   if (!text) return '';
   const cleaned = text
+    .replace(/\r\n/g, '\n')
     .replace(/^#{1,3}\s+/gm, '')
     .replace(/```[\s\S]*?```/g, '')
     .replace(/^>\s+/gm, '')
     .replace(/^-\s+/gm, '')
-    .replace(/\s+/g, ' ')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
     .trim();
   if (cleaned.length <= maxLength) return cleaned;
   return cleaned.slice(0, maxLength).trimEnd() + '...';
