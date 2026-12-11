@@ -25,6 +25,9 @@ function normalizeProfile(raw) {
       }
     }
   }
+  if (merged.avatar_url === './src/assets/images/avatar_creative_builder_1796955380242.jpg') {
+    merged.avatar_url = DEFAULT_PROFILE.avatar_url;
+  }
   merged.avatar_url = sanitizeImageUrl(merged.avatar_url) || DEFAULT_PROFILE.avatar_url;
   return merged;
 }
@@ -33,7 +36,7 @@ function normalizeCvEntry(raw) {
   const tipeRaw = String(raw.tipe || raw.Tipe || '').trim();
   return {
     id: String(raw.id || raw.ID || `cv_${Date.now()}`),
-    tipe: tipeRaw === 'Pendidikan' ? 'Pendidikan' : 'Pengalaman Kerja',
+    tipe: tipeRaw || 'Pengalaman Kerja',
     institusi_perusahaan: String(raw.institusi_perusahaan || raw.Institusi_Perusahaan || '').trim(),
     gelar_posisi: String(raw.gelar_posisi || raw.Gelar_Posisi || '').trim(),
     periode_tahun: String(raw.periode_tahun || raw.Periode_Tahun || '').trim(),

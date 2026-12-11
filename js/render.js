@@ -420,9 +420,20 @@ function renderCvColumn(container, entries, emptyText) {
   }
 }
 
+function sortCvLatestFirst(entries) {
+  const score = (period) => {
+    const s = String(period || '').toLowerCase();
+    if (/sekarang|present|saat ini|aktif/.test(s)) return 9999;
+    const years = s.match(/\d{4}/g);
+    return years ? Math.max(...years.map(Number)) : 0;
+  };
+  return [...(entries || [])].sort((a, b) => score(b.periode_tahun) - score(a.periode_tahun));
+}
+
 export function renderRecruiterCvSection(cvEntries, cvDriveUrl) {
-  const expList = (cvEntries || []).filter((e) => e.tipe !== 'Pendidikan');
-  const eduList = (cvEntries || []).filter((e) => e.tipe === 'Pendidikan');
+  const sorted = sortCvLatestFirst(cvEntries);
+  const expList = sorted.filter((e) => e.tipe === 'Pengalaman Kerja');
+  const eduList = sorted.filter((e) => e.tipe === 'Pendidikan').slice(0, 1);
 
   renderCvColumn(
     document.getElementById('cv-experience-list'),
@@ -432,7 +443,7 @@ export function renderRecruiterCvSection(cvEntries, cvDriveUrl) {
   renderCvColumn(
     document.getElementById('cv-education-list'),
     eduList,
-    'Belum ada data pendidikan.'
+    'Belum ada data pendidikan terakhir.'
   );
 
   const downloadBtn = document.getElementById('download-cv-btn');
@@ -450,4 +461,29 @@ export function renderRecruiterCvSection(cvEntries, cvDriveUrl) {
       emptyHint.classList.remove('hidden');
     }
   }
+}
+
+export function renderAboutCvSection(cvEntries) {
+  const sorted = sortCvLatestFirst(cvEntries);
+  const eduList = sorted.filter((e) => e.tipe === 'Pendidikan');
+  const trainingList = sorted.filter((e) => /pelatihan|sertifikasi|kursus|bootcamp/i.test(e.tipe));
+  const expList = sorted.filter(
+    (e) => e.tipe !== 'Pendidikan' && !/pelatihan|sertifikasi|kursus|bootcamp/i.test(e.tipe)
+  );
+
+  renderCvColumn(
+    document.getElementById('about-education-list'),
+    eduList,
+    'Belum ada data riwayat pendidikan.'
+  );
+  renderCvColumn(
+    document.getElementById('about-training-list'),
+    trainingList,
+    'Belum ada data pelatihan atau sertifikasi.'
+  );
+  renderCvColumn(
+    document.getElementById('about-experience-list'),
+    expList,
+    'Belum ada data pengalaman kerja atau organisasi.'
+  );
 }

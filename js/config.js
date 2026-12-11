@@ -48,12 +48,12 @@ export const CONFIG = {
 };
 
 export const DEFAULT_PROFILE = {
-  site_name: 'Arka Pratama',
+  site_name: 'Fellix Adebayo',
   hero_kicker: 'Digital Garden & Arsip Karya',
   hero_headline: 'Merawat ide menjadi sistem web, antarmuka, dan catatan terbuka.',
   hero_bio:
     'Ruang dokumentasi hidup tempat saya menyimpan proyek pengembangan web, aplikasi internal, eksplorasi desain visual, pengalaman organisasi, serta esai teknis yang terus bertumbuh seiring waktu.',
-  avatar_url: './src/assets/images/avatar_creative_builder_1796955380242.jpg',
+  avatar_url: './src/assets/images/avatar_fellix_adebayo.png',
   about_title: 'Tentang Taman Digital Ini',
   about_desc:
     'Dibangun tanpa dependensi framework berat agar tetap cepat, mudah dirawat, dan dapat diakses langsung sebagai situs statis di GitHub Pages dengan Google Sheets dan Google Drive sebagai repositori konten pribadi.',
@@ -67,7 +67,7 @@ export const DEFAULT_PROFILE = {
   showcase_title: 'Karya Pilihan & Dampak Utama',
   showcase_desc:
     'Halaman ringkas ini menghimpun proyek pilihan lintas disiplin tanpa perlu menelusuri seluruh arsip situs. Klik setiap entri untuk melihat dokumentasi, tautan demo, atau pratinjau dokumen.',
-  footer_text: 'Arka Pratama — Digital Garden & Portofolio Pribadi',
+  footer_text: 'Fellix Adebayo — Digital Garden & Portofolio Pribadi',
 };
 
 export const SEED_CV = [
@@ -97,6 +97,33 @@ export const SEED_CV = [
     periode_tahun: '2021 – 2025',
     deskripsi_singkat:
       'Fokus pada rekayasa perangkat lunak web, interaksi manusia-komputer, dan arsitektur sistem informasi terbuka.',
+  },
+  {
+    id: 'cv_edu_02',
+    tipe: 'Pendidikan',
+    institusi_perusahaan: 'SMA Negeri 1 Unggulan',
+    gelar_posisi: 'Jurusan Matematika & Ilmu Pengetahuan Alam',
+    periode_tahun: '2018 – 2021',
+    deskripsi_singkat:
+      'Aktif di klub pemrograman dan riset ilmiah remaja tingkat regional.',
+  },
+  {
+    id: 'cv_trn_01',
+    tipe: 'Pelatihan & Sertifikasi',
+    institusi_perusahaan: 'Program Pengembangan Cloud & Web Modern',
+    gelar_posisi: 'Sertifikasi Full-Stack Web & Otomasi API',
+    periode_tahun: '2024',
+    deskripsi_singkat:
+      'Menyelesaikan kurikulum arsitektur aplikasi web statis, pengelolaan REST API, dan optimasi aksesibilitas.',
+  },
+  {
+    id: 'cv_trn_02',
+    tipe: 'Pelatihan & Sertifikasi',
+    institusi_perusahaan: 'Lokakarya Desain Sistem & Tipografi',
+    gelar_posisi: 'Pelatihan UI Architecture & Editorial Grid',
+    periode_tahun: '2023',
+    deskripsi_singkat:
+      'Pendalaman sistem desain modular, hirarki tipografi, dan standar kontras WCAG AA.',
   },
 ];
 

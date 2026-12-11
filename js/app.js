@@ -2,6 +2,7 @@ import { extractAllCategories, loadWorks } from './api.js';
 import { CONFIG, DEFAULT_PROFILE, SEED_CV } from './config.js';
 import { openDetailModal } from './modal.js';
 import {
+  renderAboutCvSection,
   renderCategoryNav,
   renderProfile,
   renderRecruiterCvSection,
@@ -66,6 +67,9 @@ function applyFiltersAndRender() {
   const activeCat = pageKind === 'category' ? getQueryCategory() : '';
 
   renderStats({ works: allWorks, categories, source: currentSource });
+  if (pageKind === 'index') {
+    renderAboutCvSection(currentCvEntries);
+  }
   renderCategoryNav(
     document.getElementById('dynamic-category-nav'),
     categories,

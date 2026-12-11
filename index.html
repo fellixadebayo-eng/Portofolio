@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Fellix Adebayo — Portfolio</title>
+    <title>Fellix Adebayo — Digital Garden & Portfolio</title>
     <meta
       name="description"
       content="Website portofolio pribadi dan Digital Garden minimalis berbasis HTML5, Tailwind CSS, Vanilla JS, dan Google Apps Script."
     />
-    <meta property="og:title" content="Fellix Adebayo — Portfolio" />
+    <meta property="og:title" content="Fellix Adebayo — Digital Garden & Portfolio" />
     <meta
       property="og:description"
       content="Website portofolio pribadi dan Digital Garden minimalis berbasis HTML5, Tailwind CSS, Vanilla JS, dan Google Apps Script."
@@ -163,33 +163,13 @@
             <div class="h-full min-h-[280px] sm:min-h-[340px] rounded-2xl overflow-hidden border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#f3f1ec] dark:bg-[#161614]">
               <img
                 data-profile="avatar_url"
-                src="./src/assets/images/avatar_creative_builder_1796955380242.jpg"
+                src="./src/assets/images/avatar_fellix_adebayo.png"
                 alt="Potret studio Fellix Adebayo, pengembang perangkat lunak dan desainer"
-                class="w-full h-full object-cover"
+                class="w-full h-full object-cover object-top"
                 loading="eager"
                 referrerpolicy="no-referrer"
               />
             </div>
-          </div>
-        </div>
-
-        <!-- Full-width 4-column metric strip below the split -->
-        <div class="mt-10 pt-8 border-t border-[#e5e2dc] dark:border-[#2a2a26] grid grid-cols-2 lg:grid-cols-4 gap-6">
-          <div>
-            <p class="text-xs text-[#78716c] dark:text-[#a8a29e]">Total Dokumentasi</p>
-            <p id="stat-total-works" class="mt-1 font-mono-tabular text-2xl sm:text-3xl font-semibold text-[#141413] dark:text-[#f4f3ee]">0</p>
-          </div>
-          <div>
-            <p class="text-xs text-[#78716c] dark:text-[#a8a29e]">Kategori Aktif</p>
-            <p id="stat-total-categories" class="mt-1 font-mono-tabular text-2xl sm:text-3xl font-semibold text-[#141413] dark:text-[#f4f3ee]">5</p>
-          </div>
-          <div>
-            <p class="text-xs text-[#78716c] dark:text-[#a8a29e]">Pilihan Rekruter</p>
-            <p id="stat-recruiter-picks" class="mt-1 font-mono-tabular text-2xl sm:text-3xl font-semibold text-[#141413] dark:text-[#f4f3ee]">0</p>
-          </div>
-          <div>
-            <p class="text-xs text-[#78716c] dark:text-[#a8a29e]">Sumber Data Aktif</p>
-            <p id="stat-data-source" class="mt-1 text-sm sm:text-base font-medium text-[#141413] dark:text-[#f4f3ee] pt-1">Arsip Lokal</p>
           </div>
         </div>
       </section>
@@ -307,6 +287,39 @@
               </div>
             </div>
           </div>
+
+          <!-- Dynamic Background from Google Sheets (Pendidikan Lengkap, Pelatihan & Pengalaman) -->
+          <div id="about-background-section" class="mt-12 pt-10 border-t border-[#e5e2dc] dark:border-[#2a2a26] space-y-8">
+            <div>
+              <p class="text-xs font-medium text-[#1d4ed8] dark:text-[#60a5fa]">Rekam Jejak Lengkap</p>
+              <h3 class="mt-1 font-editorial text-xl sm:text-2xl font-semibold text-[#141413] dark:text-[#f4f3ee]">
+                Pendidikan, Pelatihan &amp; Pengalaman
+              </h3>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div class="space-y-4">
+                <h4 class="text-sm font-semibold text-[#141413] dark:text-[#f4f3ee] pb-2 border-b border-[#e5e2dc] dark:border-[#2a2a26]">
+                  Riwayat Pendidikan
+                </h4>
+                <div id="about-education-list" class="space-y-5"></div>
+              </div>
+
+              <div class="space-y-4">
+                <h4 class="text-sm font-semibold text-[#141413] dark:text-[#f4f3ee] pb-2 border-b border-[#e5e2dc] dark:border-[#2a2a26]">
+                  Pelatihan &amp; Sertifikasi
+                </h4>
+                <div id="about-training-list" class="space-y-5"></div>
+              </div>
+
+              <div class="space-y-4">
+                <h4 class="text-sm font-semibold text-[#141413] dark:text-[#f4f3ee] pb-2 border-b border-[#e5e2dc] dark:border-[#2a2a26]">
+                  Pengalaman Kerja &amp; Organisasi
+                </h4>
+                <div id="about-experience-list" class="space-y-5"></div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -314,7 +327,7 @@
     <!-- Quiet Public Footer -->
     <footer class="border-t border-[#e5e2dc] dark:border-[#2a2a26] no-print">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#78716c] dark:text-[#a8a29e]">
-        <p data-profile="footer_text">Fellix Adebayo — Portofolio</p>
+        <p data-profile="footer_text">Fellix Adebayo — Digital Garden &amp; Portofolio Pribadi</p>
         <div class="flex flex-wrap items-center gap-5">
           <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>
           <a href="./category.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Kategori</a>
