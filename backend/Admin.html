@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel Pengelola — Digital Museum</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body { font-family: system-ui, -apple-system, sans-serif; background: #faf9f6; color: #141413; }
+      .card { background: #fff; border: 1px solid #e5e2dc; border-radius: 14px; }
+      .inp { width: 100%; padding: 8px 11px; border: 1px solid #d6d3cd; border-radius: 8px; font-size: 14px; background: #fff; }
+      .inp:focus { outline: none; border-color: #1d4ed8; }
+      .btn { padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+      .btn-pri { background: #141413; color: #faf9f6; }
+      .btn-blue { background: #1d4ed8; color: #fff; }
+      .btn-out { border: 1px solid #d6d3cd; background: #fff; color: #141413; }
+      .btn-del { border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; }
+    </style>
+  </head>
+  <body class="min-h-screen p-4 sm:p-6">
+    <div id="login-view" class="max-w-md mx-auto mt-16 card p-6 space-y-4">
+      <div>
+        <p class="text-xs font-semibold text-blue-700">Panel Backoffice</p>
+        <h1 class="text-xl font-bold mt-1">Masuk Pengelola Digital Museum</h1>
+      </div>
+      <input id="admin-key-input" type="password" class="inp" placeholder="Masukkan ADMIN_KEY..." />
+      <button id="login-btn" class="btn btn-pri w-full">Masuk</button>
+      <p id="login-msg" class="text-xs text-red-600"></p>
+    </div>
+
+    <div id="app-view" class="hidden max-w-5xl mx-auto space-y-6">
+      <header class="card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg font-bold">Backoffice Digital Museum &amp; CV</h1>
+          <p id="status-bar" class="text-xs text-stone-500">Terhubung ke Google Sheets &amp; Drive</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button data-tab="works" class="tab-btn btn btn-pri">Karya &amp; Catatan</button>
+          <button data-tab="cv" class="tab-btn btn btn-out">CV &amp; Rekruter</button>
+          <button data-tab="profile" class="tab-btn btn btn-out">Profil &amp; Teks</button>
+          <button id="reload-all-btn" class="btn btn-out">Muat Ulang</button>
+        </div>
+      </header>
+
+      <!-- TAB 1: KARYA -->
+      <section id="tab-works" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <form id="work-form" class="lg:col-span-5 card p-5 space-y-3 h-fit">
+          <h2 class="font-bold text-base">Form Karya / Catatan</h2>
+          <input type="hidden" id="w-id" />
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-xs font-medium">Tanggal</label><input id="w-tanggal" type="date" class="inp" /></div>
+            <div><label class="text-xs font-medium">Tipe Media</label>
+              <select id="w-media" class="inp">
+                <option value="article">Tulisan &amp; Catatan</option>
+                <option value="image">Galeri Visual</option>
+                <option value="gallery">Galeri Multi-Foto</option>
+                <option value="app_demo">Aplikasi &amp; Demo</option>
+                <option value="document">Dokumen &amp; PDF</option>
+              </select>
+            </div>
+          </div>
+          <div><label class="text-xs font-medium">Judul *</label><input id="w-judul" class="inp" required /></div>
+          <div><label class="text-xs font-medium">Kategori *</label>
+            <input id="w-kategori" list="cat-list" class="inp" required placeholder="Web Developer, Design, Writing..." />
+            <datalist id="cat-list">
+              <option value="Web Developer"></option><option value="In-App Developer"></option>
+              <option value="Design"></option><option value="Kepanitiaan dan Organisasi"></option>
+              <option value="Writing"></option>
+            </datalist>
+          </div>
+          <div><label class="text-xs font-medium">Deskripsi / Isi (mendukung Enter &amp; Markdown)</label>
+            <textarea id="w-deskripsi" rows="5" class="inp"></textarea>
+          </div>
+          <div>
+            <label class="text-xs font-medium">Link File / Gambar (pisahkan koma/Enter)</label>
+            <textarea id="w-link-file" rows="2" class="inp"></textarea>
+            <input id="w-upload" type="file" accept="image/*,.pdf" class="mt-1.5 text-xs" />
+          </div>
+          <div><label class="text-xs font-medium">Link Demo / Repositori</label><input id="w-link-demo" class="inp" /></div>
+          <div class="flex gap-4 text-xs pt-1">
+            <label class="flex items-center gap-1.5"><input id="w-pick" type="checkbox" /> Pilihan Rekruter</label>
+            <label class="flex items-center gap-1.5"><input id="w-priv" type="checkbox" /> Catatan Privat</label>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button type="submit" class="btn btn-pri flex-1">Simpan Karya</button>
+            <button type="button" id="w-reset" class="btn btn-out">Reset</button>
+          </div>
+        </form>
+        <div class="lg:col-span-7 card p-5 space-y-3">
+          <h2 class="font-bold text-base">Daftar Karya &amp; Catatan (<span id="w-count">0</span>)</h2>
+          <div id="w-list" class="space-y-2.5 max-h-[680px] overflow-y-auto pr-1"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CV & REKRUTER -->
+      <section id="tab-cv" class="tab-panel hidden space-y-6">
+        <div class="card p-5 flex flex-wrap items-end justify-between gap-4">
+          <div class="flex-1 min-w-[260px] space-y-1">
+            <label class="text-xs font-semibold">Tautan Google Drive CV PDF (opsional, menimpa PDF bawaan)</label>
+            <div class="flex gap-2">
+              <input id="set-cv-url" class="inp" placeholder="https://drive.google.com/file/d/.../view" />
+              <button id="save-settings-btn" type="button" class="btn btn-pri shrink-0">Simpan Link CV</button>
+            </div>
+          </div>
+          <button id="sync-preset-btn" type="button" class="btn btn-blue shrink-0">
+            Isi Otomatis Data CV PDF (Fellix 2025)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <form id="cv-form" class="lg:col-span-5 card p-5 space-y-3 h-fit">
+            <h2 class="font-bold text-base">Form Entri CV (Sesuai Template PDF)</h2>
+            <input type="hidden" id="cv-id" />
+            <div>
+              <label class="text-xs font-medium">Bagian / Tipe CV *</label>
+              <select id="cv-tipe" class="inp">
+                <option value="Pengalaman Kerja">Pengalaman Kerja</option>
+                <option value="Pengalaman Organisasi">Pengalaman Organisasi</option>
+                <option value="Pendidikan">Pendidikan</option>
+                <option value="Sertifikasi">Sertifikasi</option>
+                <option value="Pelatihan">Pelatihan</option>
+                <option value="Course">Course</option>
+                <option value="Skills">Skills</option>
+              </select>
+            </div>
+            <div>
+              <label id="lbl-cv-inst" class="text-xs font-medium">Perusahaan &amp; Lokasi *</label>
+              <input id="cv-inst" class="inp" required />
+            </div>
+            <div>
+              <label id="lbl-cv-role" class="text-xs font-medium">Posisi / Jabatan *</label>
+              <input id="cv-role" class="inp" />
+            </div>
+            <div id="wrap-cv-period">
+              <label id="lbl-cv-period" class="text-xs font-medium">Periode / Tahun</label>
+              <textarea id="cv-period" rows="2" class="inp" placeholder="Contoh: November, 2021 - Desember, 2025"></textarea>
+            </div>
+            <div id="wrap-cv-edu" class="hidden space-y-3">
+              <div><label class="text-xs font-medium">IPK / Nilai Akhir</label><input id="cv-ipk" class="inp" placeholder="Contoh: 3,85 / 4,00" /></div>
+              <div><label class="text-xs font-medium">Prestasi &amp; Aktivitas (bisa Enter &amp; awali - untuk poin)</label>
+                <textarea id="cv-prestasi" rows="4" class="inp"></textarea>
+              </div>
+            </div>
+            <div id="wrap-cv-desc">
+              <label id="lbl-cv-desc" class="text-xs font-medium">Deskripsi / Poin Pekerjaan (bisa Enter &amp; awali - untuk poin)</label>
+              <textarea id="cv-desc" rows="5" class="inp"></textarea>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button type="submit" class="btn btn-pri flex-1">Simpan Entri CV</button>
+              <button type="button" id="cv-reset" class="btn btn-out">Reset</button>
+            </div>
+          </form>
+          <div class="lg:col-span-7 card p-5 space-y-3">
+            <h2 class="font-bold text-base">Daftar Riwayat CV (<span id="cv-count">0</span>)</h2>
+            <div id="cv-list" class="space-y-2.5 max-h-[680px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PROFIL -->
+      <section id="tab-profile" class="tab-panel hidden card p-5">
+        <form id="profile-form" class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-base">Profil, Bio &amp; Kontak Situs</h2>
+            <button type="submit" class="btn btn-pri">Simpan Semua Teks Profil</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="text-xs font-medium">Nama Situs / Pemilik (site_name)</label><input data-pkey="site_name" class="inp" /></div>
+            <div><label class="text-xs font-medium">Kicker Hero (hero_kicker)</label><input data-pkey="hero_kicker" class="inp" /></div>
+            <div><label class="text-xs font-medium">Headline Beranda (hero_headline)</label><textarea data-pkey="hero_headline" rows="2" class="inp"></textarea></div>
+            <div>
+              <label class="text-xs font-medium">URL Foto Profil (avatar_url)</label>
+              <input id="p-avatar" data-pkey="avatar_url" class="inp" />
+              <input id="p-avatar-upload" type="file" accept="image/*" class="mt-1 text-xs" />
+            </div>
+            <div class="md:col-span-2"><label class="text-xs font-medium">Ringkasan Diri Beranda (hero_bio)</label><textarea data-pkey="hero_bio" rows="4" class="inp"></textarea></div>
+            <div><label class="text-xs font-medium">Judul Tentang (about_title)</label><input data-pkey="about_title" class="inp" /></div>
+            <div><label class="text-xs font-medium">Judul Kontak (about_card_2_title)</label><input data-pkey="about_card_2_title" class="inp" /></div>
+            <div class="md:col-span-2"><label class="text-xs font-medium">Deskripsi Tentang (about_desc)</label><textarea data-pkey="about_desc" rows="2" class="inp"></textarea></div>
+            <div class="md:col-span-2"><label class="text-xs font-medium">Kontak HP | Email | LinkedIn | Kota (about_card_2_desc)</label><textarea data-pkey="about_card_2_desc" rows="2" class="inp"></textarea></div>
+            <div><label class="text-xs font-medium">Kicker Showcase (showcase_kicker)</label><input data-pkey="showcase_kicker" class="inp" /></div>
+            <div><label class="text-xs font-medium">Judul Showcase / Nama CV (showcase_title)</label><input data-pkey="showcase_title" class="inp" /></div>
+            <div class="md:col-span-2"><label class="text-xs font-medium">Ringkasan Profil CV di Showcase (showcase_desc)</label><textarea data-pkey="showcase_desc" rows="4" class="inp"></textarea></div>
+            <div class="md:col-span-2"><label class="text-xs font-medium">Teks Footer (footer_text)</label><input data-pkey="footer_text" class="inp" /></div>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <script>
+      var TOKEN = '';
+      var STATE = { works: [], cv: [], profile: {}, cvUrl: '' };
+      var $ = function (id) { return document.getElementById(id); };
+      function setStatus(msg, err) {
+        var el = $('status-bar');
+        el.textContent = msg;
+        el.className = 'text-xs ' + (err ? 'text-red-600' : 'text-stone-500');
+      }
+      function runGas(fn, args, onOk) {
+        setStatus('Memproses...');
+        var runner = google.script.run.withSuccessHandler(function (res) {
+          setStatus('Tersimpan & sinkron dengan Google Sheets.');
+          onOk(res);
+        }).withFailureHandler(function (e) {
+          setStatus((e && e.message) || 'Terjadi kesalahan.', true);
+        });
+        runner[fn].apply(runner, args);
+      }
+
+      $('login-btn').onclick = function () {
+        var key = $('admin-key-input').value.trim();
+        google.script.run.withSuccessHandler(function (res) {
+          TOKEN = res.token;
+          $('login-view').classList.add('hidden');
+          $('app-view').classList.remove('hidden');
+          loadAll();
+        }).withFailureHandler(function (e) {
+          $('login-msg').textContent = (e && e.message) || 'Gagal masuk.';
+        }).adminLogin(key);
+      };
+
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        b.onclick = function () {
+          document.querySelectorAll('.tab-btn').forEach(function (x) { x.className = 'tab-btn btn btn-out'; });
+          b.className = 'tab-btn btn btn-pri';
+          document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.add('hidden'); });
+          $('tab-' + b.dataset.tab).classList.remove('hidden');
+        };
+      });
+
+      function loadAll() {
+        runGas('adminListAll', [TOKEN], function (res) {
+          STATE.works = res.data || [];
+          STATE.cv = res.cv_entries || [];
+          STATE.profile = res.profile || {};
+          STATE.cvUrl = res.cv_drive_url || '';
+          renderAll();
+        });
+      }
+      $('reload-all-btn').onclick = loadAll;
+
+      function compressImage(file, cb) {
+        if (!file.type.startsWith('image/')) {
+          var r = new FileReader();
+          r.onload = function () { cb(r.result.split(',')[1], file.type, file.name); };
+          return r.readAsDataURL(file);
+        }
+        var img = new Image();
+        img.onload = function () {
+          var scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+          var c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          var dataUrl = c.toDataURL('image/webp', 0.82);
+          cb(dataUrl.split(',')[1], 'image/webp', file.name.replace(/\.\w+$/, '.webp'));
+        };
+        img.src = URL.createObjectURL(file);
+      }
+
+      $('w-upload').onchange = function (e) {
+        var f = e.target.files[0];
+        if (!f) return;
+        compressImage(f, function (b64, mime, name) {
+          runGas('adminUploadFile', [TOKEN, { base64Data: b64, mimeType: mime, fileName: name }], function (res) {
+            var cur = $('w-link-file').value.trim();
+            $('w-link-file').value = cur ? cur + '\n' + res.data.fileUrl : res.data.fileUrl;
+          });
+        });
+      };
+
+      $('p-avatar-upload').onchange = function (e) {
+        var f = e.target.files[0];
+        if (!f) return;
+        compressImage(f, function (b64, mime, name) {
+          runGas('adminUploadFile', [TOKEN, { base64Data: b64, mimeType: mime, fileName: name }], function (res) {
+            $('p-avatar').value = res.data.fileUrl;
+          });
+        });
+      };
+
+      function updateCvFormLabels() {
+        var t = $('cv-tipe').value;
+        var isEdu = t === 'Pendidikan';
+        var isTrain = /Sertifikasi|Pelatihan|Course/i.test(t);
+        var isSkill = t === 'Skills';
+        var isOrg = t === 'Pengalaman Organisasi';
+        $('lbl-cv-inst').textContent = isEdu ? 'Sekolah / Kampus & Lokasi *' :
+          isTrain ? 'Perusahaan / Lembaga Penyelenggara *' :
+          isSkill ? 'Kategori Skill (cth: Bahasa, Hard Skill, Soft Skill, Software Skill) *' :
+          isOrg ? 'Nama Organisasi & Lokasi *' : 'Nama Perusahaan & Lokasi *';
+        $('lbl-cv-role').textContent = isEdu ? 'Jenjang & Jurusan *' :
+          isTrain ? 'Nama Program / Sertifikasi / Course *' :
+          isSkill ? 'Daftar Skill (pisahkan koma) *' :
+          isOrg ? 'Peran / Jabatan *' : 'Posisi / Jabatan *';
+        $('lbl-cv-period').textContent = isTrain ? 'Tahun / Tanggal Pelaksanaan' : 'Periode (bisa Enter)';
+        $('lbl-cv-desc').textContent = isTrain ? 'Nomor Sertifikat / Skor / Keterangan (opsional)' : 'Deskripsi / Poin Tugas (bisa Enter & awali - untuk poin)';
+        $('wrap-cv-period').classList.toggle('hidden', isSkill);
+        $('wrap-cv-edu').classList.toggle('hidden', !isEdu);
+        $('wrap-cv-desc').classList.toggle('hidden', isEdu || isSkill);
+      }
+      $('cv-tipe').onchange = updateCvFormLabels;
+
+      function renderAll() {
+        $('w-count').textContent = STATE.works.length;
+        var wl = $('w-list'); wl.innerHTML = '';
+        STATE.works.forEach(function (w) {
+          var row = document.createElement('div');
+          row.className = 'p-3 border rounded-lg flex items-start justify-between gap-3';
+          var info = document.createElement('div');
+          var t = document.createElement('p'); t.className = 'font-semibold text-sm'; t.textContent = w.judul;
+          var m = document.createElement('p'); m.className = 'text-xs text-stone-500';
+          m.textContent = w.kategori + ' | ' + w.tanggal + (w.is_recruiter_pick ? ' | Rekruter' : '') + (w.is_private ? ' | Privat' : '');
+          info.append(t, m);
+          var btns = document.createElement('div'); btns.className = 'flex gap-1.5 shrink-0';
+          var eb = document.createElement('button'); eb.className = 'btn btn-out'; eb.textContent = 'Edit';
+          eb.onclick = function () {
+            $('w-id').value = w.id; $('w-tanggal').value = w.tanggal; $('w-media').value = w.tipe_media;
+            $('w-judul').value = w.judul; $('w-kategori').value = w.kategori; $('w-deskripsi').value = w.deskripsi;
+            $('w-link-file').value = w.link_file; $('w-link-demo').value = w.link_demo;
+            $('w-pick').checked = !!w.is_recruiter_pick; $('w-priv').checked = !!w.is_private;
+          };
+          var db = document.createElement('button'); db.className = 'btn btn-del'; db.textContent = 'Hapus';
+          db.onclick = function () { runGas('adminDeleteWork', [TOKEN, w.id], loadAll); };
+          btns.append(eb, db); row.append(info, btns); wl.appendChild(row);
+        });
+
+        $('cv-count').textContent = STATE.cv.length;
+        var cl = $('cv-list'); cl.innerHTML = '';
+        STATE.cv.forEach(function (c) {
+          var row = document.createElement('div');
+          row.className = 'p-3 border rounded-lg flex items-start justify-between gap-3';
+          var info = document.createElement('div');
+          var t = document.createElement('p'); t.className = 'font-semibold text-sm';
+          t.textContent = '[' + c.tipe + '] ' + (c.tipe === 'Skills' ? c.institusi_perusahaan + ': ' + c.gelar_posisi : c.gelar_posisi);
+          var m = document.createElement('p'); m.className = 'text-xs text-stone-500';
+          m.textContent = (c.tipe === 'Skills' ? '' : c.institusi_perusahaan) + (c.periode_tahun ? ' | ' + c.periode_tahun : '');
+          info.append(t, m);
+          var btns = document.createElement('div'); btns.className = 'flex gap-1.5 shrink-0';
+          var eb = document.createElement('button'); eb.className = 'btn btn-out'; eb.textContent = 'Edit';
+          eb.onclick = function () {
+            $('cv-id').value = c.id; $('cv-tipe').value = c.tipe; updateCvFormLabels();
+            $('cv-inst').value = c.sekolah_kampus || c.perusahaan_penyelenggara || c.kategori_skill || c.institusi_perusahaan;
+            $('cv-role').value = c.jurusan || c.daftar_skill || c.gelar_posisi;
+            $('cv-period').value = c.tahun || c.periode_tahun || '';
+            $('cv-ipk').value = c.ipk || ''; $('cv-prestasi').value = c.prestasi || '';
+            $('cv-desc').value = c.deskripsi_singkat || '';
+          };
+          var db = document.createElement('button'); db.className = 'btn btn-del'; db.textContent = 'Hapus';
+          db.onclick = function () {
+            runGas('adminDeleteCv', [TOKEN, c.id], function (r) { STATE.cv = r.cv_entries || []; renderAll(); });
+          };
+          btns.append(eb, db); row.append(info, btns); cl.appendChild(row);
+        });
+
+        $('set-cv-url').value = STATE.cvUrl || '';
+        document.querySelectorAll('[data-pkey]').forEach(function (el) {
+          el.value = STATE.profile[el.dataset.pkey] || '';
+        });
+      }
+
+      $('work-form').onsubmit = function (e) {
+        e.preventDefault();
+        runGas('adminSaveWork', [TOKEN, {
+          id: $('w-id').value, tanggal: $('w-tanggal').value, tipe_media: $('w-media').value,
+          judul: $('w-judul').value, kategori: $('w-kategori').value, deskripsi: $('w-deskripsi').value,
+          link_file: $('w-link-file').value, link_demo: $('w-link-demo').value,
+          is_recruiter_pick: $('w-pick').checked, is_private: $('w-priv').checked,
+        }], function () { $('work-form').reset(); $('w-id').value = ''; loadAll(); });
+      };
+      $('w-reset').onclick = function () { $('work-form').reset(); $('w-id').value = ''; };
+
+      $('cv-form').onsubmit = function (e) {
+        e.preventDefault();
+        runGas('adminSaveCv', [TOKEN, {
+          id: $('cv-id').value, tipe: $('cv-tipe').value, institusi_perusahaan: $('cv-inst').value,
+          gelar_posisi: $('cv-role').value, periode_tahun: $('cv-period').value,
+          ipk: $('cv-ipk').value, prestasi: $('cv-prestasi').value, deskripsi_singkat: $('cv-desc').value,
+        }], function (res) {
+          STATE.cv = res.cv_entries || [];
+          $('cv-form').reset(); $('cv-id').value = ''; updateCvFormLabels(); renderAll();
+        });
+      };
+      $('cv-reset').onclick = function () { $('cv-form').reset(); $('cv-id').value = ''; updateCvFormLabels(); };
+
+      $('save-settings-btn').onclick = function () {
+        runGas('adminSaveSettings', [TOKEN, { cv_drive_url: $('set-cv-url').value }], function (res) {
+          STATE.cvUrl = res.cv_drive_url || '';
+        });
+      };
+      $('sync-preset-btn').onclick = function () {
+        runGas('adminSyncCvPreset', [TOKEN], function (res) {
+          STATE.profile = res.profile || STATE.profile;
+          STATE.cv = res.cv_entries || STATE.cv;
+          renderAll();
+        });
+      };
+      $('profile-form').onsubmit = function (e) {
+        e.preventDefault();
+        var payload = {};
+        document.querySelectorAll('[data-pkey]').forEach(function (el) { payload[el.dataset.pkey] = el.value; });
+        runGas('adminSaveProfile', [TOKEN, payload], function (res) {
+          STATE.profile = res.profile || STATE.profile;
+        });
+      };
+      updateCvFormLabels();
+    </script>
+  </body>
+</html>

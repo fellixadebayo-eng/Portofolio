@@ -1,10 +1,12 @@
 import { sanitizeUrl, toDriveDownloadUrl } from './config.js';
 
+const LOCAL_CV_PDF_PATH = './src/assets/CV_Fellix_2025.pdf';
+
 export function renderContactWithLinks(el, rawText) {
   el.textContent = '';
   const text = String(rawText || '');
   const tokenRe =
-    /(https?:\/\/[^\s|]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|(?:\+?62|0)8[0-9\s-]{7,15})/g;
+    /(https?:\/\/[^\s|]+|(?:www\.|(?:linkedin|github)\.com\/)[^\s|]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|(?:\+?62|0)8[0-9\s-]{7,15})/gi;
   let lastIndex = 0;
   let match;
 
@@ -17,8 +19,9 @@ export function renderContactWithLinks(el, rawText) {
     link.className =
       'text-[#1d4ed8] dark:text-[#60a5fa] underline underline-offset-4 hover:opacity-80 transition-opacity break-all';
 
-    if (/^https?:\/\//i.test(token)) {
-      const safeHref = sanitizeUrl(token);
+    if (/^https?:\/\//i.test(token) || /^(?:www\.|(?:linkedin|github)\.com\/)/i.test(token)) {
+      const candidate = /^https?:\/\//i.test(token) ? token : `https://${token}`;
+      const safeHref = sanitizeUrl(candidate);
       if (safeHref) {
         link.href = safeHref;
         link.target = '_blank';
@@ -49,6 +52,68 @@ export function renderContactWithLinks(el, rawText) {
   }
 }
 
+function renderFormattedLines(parent, rawText, prefixLabel = '') {
+  const text = String(rawText || '').trim();
+  if (!text) return;
+
+  const lines = text.split(/\r?\n/);
+  let currentList = null;
+  let prefixApplied = false;
+
+  const flushList = () => {
+    if (currentList) {
+      parent.appendChild(currentList);
+      currentList = null;
+    }
+  };
+
+  if (prefixLabel) {
+    const labelEl = document.createElement('p');
+    labelEl.className = 'mt-2 text-xs font-semibold text-[#141413] dark:text-[#f4f3ee]';
+    labelEl.textContent = prefixLabel;
+    parent.appendChild(labelEl);
+    prefixApplied = true;
+  }
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) {
+      flushList();
+      continue;
+    }
+    const bulletMatch = line.match(/^(?:[-•●*])\s+(.+)$/);
+    if (bulletMatch) {
+      if (!currentList) {
+        currentList = document.createElement('ul');
+        currentList.className =
+          'mt-1.5 list-disc pl-5 space-y-1 text-sm leading-relaxed text-justify text-[#57534e] dark:text-[#a8a29e]';
+      }
+      const li = document.createElement('li');
+      li.textContent = bulletMatch[1].trim();
+      currentList.appendChild(li);
+    } else {
+      flushList();
+      const p = document.createElement('p');
+      p.className = `${prefixApplied ? 'mt-1' : 'mt-2'} text-sm leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e]`;
+      p.textContent = line;
+      parent.appendChild(p);
+    }
+  }
+  flushList();
+}
+
+function isTrainingEntry(item) {
+  return /pelatihan|sertifikasi|course|kursus|bootcamp/i.test(item.tipe || '');
+}
+
+function isSkillEntry(item) {
+  return /^skills?$/i.test(item.tipe || '');
+}
+
+function isOrganizationEntry(item) {
+  return /organisasi|kepanitiaan/i.test(item.tipe || '');
+}
+
 function renderCvColumn(container, entries, emptyText) {
   if (!container) return;
   container.innerHTML = '';
@@ -62,11 +127,25 @@ function renderCvColumn(container, entries, emptyText) {
   }
 
   for (const item of entries) {
+    if (isSkillEntry(item)) {
+      const skillRow = document.createElement('div');
+      skillRow.className = 'pb-3 border-b border-[#e5e2dc] dark:border-[#2a2a26] last:border-b-0 last:pb-0';
+      const cat = document.createElement('h4');
+      cat.className = 'text-sm font-semibold text-[#141413] dark:text-[#f4f3ee]';
+      cat.textContent = item.kategori_skill || item.institusi_perusahaan;
+      const list = document.createElement('p');
+      list.className = 'mt-0.5 text-sm leading-relaxed whitespace-pre-line text-[#57534e] dark:text-[#a8a29e]';
+      list.textContent = item.daftar_skill || item.gelar_posisi || item.deskripsi_singkat;
+      skillRow.append(cat, list);
+      container.appendChild(skillRow);
+      continue;
+    }
+
     const row = document.createElement('article');
     row.className = 'pb-5 border-b border-[#e5e2dc] dark:border-[#2a2a26] last:border-b-0 last:pb-0';
 
     const isEdu = item.tipe === 'Pendidikan';
-    const isTrain = /pelatihan|sertifikasi|kursus|bootcamp/i.test(item.tipe);
+    const isTrain = isTrainingEntry(item);
 
     if (isEdu) {
       const school = document.createElement('h4');
@@ -95,18 +174,16 @@ function renderCvColumn(container, entries, emptyText) {
 
       const achText = item.prestasi || item.deskripsi_singkat;
       if (achText) {
-        const ach = document.createElement('p');
-        ach.className = 'mt-2 text-sm leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e]';
-        ach.textContent = `Prestasi: ${achText}`;
-        row.appendChild(ach);
+        renderFormattedLines(row, achText, 'Prestasi & Aktivitas:');
       }
     } else if (isTrain) {
       const yearText = item.tahun || item.periode_tahun;
-      if (yearText) {
-        const year = document.createElement('p');
-        year.className = 'text-xs font-mono-tabular text-[#78716c] dark:text-[#a8a29e]';
-        year.textContent = `Tahun ${yearText}`;
-        row.appendChild(year);
+      const metaLabel = [item.tipe, yearText].filter(Boolean).join(' · ');
+      if (metaLabel) {
+        const meta = document.createElement('p');
+        meta.className = 'text-xs font-mono-tabular text-[#78716c] dark:text-[#a8a29e]';
+        meta.textContent = metaLabel;
+        row.appendChild(meta);
       }
 
       const orgName = item.perusahaan_penyelenggara || item.institusi_perusahaan;
@@ -125,15 +202,12 @@ function renderCvColumn(container, entries, emptyText) {
       }
 
       if (item.deskripsi_singkat) {
-        const desc = document.createElement('p');
-        desc.className = 'mt-2 text-sm leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e]';
-        desc.textContent = item.deskripsi_singkat;
-        row.appendChild(desc);
+        renderFormattedLines(row, item.deskripsi_singkat);
       }
     } else {
       if (item.periode_tahun) {
         const period = document.createElement('p');
-        period.className = 'text-xs font-mono-tabular text-[#78716c] dark:text-[#a8a29e]';
+        period.className = 'text-xs font-mono-tabular whitespace-pre-line text-[#78716c] dark:text-[#a8a29e]';
         period.textContent = item.periode_tahun;
         row.appendChild(period);
       }
@@ -150,10 +224,7 @@ function renderCvColumn(container, entries, emptyText) {
       row.append(role, org);
 
       if (item.deskripsi_singkat) {
-        const desc = document.createElement('p');
-        desc.className = 'mt-2 text-sm leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e]';
-        desc.textContent = item.deskripsi_singkat;
-        row.appendChild(desc);
+        renderFormattedLines(row, item.deskripsi_singkat);
       }
     }
 
@@ -174,23 +245,31 @@ function sortCvLatestFirst(entries) {
 let showFullCv = false;
 
 export function renderRecruiterCvSection(cvEntries, cvDriveUrl) {
-  const sorted = sortCvLatestFirst(cvEntries);
-  const eduList = sorted.filter((e) => e.tipe === 'Pendidikan');
-  const trainingList = sorted.filter((e) =>
-    /pelatihan|sertifikasi|kursus|bootcamp/i.test(e.tipe)
-  );
-  const expList = sorted.filter(
-    (e) => e.tipe !== 'Pendidikan' && !/pelatihan|sertifikasi|kursus|bootcamp/i.test(e.tipe)
+  const entries = Array.isArray(cvEntries) ? cvEntries : [];
+  const eduList = sortCvLatestFirst(entries.filter((e) => e.tipe === 'Pendidikan'));
+  const trainingList = sortCvLatestFirst(entries.filter(isTrainingEntry));
+  const orgList = sortCvLatestFirst(entries.filter(isOrganizationEntry));
+  const skillsList = entries.filter(isSkillEntry);
+  const expList = sortCvLatestFirst(
+    entries.filter(
+      (e) => e.tipe !== 'Pendidikan' && !isTrainingEntry(e) && !isOrganizationEntry(e) && !isSkillEntry(e)
+    )
   );
 
   const visibleExp = showFullCv ? expList : expList.slice(0, 1);
+  const visibleOrg = showFullCv ? orgList : orgList.slice(0, 1);
   const visibleEdu = showFullCv ? eduList : eduList.slice(0, 1);
-  const visibleTrain = showFullCv ? trainingList : trainingList.slice(0, 1);
+  const visibleTrain = showFullCv ? trainingList : trainingList.slice(0, 2);
 
   renderCvColumn(
     document.getElementById('cv-experience-list'),
     visibleExp,
     'Belum ada data pengalaman kerja.'
+  );
+  renderCvColumn(
+    document.getElementById('cv-organization-list'),
+    visibleOrg,
+    'Belum ada data pengalaman organisasi.'
   );
   renderCvColumn(
     document.getElementById('cv-education-list'),
@@ -200,10 +279,16 @@ export function renderRecruiterCvSection(cvEntries, cvDriveUrl) {
   renderCvColumn(
     document.getElementById('cv-training-list'),
     visibleTrain,
-    'Belum ada data sertifikasi atau pelatihan.'
+    'Belum ada data sertifikasi, pelatihan, atau course.'
+  );
+  renderCvColumn(
+    document.getElementById('cv-skills-list'),
+    skillsList,
+    'Belum ada data skills.'
   );
 
-  const hasMore = expList.length > 1 || eduList.length > 1 || trainingList.length > 1;
+  const hasMore =
+    expList.length > 1 || orgList.length > 1 || eduList.length > 1 || trainingList.length > 2;
   const toggleBtn = document.getElementById('toggle-full-cv-btn');
   if (toggleBtn) {
     if (hasMore) {
@@ -219,37 +304,21 @@ export function renderRecruiterCvSection(cvEntries, cvDriveUrl) {
     }
   }
 
-  const safeDownloadUrl = toDriveDownloadUrl(cvDriveUrl || '');
+  const safeDownloadUrl = toDriveDownloadUrl(cvDriveUrl || '') || LOCAL_CV_PDF_PATH;
   const headerDownloadBtn = document.getElementById('header-download-cv-btn');
   if (headerDownloadBtn) {
-    if (safeDownloadUrl) {
-      headerDownloadBtn.href = safeDownloadUrl;
-      headerDownloadBtn.setAttribute('target', '_blank');
-      headerDownloadBtn.setAttribute('rel', 'noopener noreferrer');
-      headerDownloadBtn.onclick = null;
-    } else {
-      headerDownloadBtn.href = '#recruiter-cv-section';
-      headerDownloadBtn.removeAttribute('target');
-      headerDownloadBtn.removeAttribute('rel');
-      headerDownloadBtn.onclick = (e) => {
-        e.preventDefault();
-        window.print();
-      };
-    }
+    headerDownloadBtn.href = safeDownloadUrl;
+    headerDownloadBtn.setAttribute('target', '_blank');
+    headerDownloadBtn.setAttribute('rel', 'noopener noreferrer');
+    headerDownloadBtn.onclick = null;
   }
 
   const downloadBtn = document.getElementById('download-cv-btn');
   const emptyHint = document.getElementById('cv-empty-hint');
 
   if (downloadBtn && emptyHint) {
-    if (safeDownloadUrl) {
-      downloadBtn.href = safeDownloadUrl;
-      downloadBtn.classList.remove('hidden');
-      emptyHint.classList.add('hidden');
-    } else {
-      downloadBtn.removeAttribute('href');
-      downloadBtn.classList.add('hidden');
-      emptyHint.classList.remove('hidden');
-    }
+    downloadBtn.href = safeDownloadUrl;
+    downloadBtn.classList.remove('hidden');
+    emptyHint.classList.add('hidden');
   }
 }

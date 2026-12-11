@@ -82,12 +82,15 @@
               <div class="min-w-0 flex-1">
                 <p data-profile="showcase_kicker" class="text-xs font-medium text-[#1d4ed8] dark:text-[#60a5fa] min-h-[1rem]"></p>
                 <h1 data-profile="showcase_title" class="mt-1 font-editorial headline-balance text-2xl sm:text-4xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee] whitespace-pre-line min-h-[2.5rem]"></h1>
+                <p data-profile="about_card_2_desc" class="mt-2 text-xs sm:text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]"></p>
                 <p data-profile="showcase_desc" class="mt-3 text-sm sm:text-base leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e] min-h-[4rem]"></p>
 
                 <div class="mt-6 flex flex-wrap items-center gap-2.5 no-print">
                   <a
                     id="header-download-cv-btn"
-                    href="#recruiter-cv-section"
+                    href="./src/assets/CV_Fellix_2025.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#141413] hover:bg-[#292927] dark:bg-[#f4f3ee] dark:hover:bg-[#e5e2dc] text-[#faf9f6] dark:text-[#141413] transition-colors whitespace-nowrap shrink-0"
                   >
                     Unduh CV
@@ -118,13 +121,13 @@
       </section>
 
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
-        <!-- Ringkasan Pengalaman Kerja, Pendidikan, Sertifikasi & Pelatihan (Di Atas Karya) -->
+        <!-- Ringkasan CV Lengkap (Di Atas Karya) -->
         <section id="recruiter-cv-section" aria-labelledby="cv-section-heading" class="space-y-8">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <p class="text-xs font-medium text-[#1d4ed8] dark:text-[#60a5fa]">Latar Belakang Profesional</p>
               <h2 id="cv-section-heading" class="mt-1 font-editorial text-2xl sm:text-3xl font-semibold text-[#141413] dark:text-[#f4f3ee]">
-                Pengalaman Kerja, Pendidikan &amp; Sertifikasi
+                Riwayat Kerja, Organisasi, Pendidikan &amp; Keahlian
               </h2>
             </div>
 
@@ -137,7 +140,7 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div class="space-y-4">
               <h3 class="text-sm font-semibold text-[#141413] dark:text-[#f4f3ee] pb-2 border-b border-[#e5e2dc] dark:border-[#2a2a26]">
                 Pengalaman Kerja
@@ -147,6 +150,15 @@
 
             <div class="space-y-4">
               <h3 class="text-sm font-semibold text-[#141413] dark:text-[#f4f3ee] pb-2 border-b border-[#e5e2dc] dark:border-[#2a2a26]">
+                Pengalaman Organisasi
+              </h3>
+              <div id="cv-organization-list" class="space-y-5"></div>
+            </div>
+          </div>
+
+          <div class="pt-6 border-t border-[#e5e2dc] dark:border-[#2a2a26] grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="space-y-4">
+              <h3 class="text-sm font-semibold text-[#141413] dark:text-[#f4f3ee] pb-2 border-b border-[#e5e2dc] dark:border-[#2a2a26]">
                 Pendidikan
               </h3>
               <div id="cv-education-list" class="space-y-5"></div>
@@ -154,25 +166,32 @@
 
             <div class="space-y-4">
               <h3 class="text-sm font-semibold text-[#141413] dark:text-[#f4f3ee] pb-2 border-b border-[#e5e2dc] dark:border-[#2a2a26]">
-                Sertifikasi &amp; Pelatihan
+                Sertifikasi, Pelatihan &amp; Course
               </h3>
               <div id="cv-training-list" class="space-y-5"></div>
+            </div>
+
+            <div class="space-y-4">
+              <h3 class="text-sm font-semibold text-[#141413] dark:text-[#f4f3ee] pb-2 border-b border-[#e5e2dc] dark:border-[#2a2a26]">
+                Skills
+              </h3>
+              <div id="cv-skills-list" class="space-y-4"></div>
             </div>
           </div>
 
           <div class="pt-6 border-t border-[#e5e2dc] dark:border-[#2a2a26] flex flex-wrap items-center justify-between gap-4 no-print">
             <p class="text-xs sm:text-sm text-[#57534e] dark:text-[#a8a29e]">
-              Butuh dokumen riwayat hidup lengkap dalam format cetak?
+              Butuh dokumen riwayat hidup lengkap dalam format PDF?
             </p>
             <div class="flex items-center gap-3">
               <a
                 id="download-cv-btn"
-                href="#"
+                href="./src/assets/CV_Fellix_2025.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="hidden inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-medium rounded-lg bg-[#1d4ed8] hover:bg-[#1e40af] dark:bg-[#3b82f6] dark:hover:bg-[#2563eb] text-white transition-colors whitespace-nowrap shrink-0"
+                class="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-medium rounded-lg bg-[#1d4ed8] hover:bg-[#1e40af] dark:bg-[#3b82f6] dark:hover:bg-[#2563eb] text-white transition-colors whitespace-nowrap shrink-0"
               >
-                Download CV (PDF)
+                Unduh CV (PDF)
               </a>
               <span id="cv-empty-hint" class="hidden text-xs text-[#78716c] dark:text-[#a8a29e]">
                 Tautan CV PDF belum diatur di Backoffice.

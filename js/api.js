@@ -32,20 +32,31 @@ function normalizeProfile(raw) {
   return merged;
 }
 
+function isTrainingType(tipe) {
+  return /pelatihan|sertifikasi|course|kursus|bootcamp/i.test(tipe || '');
+}
+
 function normalizeCvEntry(raw) {
   const tipe = String(raw.tipe || raw.Tipe || '').trim() || 'Pengalaman Kerja';
   const inst = String(
     raw.sekolah_kampus ||
       raw.perusahaan_penyelenggara ||
+      raw.kategori_skill ||
       raw.institusi_perusahaan ||
       raw.Institusi_Perusahaan ||
       ''
   ).trim();
-  const role = String(raw.jurusan || raw.gelar_posisi || raw.Gelar_Posisi || '').trim();
+  const role = String(
+    raw.jurusan || raw.daftar_skill || raw.gelar_posisi || raw.Gelar_Posisi || ''
+  ).trim();
   const period = String(raw.tahun || raw.periode_tahun || raw.Periode_Tahun || '').trim();
   const desc = String(raw.deskripsi_singkat || raw.Deskripsi_Singkat || '').trim();
   const ipk = String(raw.ipk || raw.IPK || '').trim();
   const prestasi = String(raw.prestasi || raw.Prestasi || (tipe === 'Pendidikan' ? desc : '')).trim();
+  const isEdu = tipe === 'Pendidikan';
+  const isTrain = isTrainingType(tipe);
+  const isSkill = /^skills?$/i.test(tipe);
+
   return {
     id: String(raw.id || raw.ID || `cv_${Date.now()}`),
     tipe,
@@ -53,12 +64,14 @@ function normalizeCvEntry(raw) {
     gelar_posisi: role,
     periode_tahun: period,
     deskripsi_singkat: desc,
-    sekolah_kampus: tipe === 'Pendidikan' ? inst : '',
-    jurusan: tipe === 'Pendidikan' ? role : '',
+    sekolah_kampus: isEdu ? inst : '',
+    jurusan: isEdu ? role : '',
     ipk,
     prestasi,
-    perusahaan_penyelenggara: /pelatihan|sertifikasi|kursus|bootcamp/i.test(tipe) ? inst : '',
-    tahun: /pelatihan|sertifikasi|kursus|bootcamp/i.test(tipe) ? period : '',
+    perusahaan_penyelenggara: isTrain ? inst : '',
+    tahun: isTrain ? period : '',
+    kategori_skill: isSkill ? inst : '',
+    daftar_skill: isSkill ? role || desc : '',
   };
 }
 

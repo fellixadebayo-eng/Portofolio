@@ -12,7 +12,7 @@ Repositori publik ini hanya berisi halaman antarmuka pembaca (`index.html`, `cat
 - **Tiga Halaman Terfokus**:
   - `index.html`: Ringkasan profil, statistik arsip, navigasi kategori dinamis, pencarian cepat (*live search*), dan daftar karya terbaru.
   - `category.html`: Halaman arsip dinamis berdasarkan parameter URL (`?cat=Design`, `?cat=Web%20Developer`, dan kategori baru lainnya).
-  - `showcase.html`: Tampilan terisolasi khusus rekruter yang menampilkan karya pilihan (`is_recruiter_pick = true`), ringkasan **Pengalaman Kerja & Pendidikan** dua kolom, serta tombol **Download CV (PDF)** tanpa distraksi menu kategori atau kotak pencarian.
+  - `showcase.html`: Tampilan terisolasi khusus rekruter yang menampilkan karya pilihan (`is_recruiter_pick = true`), ringkasan CV lengkap (**Pengalaman Kerja**, **Pengalaman Organisasi**, **Pendidikan**, **Sertifikasi/Pelatihan/Course**, dan **Skills**), serta tombol **Unduh CV (PDF)** tanpa distraksi menu kategori atau kotak pencarian.
 - **Mode Terang & Gelap**: Dukungan Dark/Light Mode otomatis yang tersimpan di `localStorage`.
 - **Caching Cepat & Offline-Ready**: Kombinasi Service Worker (`sw.js`) untuk aset statis dan `localStorage` (*Stale-While-Revalidate*) untuk data karya, profil situs, `Profil_CV`, dan link CV.
 - **Panel Pengelola, Profil, CV & Kompresi Gambar Otomatis di Backend**: Dikelola langsung dari Web App Google Apps Script (`backend/Admin.html`), diamankan dengan verifikasi akun pemilik (`OWNER_EMAIL`) dan kunci rahasia (`ADMIN_KEY`). Foto yang diunggah otomatis dikompresi di browser via HTML5 Canvas (maksimal 1400px, WebP/JPEG kualitas 0.8) sebelum dikirim ke Google Drive.
@@ -39,6 +39,7 @@ Repositori publik ini hanya berisi halaman antarmuka pembaca (`index.html`, `cat
 │   └── app.js               # Titik masuk inisialisasi halaman dan registrasi Service Worker
 ├── backend/
 │   ├── Code.gs              # REST API publik (doGet) + endpoint terproteksi Admin.html
+│   ├── SeedData.gs          # Data CV preset Fellix 2025 & fungsi syncCvPresetToSheets
 │   └── Admin.html           # Antarmuka pengelola di Apps Script (tidak perlu disimpan di repo publik)
 ├── README.md                # Panduan proyek, setup, dan deployment
 └── ARCHITECTURE.md          # Materi belajar arsitektur sistem, diagram alur, dan mekanisme cache
@@ -59,7 +60,7 @@ Repositori publik ini hanya berisi halaman antarmuka pembaca (`index.html`, `cat
 2. Anda boleh membiarkan spreadsheet kosong. Saat fungsi `setupProperties` dijalankan, `Code.gs` otomatis membuat empat sheet:
    - **`Karya`**: `ID`, `Tanggal`, `Judul`, `Kategori`, `Deskripsi`, `Link_File`, `Link_Demo`, `Tipe_Media`, `is_recruiter_pick`, `is_private`.
    - **`Profil`**: Tabel `Key` dan `Value` untuk menyimpan nama situs (`site_name`), foto profil (`avatar_url`), bio hero, teks bagian Tentang, teks Showcase, dan copyright footer.
-   - **`Profil_CV`**: `ID`, `Tipe` (`Pendidikan`, `Pelatihan & Sertifikasi`, atau `Pengalaman Kerja`), `Institusi_Perusahaan` (*Sekolah/Kampus* atau *Perusahaan Penyelenggara*), `Gelar_Posisi` (*Jurusan* / nama pelatihan / posisi), `Periode_Tahun` (*Tahun*), `Deskripsi_Singkat`, `IPK`, dan `Prestasi`.
+   - **`Profil_CV`**: `ID`, `Tipe` (`Pengalaman Kerja`, `Pengalaman Organisasi`, `Pendidikan`, `Sertifikasi`, `Pelatihan`, `Course`, `Skills`), `Institusi_Perusahaan` (*Sekolah/Kampus*, *Penyelenggara*, atau *Kategori Skill*), `Gelar_Posisi` (*Jurusan*, *Daftar Skill*, nama program, atau posisi), `Periode_Tahun` (*Tahun*), `Deskripsi_Singkat`, `IPK`, dan `Prestasi`.
    - **`Pengaturan`**: Tabel `Kunci` dan `Nilai` untuk menyimpan baris `cv_drive_url` (tautan Google Drive file CV PDF Anda).
 
 ---
@@ -68,9 +69,10 @@ Repositori publik ini hanya berisi halaman antarmuka pembaca (`index.html`, `cat
 
 1. Di Google Sheets Anda, buka menu **Extensions > Apps Script**.
 2. Pada file default `Code.gs`, hapus isinya lalu salin seluruh kode dari `backend/Code.gs`.
-3. Di editor Apps Script, klik ikon **+** di samping *Files*, pilih **HTML**, beri nama persis **`Admin`** (sehingga menjadi `Admin.html`), lalu salin seluruh kode dari `backend/Admin.html`.
-4. Simpan semua file (`Ctrl + S`).
-5. Buka menu **Project Settings** (ikon roda gigi di kiri), gulir ke **Script Properties**, lalu tambahkan properti berikut:
+3. Tambahkan file **Script** baru bernama **`SeedData`** (`SeedData.gs`) dan salin isi `backend/SeedData.gs` agar data CV & ringkasan profil siap dipakai.
+4. Di editor Apps Script, klik ikon **+** di samping *Files*, pilih **HTML**, beri nama persis **`Admin`** (sehingga menjadi `Admin.html`), lalu salin seluruh kode dari `backend/Admin.html`.
+5. Simpan semua file (`Ctrl + S`).
+6. Buka menu **Project Settings** (ikon roda gigi di kiri), gulir ke **Script Properties**, lalu tambahkan properti berikut:
    - `SHEET_NAME` : `Karya`
    - `OWNER_EMAIL` : `fellixadebayo@gmail.com`
    - `DRIVE_FOLDER_ID` : `<ID Folder Google Drive Anda>`

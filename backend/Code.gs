@@ -18,29 +18,15 @@ var HEADERS = [
 var CV_HEADERS = [
   'ID', 'Tipe', 'Institusi_Perusahaan', 'Gelar_Posisi', 'Periode_Tahun', 'Deskripsi_Singkat', 'IPK', 'Prestasi',
 ];
-var DEFAULT_PROFILE_ROWS = [
-  ['site_name', 'Fellix Adebayo'],
-  ['hero_kicker', "Fellix's Digital Museum"],
-  ['hero_headline', 'Merawat ide menjadi sistem web, antarmuka, dan catatan terbuka.'],
-  ['hero_bio', 'Ruang dokumentasi hidup tempat saya menyimpan proyek pengembangan web, aplikasi internal, eksplorasi desain visual, pengalaman organisasi, serta esai teknis yang terus bertumbuh seiring waktu.'],
-  ['avatar_url', './src/assets/images/avatar_fellix_adebayo.png'],
-  ['about_title', "Tentang Fellix's Digital Museum"],
-  ['about_desc', 'Dibangun tanpa dependensi framework berat agar tetap cepat, mudah dirawat, dan dapat diakses langsung sebagai situs statis di GitHub Pages dengan Google Sheets dan Google Drive sebagai repositori konten pribadi.'],
-  ['about_card_1_title', '01. Fokus Rekayasa & Desain'],
-  ['about_card_1_desc', 'Menjembatani arsitektur kode yang bersih dengan tipografi editorial yang nyaman dibaca di berbagai ukuran layar.'],
-  ['about_card_2_title', 'Hubungi Saya'],
-  ['about_card_2_desc', 'Email: fellixadebayo@gmail.com'],
-  ['showcase_kicker', 'Ringkasan Kurasi Untuk Rekruter'],
-  ['showcase_title', 'Karya Pilihan & Dampak Utama'],
-  ['showcase_desc', 'Halaman ringkas ini menghimpun proyek pilihan lintas disiplin tanpa perlu menelusuri seluruh arsip situs. Klik setiap entri untuk melihat dokumentasi, tautan demo, atau pratinjau dokumen.'],
-  ['footer_text', 'Fellix Adebayo — Digital Museum & Portofolio Pribadi'],
-];
-var DEFAULT_CV_ROWS = [
-  ['cv_exp_01', 'Pengalaman Kerja', 'Studio Produk Digital Nusantara', 'Frontend & Product Engineer', '2024 – Sekarang', 'Merancang antarmuka aplikasi web berkinerja tinggi, sistem desain lintas tim, serta alur kerja internal berbasis API ringan.', '', ''],
-  ['cv_edu_01', 'Pendidikan', 'Universitas Teknologi Indonesia', 'S1 Teknik Informatika', '2021 – 2025', '', '3.85', 'Lulus dengan predikat pujian serta aktif pada proyek riset aplikasi web terbuka.'],
-  ['cv_edu_02', 'Pendidikan', 'SMA Negeri 1 Unggulan', 'Matematika & Ilmu Pengetahuan Alam', '2018 – 2021', '', '-', 'Juara karya ilmiah remaja bidang teknologi informasi tingkat regional.'],
-  ['cv_trn_01', 'Pelatihan & Sertifikasi', 'Program Pengembangan Cloud & Web Modern', 'Full-Stack Web & Otomasi API', '2024', '', '', ''],
-];
+
+function getDefaultProfileRows_() {
+  return typeof DEFAULT_PROFILE_ROWS !== 'undefined'
+    ? DEFAULT_PROFILE_ROWS
+    : [['site_name', 'Fellix Adebayo'], ['avatar_url', './src/assets/images/avatar_fellix_adebayo.png']];
+}
+function getDefaultCvRows_() {
+  return typeof DEFAULT_CV_ROWS !== 'undefined' ? DEFAULT_CV_ROWS : [];
+}
 
 function setupProperties() {
   var props = PropertiesService.getScriptProperties();
@@ -77,10 +63,10 @@ function getOrCreateSheet_() {
   return ensureSheet_(getConfig_().sheetName, HEADERS, null);
 }
 function getOrCreateProfileSheet_() {
-  return ensureSheet_(PROFILE_SHEET_NAME, ['Key', 'Value'], DEFAULT_PROFILE_ROWS);
+  return ensureSheet_(PROFILE_SHEET_NAME, ['Key', 'Value'], getDefaultProfileRows_());
 }
 function getOrCreateCvSheet_() {
-  return ensureSheet_(CV_SHEET_NAME, CV_HEADERS, DEFAULT_CV_ROWS);
+  return ensureSheet_(CV_SHEET_NAME, CV_HEADERS, getDefaultCvRows_());
 }
 function getOrCreateSettingsSheet_() {
   return ensureSheet_(SETTINGS_SHEET_NAME, ['Kunci', 'Nilai'], [['cv_drive_url', '']]);
@@ -89,7 +75,7 @@ function getOrCreateSettingsSheet_() {
 function readProfile_() {
   var values = getOrCreateProfileSheet_().getDataRange().getValues();
   var result = {};
-  DEFAULT_PROFILE_ROWS.forEach(function (r) { result[r[0]] = r[1]; });
+  getDefaultProfileRows_().forEach(function (r) { result[r[0]] = r[1]; });
   for (var i = 1; i < values.length; i++) {
     var key = String(values[i][0] || '').trim();
     if (key) result[key] = String(values[i][1] || '');
@@ -113,6 +99,13 @@ function ensureCvHeaders_(sheet) {
   }
 }
 
+function isTrainingType_(tipe) {
+  return /pelatihan|sertifikasi|course|kursus|bootcamp/i.test(tipe || '');
+}
+function isSkillType_(tipe) {
+  return /^skills?$/i.test(tipe || '');
+}
+
 function readCvRows_() {
   var sheet = getOrCreateCvSheet_();
   ensureCvHeaders_(sheet);
@@ -128,6 +121,9 @@ function readCvRows_() {
     var desc = String(r[5] || '');
     var ipk = String(r[6] || '');
     var prestasi = String(r[7] || '');
+    var isEdu = tipe === 'Pendidikan';
+    var isTrain = isTrainingType_(tipe);
+    var isSkill = isSkillType_(tipe);
     rows.push({
       id: String(r[0] || ''),
       tipe: tipe,
@@ -135,12 +131,14 @@ function readCvRows_() {
       gelar_posisi: role,
       periode_tahun: period,
       deskripsi_singkat: desc,
-      sekolah_kampus: tipe === 'Pendidikan' ? inst : '',
-      jurusan: tipe === 'Pendidikan' ? role : '',
+      sekolah_kampus: isEdu ? inst : '',
+      jurusan: isEdu ? role : '',
       ipk: ipk,
-      prestasi: prestasi || (tipe === 'Pendidikan' ? desc : ''),
-      perusahaan_penyelenggara: /pelatihan|sertifikasi|kursus|bootcamp/i.test(tipe) ? inst : '',
-      tahun: /pelatihan|sertifikasi|kursus|bootcamp/i.test(tipe) ? period : '',
+      prestasi: prestasi || (isEdu ? desc : ''),
+      perusahaan_penyelenggara: isTrain ? inst : '',
+      tahun: isTrain ? period : '',
+      kategori_skill: isSkill ? inst : '',
+      daftar_skill: isSkill ? role || desc : '',
     });
   }
   return rows;
@@ -303,7 +301,7 @@ function adminSaveProfile(token, profileData) {
   if (!profileData || typeof profileData !== 'object') throw new Error('Data profil tidak valid.');
   var sheet = getOrCreateProfileSheet_();
   var current = readProfile_();
-  var rows = DEFAULT_PROFILE_ROWS.map(function (def) {
+  var rows = getDefaultProfileRows_().map(function (def) {
     var key = def[0];
     var val = typeof profileData[key] !== 'undefined' ? String(profileData[key]).trim() : current[key];
     return [key, val];
@@ -340,13 +338,14 @@ function adminSaveCv(token, data) {
   if (!data) throw new Error('Data CV tidak valid.');
   var tipe = String(data.tipe || 'Pengalaman Kerja').trim() || 'Pengalaman Kerja';
   var isEdu = tipe === 'Pendidikan';
-  var isTrain = /pelatihan|sertifikasi|kursus|bootcamp/i.test(tipe);
+  var isTrain = isTrainingType_(tipe);
+  var isSkill = isSkillType_(tipe);
   var inst = String(
-    (isEdu ? data.sekolah_kampus : isTrain ? data.perusahaan_penyelenggara : '') ||
+    (isEdu ? data.sekolah_kampus : isTrain ? data.perusahaan_penyelenggara : isSkill ? data.kategori_skill : '') ||
     data.institusi_perusahaan || ''
   ).trim();
   var role = String(
-    (isEdu ? data.jurusan : '') || data.gelar_posisi || (isTrain ? inst : '')
+    (isEdu ? data.jurusan : isSkill ? data.daftar_skill : '') || data.gelar_posisi || (isTrain ? inst : '')
   ).trim();
   var period = String((isTrain ? data.tahun : '') || data.periode_tahun || '').trim();
   var desc = String(data.deskripsi_singkat || '').trim();
@@ -354,10 +353,19 @@ function adminSaveCv(token, data) {
   var prestasi = isEdu ? String(data.prestasi || '').trim() : '';
 
   if (!inst) {
-    throw new Error(isEdu ? 'Sekolah/Kampus wajib diisi.' : isTrain ? 'Perusahaan penyelenggara wajib diisi.' : 'Institusi/Perusahaan wajib diisi.');
+    throw new Error(
+      isEdu ? 'Sekolah/Kampus wajib diisi.' :
+      isTrain ? 'Perusahaan/Lembaga penyelenggara wajib diisi.' :
+      isSkill ? 'Kategori Skill wajib diisi.' :
+      'Institusi/Organisasi/Perusahaan wajib diisi.'
+    );
   }
   if (!role && !isTrain) {
-    throw new Error(isEdu ? 'Jurusan wajib diisi.' : 'Gelar/Posisi wajib diisi.');
+    throw new Error(
+      isEdu ? 'Jurusan wajib diisi.' :
+      isSkill ? 'Daftar Skill wajib diisi.' :
+      'Gelar/Posisi/Peran wajib diisi.'
+    );
   }
 
   var sheet = getOrCreateCvSheet_();
@@ -376,36 +384,35 @@ function adminSaveCv(token, data) {
   return { status: 'success', cv_entries: readCvRows_() };
 }
 
+function adminSyncCvPreset(token) {
+  requireAdmin_(token);
+  if (typeof syncCvPresetToSheets !== 'function') throw new Error('File SeedData.gs belum ditambahkan ke project Apps Script.');
+  syncCvPresetToSheets();
+  return { status: 'success', profile: readProfile_(), cv_entries: readCvRows_() };
+}
+
 function deleteRowById_(sheet, id) {
   var values = sheet.getDataRange().getValues();
   for (var i = 1; i < values.length; i++) {
-    if (String(values[i][0]) === String(id)) {
-      sheet.deleteRow(i + 1);
-      return true;
-    }
+    if (String(values[i][0]) === String(id)) { sheet.deleteRow(i + 1); return true; }
   }
   return false;
 }
 
 function adminDeleteCv(token, id) {
   requireAdmin_(token);
-  if (!id || !deleteRowById_(getOrCreateCvSheet_(), id)) {
-    throw new Error('Data Profil_CV tidak ditemukan untuk dihapus.');
-  }
+  if (!id || !deleteRowById_(getOrCreateCvSheet_(), id)) throw new Error('Data Profil_CV tidak ditemukan untuk dihapus.');
   return { status: 'success', cv_entries: readCvRows_() };
 }
 
 function adminSaveWork(token, data) {
   requireAdmin_(token);
-  var res = data && data.id ? upsertRow_(data) : insertRow_(data);
-  return { status: 'success', data: res };
+  return { status: 'success', data: data && data.id ? upsertRow_(data) : insertRow_(data) };
 }
 
 function adminDeleteWork(token, id) {
   requireAdmin_(token);
-  if (!id || !deleteRowById_(getOrCreateSheet_(), id)) {
-    throw new Error('Data tidak ditemukan untuk dihapus.');
-  }
+  if (!id || !deleteRowById_(getOrCreateSheet_(), id)) throw new Error('Data tidak ditemukan untuk dihapus.');
   return { status: 'success', id: id };
 }
 
@@ -415,9 +422,7 @@ function adminUploadFile(token, payload) {
   if (!cfg.driveFolderId || cfg.driveFolderId === 'ISI_ID_FOLDER_GOOGLE_DRIVE_ANDA') {
     throw new Error('DRIVE_FOLDER_ID belum dikonfigurasi pada Script Properties.');
   }
-  if (!payload || !payload.base64Data || !payload.fileName) {
-    throw new Error('Data berkas tidak lengkap.');
-  }
+  if (!payload || !payload.base64Data || !payload.fileName) throw new Error('Data berkas tidak lengkap.');
   var safeName = String(payload.fileName).replace(/[^a-zA-Z0-9._-]/g, '_');
   var mimeType = String(payload.mimeType || 'application/octet-stream');
   var allowedTypes = [
@@ -426,27 +431,18 @@ function adminUploadFile(token, payload) {
     'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   ];
-  if (allowedTypes.indexOf(mimeType) === -1) {
-    throw new Error('Tipe berkas tidak diizinkan untuk diunggah.');
-  }
-
-  var bytes = Utilities.base64Decode(payload.base64Data);
-  var blob = Utilities.newBlob(bytes, mimeType, Date.now() + '_' + safeName);
+  if (allowedTypes.indexOf(mimeType) === -1) throw new Error('Tipe berkas tidak diizinkan untuk diunggah.');
+  var blob = Utilities.newBlob(Utilities.base64Decode(payload.base64Data), mimeType, Date.now() + '_' + safeName);
   var file = DriveApp.getFolderById(cfg.driveFolderId).createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-
   var fileId = file.getId();
-  var isImage = mimeType.indexOf('image/') === 0;
-  var directUrl = isImage
+  var directUrl = mimeType.indexOf('image/') === 0
     ? 'https://lh3.googleusercontent.com/d/' + fileId
     : 'https://drive.google.com/file/d/' + fileId + '/preview';
-
   return {
     status: 'success',
     data: {
-      fileId: fileId,
-      fileName: file.getName(),
-      fileUrl: directUrl,
+      fileId: fileId, fileName: file.getName(), fileUrl: directUrl,
       previewUrl: 'https://drive.google.com/file/d/' + fileId + '/preview',
       viewUrl: 'https://drive.google.com/file/d/' + fileId + '/view',
     },
