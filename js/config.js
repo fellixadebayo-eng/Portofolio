@@ -372,6 +372,52 @@ export function parseLinkList(rawLinks, allowImageDataUrl = false) {
     .filter(Boolean);
 }
 
+export function inferLinkLabel(url) {
+  const s = String(url || '').toLowerCase();
+  if (s.includes('instagram.com')) return 'Instagram';
+  if (s.includes('github.com') || s.includes('gitlab.com')) return 'Repositori';
+  if (s.includes('youtube.com') || s.includes('youtu.be')) return 'YouTube';
+  if (s.includes('linkedin.com')) return 'LinkedIn';
+  if (s.includes('figma.com')) return 'Figma';
+  if (s.includes('tiktok.com')) return 'TikTok';
+  if (s.includes('x.com') || s.includes('twitter.com')) return 'X / Twitter';
+  if (s.includes('drive.google.com') || s.includes('docs.google.com')) return 'Google Drive';
+  return 'Tautan Terkait';
+}
+
+export function parseLabeledLinks(rawLinks) {
+  if (!rawLinks || typeof rawLinks !== 'string') return [];
+  const entries = [];
+  for (const rawLine of rawLinks.split(/[\n,]+/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    let customLabel = '';
+    let urlPart = line;
+    const pipeIdx = line.indexOf('|');
+    if (pipeIdx > 0) {
+      customLabel = line.slice(0, pipeIdx).trim();
+      urlPart = line.slice(pipeIdx + 1).trim();
+    } else {
+      const colonMatch = line.match(/^([^:]{2,30}):\s*(https?:\/\/\S+)$/i);
+      if (colonMatch) {
+        customLabel = colonMatch[1].trim();
+        urlPart = colonMatch[2].trim();
+      }
+    }
+    const safeUrl = sanitizeUrl(urlPart);
+    if (safeUrl) {
+      entries.push({ label: customLabel || inferLinkLabel(safeUrl), url: safeUrl, customLabel });
+    }
+  }
+  return entries;
+}
+
+export function sanitizeLabeledLinksText(rawLinks) {
+  return parseLabeledLinks(rawLinks)
+    .map((item) => (item.customLabel ? `${item.customLabel} | ${item.url}` : item.url))
+    .join('\n');
+}
+
 /**
  * Mengubah URL Google Drive/Docs/Sheets menjadi tautan pratinjau /preview atau gambar langsung.
  */

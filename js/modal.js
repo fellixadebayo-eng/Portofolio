@@ -2,6 +2,7 @@ import {
   CONFIG,
   estimateReadingMinutes,
   formatDateID,
+  parseLabeledLinks,
   parseLinkList,
   sanitizeImageUrl,
   sanitizeUrl,
@@ -283,33 +284,42 @@ export function openDetailModal(work) {
     }
   }
 
-  // 3. Tautan Demo Aplikasi / Eksternal
-  const externalDemoUrl = sanitizeUrl(work.link_demo || '') || (work.tipe_media === 'app_demo' && imageList.length === 0 ? sanitizeUrl(work.link_file) : '');
-  if (externalDemoUrl) {
-    const actionBar = document.createElement('div');
-    actionBar.className =
-      'p-4 rounded-xl border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#1e1e1b] flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+  // 3. Tautan Demo Aplikasi / Repositori / Media Sosial
+  const externalLinks = parseLabeledLinks(work.link_demo || '');
+  if (externalLinks.length === 0 && work.tipe_media === 'app_demo' && imageList.length === 0) {
+    const fallbackUrl = sanitizeUrl(work.link_file || '');
+    if (fallbackUrl) externalLinks.push({ label: 'Tautan Aplikasi / Demo', url: fallbackUrl });
+  }
+  if (externalLinks.length > 0) {
+    const linksWrap = document.createElement('div');
+    linksWrap.className = 'space-y-2.5';
+    for (const item of externalLinks) {
+      const actionBar = document.createElement('div');
+      actionBar.className =
+        'p-4 rounded-xl border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#1e1e1b] flex flex-col sm:flex-row sm:items-center justify-between gap-3';
 
-    const urlInfo = document.createElement('div');
-    urlInfo.className = 'min-w-0';
-    const label = document.createElement('p');
-    label.className = 'text-xs font-medium text-[#78716c] dark:text-[#a8a29e]';
-    label.textContent = 'Tautan Aplikasi / Repositori Terkait';
-    const urlText = document.createElement('p');
-    urlText.className = 'text-sm font-mono-tabular text-[#141413] dark:text-[#f4f3ee] truncate';
-    urlText.textContent = externalDemoUrl;
-    urlInfo.append(label, urlText);
+      const urlInfo = document.createElement('div');
+      urlInfo.className = 'min-w-0';
+      const label = document.createElement('p');
+      label.className = 'text-xs font-medium text-[#78716c] dark:text-[#a8a29e]';
+      label.textContent = item.label;
+      const urlText = document.createElement('p');
+      urlText.className = 'text-sm font-mono-tabular text-[#141413] dark:text-[#f4f3ee] truncate';
+      urlText.textContent = item.url;
+      urlInfo.append(label, urlText);
 
-    const btn = document.createElement('a');
-    btn.href = externalDemoUrl;
-    btn.target = '_blank';
-    btn.rel = 'noopener noreferrer';
-    btn.className =
-      'inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#1d4ed8] hover:bg-[#1e40af] text-white whitespace-nowrap shrink-0';
-    btn.textContent = 'Kunjungi Tautan';
+      const btn = document.createElement('a');
+      btn.href = item.url;
+      btn.target = '_blank';
+      btn.rel = 'noopener noreferrer';
+      btn.className =
+        'inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#1d4ed8] hover:bg-[#1e40af] text-white whitespace-nowrap shrink-0';
+      btn.textContent = `Buka ${item.label}`;
 
-    actionBar.append(urlInfo, btn);
-    bodyEl.appendChild(actionBar);
+      actionBar.append(urlInfo, btn);
+      linksWrap.appendChild(actionBar);
+    }
+    bodyEl.appendChild(linksWrap);
   }
 
   // 4. Konten / Tulisan / Catatan Proyek

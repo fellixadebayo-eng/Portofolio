@@ -76,7 +76,18 @@
             <textarea id="w-link-file" rows="2" class="inp"></textarea>
             <input id="w-upload" type="file" accept="image/*,.pdf" class="mt-1.5 text-xs" />
           </div>
-          <div><label class="text-xs font-medium">Link Demo / Repositori</label><input id="w-link-demo" class="inp" /></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label class="text-xs font-medium">Tautan Repo, IG, Demo &amp; Lainnya</label>
+              <button type="button" id="w-add-link" class="text-xs font-semibold text-blue-700 hover:underline">+ Tambah Tautan</button>
+            </div>
+            <datalist id="link-lbl-list">
+              <option value="Repositori"></option><option value="Instagram"></option>
+              <option value="Website / Demo"></option><option value="YouTube"></option>
+              <option value="LinkedIn"></option><option value="TikTok"></option><option value="Figma"></option>
+            </datalist>
+            <div id="w-links-rows" class="space-y-2"></div>
+          </div>
           <div class="flex gap-4 text-xs pt-1">
             <label class="flex items-center gap-1.5"><input id="w-pick" type="checkbox" /> Pilihan Rekruter</label>
             <label class="flex items-center gap-1.5"><input id="w-priv" type="checkbox" /> Catatan Privat</label>
@@ -301,6 +312,49 @@
       }
       $('cv-tipe').onchange = updateCvFormLabels;
 
+      function addWorkLinkRow(labelVal, urlVal) {
+        var wrap = $('w-links-rows');
+        var row = document.createElement('div');
+        row.className = 'flex gap-1.5 items-center';
+        var lbl = document.createElement('input');
+        lbl.className = 'inp w-32 link-lbl'; lbl.setAttribute('list', 'link-lbl-list');
+        lbl.placeholder = 'Label (Repo/IG)'; lbl.value = labelVal || '';
+        var url = document.createElement('input');
+        url.className = 'inp flex-1 link-url'; url.placeholder = 'https://...'; url.value = urlVal || '';
+        var rm = document.createElement('button');
+        rm.type = 'button'; rm.className = 'btn btn-del shrink-0'; rm.textContent = 'x';
+        rm.onclick = function () {
+          row.remove();
+          if (!wrap.children.length) addWorkLinkRow('', '');
+        };
+        row.append(lbl, url, rm);
+        wrap.appendChild(row);
+      }
+
+      function setWorkLinks(raw) {
+        var wrap = $('w-links-rows'); wrap.innerHTML = '';
+        var lines = String(raw || '').split(/[\n,]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+        if (!lines.length) { addWorkLinkRow('', ''); return; }
+        lines.forEach(function (line) {
+          var idx = line.indexOf('|');
+          if (idx > 0) addWorkLinkRow(line.slice(0, idx).trim(), line.slice(idx + 1).trim());
+          else addWorkLinkRow('', line);
+        });
+      }
+
+      function readWorkLinks() {
+        var out = [];
+        document.querySelectorAll('#w-links-rows > div').forEach(function (row) {
+          var u = row.querySelector('.link-url').value.trim();
+          var l = row.querySelector('.link-lbl').value.trim();
+          if (u) out.push(l ? l + ' | ' + u : u);
+        });
+        return out.join('\n');
+      }
+
+      $('w-add-link').onclick = function () { addWorkLinkRow('', ''); };
+      setWorkLinks('');
+
       function renderAll() {
         $('w-count').textContent = STATE.works.length;
         var wl = $('w-list'); wl.innerHTML = '';
@@ -317,7 +371,7 @@
           eb.onclick = function () {
             $('w-id').value = w.id; $('w-tanggal').value = w.tanggal; $('w-media').value = w.tipe_media;
             $('w-judul').value = w.judul; $('w-kategori').value = w.kategori; $('w-deskripsi').value = w.deskripsi;
-            $('w-link-file').value = w.link_file; $('w-link-demo').value = w.link_demo;
+            $('w-link-file').value = w.link_file; setWorkLinks(w.link_demo);
             $('w-pick').checked = !!w.is_recruiter_pick; $('w-priv').checked = !!w.is_private;
           };
           var db = document.createElement('button'); db.className = 'btn btn-del'; db.textContent = 'Hapus';
@@ -364,11 +418,11 @@
         runGas('adminSaveWork', [TOKEN, {
           id: $('w-id').value, tanggal: $('w-tanggal').value, tipe_media: $('w-media').value,
           judul: $('w-judul').value, kategori: $('w-kategori').value, deskripsi: $('w-deskripsi').value,
-          link_file: $('w-link-file').value, link_demo: $('w-link-demo').value,
+          link_file: $('w-link-file').value, link_demo: readWorkLinks(),
           is_recruiter_pick: $('w-pick').checked, is_private: $('w-priv').checked,
-        }], function () { $('work-form').reset(); $('w-id').value = ''; loadAll(); });
+        }], function () { $('work-form').reset(); $('w-id').value = ''; setWorkLinks(''); loadAll(); });
       };
-      $('w-reset').onclick = function () { $('work-form').reset(); $('w-id').value = ''; };
+      $('w-reset').onclick = function () { $('work-form').reset(); $('w-id').value = ''; setWorkLinks(''); };
 
       $('cv-form').onsubmit = function (e) {
         e.preventDefault();

@@ -1,4 +1,12 @@
-import { CONFIG, DEFAULT_PROFILE, SEED_CV, SEED_WORKS, sanitizeImageUrl, sanitizeUrl } from './config.js';
+import {
+  CONFIG,
+  DEFAULT_PROFILE,
+  SEED_CV,
+  SEED_WORKS,
+  sanitizeImageUrl,
+  sanitizeLabeledLinksText,
+  sanitizeUrl,
+} from './config.js';
 
 function normalizeWork(raw) {
   return {
@@ -8,7 +16,7 @@ function normalizeWork(raw) {
     kategori: String(raw.kategori || raw.Kategori || 'Writing').trim(),
     deskripsi: String(raw.deskripsi || raw.Deskripsi || '').trim(),
     link_file: String(raw.link_file || raw.Link_File || '').trim(),
-    link_demo: sanitizeUrl(String(raw.link_demo || raw.Link_Demo || '')),
+    link_demo: sanitizeLabeledLinksText(String(raw.link_demo || raw.Link_Demo || '')),
     tipe_media: String(raw.tipe_media || raw.Tipe_Media || 'article').trim(),
     is_recruiter_pick:
       raw.is_recruiter_pick === true || String(raw.is_recruiter_pick).toUpperCase() === 'TRUE',
