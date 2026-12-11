@@ -1,7 +1,7 @@
 export const CONFIG = {
   // Tempel URL Web App Google Apps Script Anda di sini sebelum deploy ke GitHub Pages,
   // atau atur langsung melalui tab Pengaturan di Panel Pengelola (Admin).
-  GAS_API_URL: '',
+  GAS_API_URL: 'https://script.google.com/macros/s/AKfycbw6BZMSEIxDw6LMpXMDdqz8K868SabkyIWpP2grsfl_xKcR44S1RsUTzqtGFo95nuYB/exec',
 
   DEFAULT_CATEGORIES: [
     'Web Developer',
