@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dg-static-v3.3';
+const CACHE_NAME = 'dg-static-v3.4';
 
 const SHELL_ASSETS = [
   './',
@@ -6,7 +6,6 @@ const SHELL_ASSETS = [
   './category.html',
   './showcase.html',
   './private.html',
-  './admin.html',
   './css/styles.css',
   './js/config.js',
   './js/firebase.js',

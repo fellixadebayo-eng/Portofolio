@@ -1,8 +1,10 @@
 import { extractAllCategories, getCachedWorks } from './api.js';
 import { loadPrivateWorks } from './firestore-crud.js';
 import {
+  clearSecuritySessionFlags,
   isAuthorizedAdmin,
   logOutAdmin,
+  markVaultStep1Unlocked,
   signInWithGoogle,
   subscribeAuth,
 } from './firebase.js';
@@ -64,6 +66,7 @@ function renderPrivateList() {
 }
 
 function showGate(errorMsg = '', allowSwitchAccount = false) {
+  clearSecuritySessionFlags();
   privateWorks = [];
   document.getElementById('private-content')?.classList.add('hidden');
   document.getElementById('private-gate')?.classList.remove('hidden');
@@ -116,6 +119,10 @@ async function init() {
   document.getElementById('private-search-input')?.addEventListener('input', renderPrivateList);
   document.getElementById('private-category-select')?.addEventListener('change', renderPrivateList);
 
+  document.getElementById('open-backoffice-btn')?.addEventListener('click', () => {
+    window.location.href = './studio-9f4k2m.html';
+  });
+
   try {
     await subscribeAuth(async (user) => {
       if (!user) {
@@ -126,6 +133,7 @@ async function init() {
         showGate(`Akun ${user.email || ''} bukan admin (fellixadebayo@gmail.com).`, true);
         return;
       }
+      markVaultStep1Unlocked(user.uid);
       await loadAndShowPrivate();
     });
   } catch (err) {

@@ -7,6 +7,7 @@ import {
   getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
+  reauthenticateWithPopup,
   signInWithPopup,
   signOut,
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
@@ -113,12 +114,59 @@ export function isAuthorizedAdmin(user) {
   );
 }
 
+const VAULT_STEP1_KEY = 'dg_vault_step1_uid';
+const BACKOFFICE_STEP2_KEY = 'dg_backoffice_step2_uid';
+
+export function markVaultStep1Unlocked(uid) {
+  try {
+    if (uid) sessionStorage.setItem(VAULT_STEP1_KEY, String(uid));
+  } catch {}
+}
+
+export function hasVaultStep1Unlocked(uid) {
+  try {
+    return Boolean(uid) && sessionStorage.getItem(VAULT_STEP1_KEY) === String(uid);
+  } catch {
+    return false;
+  }
+}
+
+export function markBackofficeStep2Unlocked(uid) {
+  try {
+    if (uid) sessionStorage.setItem(BACKOFFICE_STEP2_KEY, String(uid));
+  } catch {}
+}
+
+export function hasBackofficeStep2Unlocked(uid) {
+  try {
+    return Boolean(uid) && sessionStorage.getItem(BACKOFFICE_STEP2_KEY) === String(uid);
+  } catch {
+    return false;
+  }
+}
+
+export function clearSecuritySessionFlags() {
+  try {
+    sessionStorage.removeItem(VAULT_STEP1_KEY);
+    sessionStorage.removeItem(BACKOFFICE_STEP2_KEY);
+  } catch {}
+}
+
 export async function signInWithGoogle() {
   const { auth, googleProvider } = await initFirebase();
   return signInWithPopup(auth, googleProvider);
 }
 
+export async function reauthenticateAdmin() {
+  const { auth, googleProvider } = await initFirebase();
+  if (!auth.currentUser) {
+    return signInWithPopup(auth, googleProvider);
+  }
+  return reauthenticateWithPopup(auth.currentUser, googleProvider);
+}
+
 export async function logOutAdmin() {
+  clearSecuritySessionFlags();
   const { auth } = await initFirebase();
   return signOut(auth);
 }

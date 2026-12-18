@@ -3,17 +3,18 @@ import { uploadImageToCloudinary } from './cloudinary.js';
 import {
   deleteCvFromFirestore,
   deleteWorkFromFirestore,
-  importJsonBundleToFirestore,
   loadAdminBundle,
   saveCvToFirestore,
   saveProfileToFirestore,
   saveWorkToFirestore,
-  seedInitialDataToFirestore,
 } from './firestore-crud.js';
 import {
+  hasBackofficeStep2Unlocked,
+  hasVaultStep1Unlocked,
   isAuthorizedAdmin,
   logOutAdmin,
-  signInWithGoogle,
+  markBackofficeStep2Unlocked,
+  reauthenticateAdmin,
   subscribeAuth,
 } from './firebase.js';
 import {
@@ -39,10 +40,11 @@ function setStatus(msg, isError = false) {
 
 function showGate(viewName, email = '') {
   $('admin-auth-loading')?.classList.toggle('hidden', viewName !== 'loading');
+  $('admin-step1-required')?.classList.toggle('hidden', viewName !== 'step1_required');
   $('admin-auth-gate')?.classList.toggle('hidden', viewName !== 'login');
   $('admin-unauthorized')?.classList.toggle('hidden', viewName !== 'unauthorized');
   $('admin-dashboard')?.classList.toggle('hidden', viewName !== 'dashboard');
-  $('admin-logout-btn')?.classList.toggle('hidden', viewName !== 'dashboard');
+  $('admin-logout-btn')?.classList.toggle('hidden', viewName !== 'dashboard' && viewName !== 'login');
 
   const emailEl = $('admin-user-email');
   if (emailEl) emailEl.textContent = viewName === 'dashboard' ? email : '';
@@ -92,11 +94,7 @@ async function refreshDashboard() {
     const bundle = await loadAdminBundle();
     state = { works: bundle.works, cv: bundle.cvEntries, profile: bundle.profile };
     renderDashboardLists();
-    setStatus(
-      bundle.isSeeded
-        ? `Terhubung ke Cloud Firestore (${state.works.length} karya, ${state.cv.length} entri CV).`
-        : 'Firestore masih kosong. Klik "Isi Data Awal ke Firestore" untuk memindahkan data bawaan.'
-    );
+    setStatus(`Terhubung ke Cloud Firestore (${state.works.length} karya, ${state.cv.length} entri CV).`);
   } catch (err) {
     setStatus(`Gagal memuat Firestore: ${err.message}`, true);
   }
@@ -233,47 +231,6 @@ function wireDashboardEvents() {
       setStatus(`Gagal menyimpan profil: ${err.message}`, true);
     }
   };
-
-  $('seed-firestore-btn').onclick = async () => {
-    const seedBtn = $('seed-firestore-btn');
-    if (seedBtn.dataset.armed !== '1') {
-      seedBtn.dataset.armed = '1';
-      seedBtn.textContent = 'Klik Lagi untuk Konfirmasi Migrasi';
-      setTimeout(() => {
-        seedBtn.dataset.armed = '';
-        seedBtn.textContent = 'Isi Data Awal ke Firestore';
-      }, 3500);
-      return;
-    }
-    seedBtn.dataset.armed = '';
-    seedBtn.textContent = 'Isi Data Awal ke Firestore';
-    setStatus('Menulis data awal ke Cloud Firestore...');
-    try {
-      await seedInitialDataToFirestore();
-      await refreshDashboard();
-    } catch (err) {
-      setStatus(`Gagal mengisi data awal: ${err.message}`, true);
-    }
-  };
-
-  $('toggle-import-btn').onclick = () => $('import-json-panel')?.classList.toggle('hidden');
-  $('close-import-btn').onclick = () => $('import-json-panel')?.classList.add('hidden');
-  $('run-import-btn').onclick = async () => {
-    const raw = ($('import-json-input')?.value || '').trim();
-    if (!raw) return setStatus('Tempel teks JSON terlebih dahulu.', true);
-    setStatus('Mengimpor data ke Cloud Firestore...');
-    try {
-      const summary = await importJsonBundleToFirestore(raw);
-      $('import-json-input').value = '';
-      $('import-json-panel')?.classList.add('hidden');
-      await refreshDashboard();
-      setStatus(
-        `Impor selesai: ${summary.works} karya, ${summary.cv} entri CV${summary.profile ? ', dan profil' : ''} berhasil masuk ke Firestore.`
-      );
-    } catch (err) {
-      setStatus(`Gagal impor JSON: ${err.message}`, true);
-    }
-  };
 }
 
 async function init() {
@@ -286,10 +243,24 @@ async function init() {
     const errEl = $('admin-login-error');
     errEl?.classList.add('hidden');
     try {
-      await signInWithGoogle();
+      const cred = await reauthenticateAdmin();
+      const verifiedUser = cred?.user;
+      if (!isAuthorizedAdmin(verifiedUser) || !hasVaultStep1Unlocked(verifiedUser?.uid)) {
+        if (errEl) {
+          errEl.textContent = 'Login tahap kedua harus menggunakan akun admin fellixadebayo@gmail.com.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      markBackofficeStep2Unlocked(verifiedUser.uid);
+      showGate('dashboard', verifiedUser.email || '');
+      await refreshDashboard();
     } catch (err) {
       if (errEl) {
-        errEl.textContent = err.message || 'Gagal masuk dengan Google.';
+        errEl.textContent =
+          err?.code === 'auth/user-mismatch'
+            ? 'Akun Google tidak cocok dengan akun admin yang login di Halaman Privat.'
+            : err.message || 'Gagal verifikasi login Google tahap kedua.';
         errEl.classList.remove('hidden');
       }
     }
@@ -301,13 +272,16 @@ async function init() {
 
   try {
     await subscribeAuth(async (user) => {
-      if (!user) return showGate('login');
+      if (!user) return showGate('step1_required');
       if (!isAuthorizedAdmin(user)) return showGate('unauthorized', user.email || '');
+      if (!hasVaultStep1Unlocked(user.uid)) return showGate('step1_required');
+      if (!hasBackofficeStep2Unlocked(user.uid)) return showGate('login', user.email || '');
+
       showGate('dashboard', user.email || '');
       await refreshDashboard();
     });
   } catch (err) {
-    showGate('login');
+    showGate('step1_required');
     const errEl = $('admin-login-error');
     if (errEl) {
       errEl.textContent = err.message;

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Panel — Fellix Adebayo</title>
+    <title>Ruang Pengelola — Fellix Adebayo</title>
     <meta name="robots" content="noindex, nofollow" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -46,7 +46,7 @@
     <header class="sticky top-0 z-30 border-b border-[#e5e2dc] dark:border-[#2a2a26] bg-[#faf9f6]/95 dark:bg-[#0d0d0c]/95 backdrop-blur-sm">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <a href="./index.html" class="font-editorial text-lg font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee] whitespace-nowrap">
-          Fellix Adebayo <span class="text-xs font-sans font-normal text-[#78716c] dark:text-[#a8a29e]">· Panel Admin</span>
+          Fellix Adebayo <span class="text-xs font-sans font-normal text-[#78716c] dark:text-[#a8a29e]">· Ruang Pengelola</span>
         </a>
 
         <div class="flex items-center gap-2.5 sm:gap-3">
@@ -76,29 +76,58 @@
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <!-- Auth Loading -->
       <section id="admin-auth-loading" class="max-w-md mx-auto py-16 text-center">
-        <p class="text-sm text-[#57534e] dark:text-[#a8a29e]">Memeriksa sesi Google Sign-In...</p>
+        <p class="text-sm text-[#57534e] dark:text-[#a8a29e]">Memeriksa verifikasi dua tahap...</p>
       </section>
 
-      <!-- Login Gate -->
+      <!-- Step 1 Required Gate -->
+      <section id="admin-step1-required" class="hidden max-w-lg mx-auto py-12">
+        <div class="surface-card rounded-2xl p-6 sm:p-8 space-y-5">
+          <div>
+            <p class="text-xs font-medium text-[#1d4ed8] dark:text-[#60a5fa]">Proteksi Akses Dua Tahap</p>
+            <h1 class="mt-1 font-editorial text-2xl sm:text-3xl font-semibold text-[#141413] dark:text-[#f4f3ee]">
+              Masuk dari Halaman Privat Dulu
+            </h1>
+            <p class="mt-2 text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]">
+              Demi keamanan, Ruang Pengelola hanya dapat dibuka setelah Anda melakukan login pertama melalui Halaman Privat pada sesi browser ini.
+            </p>
+          </div>
+          <a
+            href="./private.html"
+            class="w-full inline-flex items-center justify-center px-5 py-3 text-sm font-semibold rounded-lg bg-[#141413] hover:bg-[#292927] dark:bg-[#f4f3ee] dark:hover:bg-[#e5e2dc] text-[#faf9f6] dark:text-[#141413] transition-colors"
+          >
+            Buka Halaman Privat (Tahap 1)
+          </a>
+        </div>
+      </section>
+
+      <!-- Step 2 Login Gate -->
       <section id="admin-auth-gate" class="hidden max-w-lg mx-auto py-12">
         <div class="surface-card rounded-2xl p-6 sm:p-8 space-y-5">
           <div>
-            <p class="text-xs font-medium text-[#1d4ed8] dark:text-[#60a5fa]">Backoffice Cloud Firestore</p>
+            <p class="text-xs font-medium text-[#1d4ed8] dark:text-[#60a5fa]">Verifikasi Login Tahap 2</p>
             <h1 class="mt-1 font-editorial text-2xl sm:text-3xl font-semibold text-[#141413] dark:text-[#f4f3ee]">
-              Masuk ke Panel Admin
+              Konfirmasi Ulang Akun Google
             </h1>
             <p class="mt-2 text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]">
-              Hanya akun Google terverifikasi <span class="font-mono-tabular font-medium text-[#141413] dark:text-[#f4f3ee]">fellixadebayo@gmail.com</span> yang dapat menambah, mengedit, dan menghapus data portofolio.
+              Login Halaman Privat terverifikasi. Lakukan login ulang Google dengan akun <span class="font-mono-tabular font-medium text-[#141413] dark:text-[#f4f3ee]">fellixadebayo@gmail.com</span> untuk membuka akses edit Ruang Pengelola.
             </p>
           </div>
           <p id="admin-login-error" class="hidden text-xs text-red-600 dark:text-red-400"></p>
-          <button
-            type="button"
-            id="google-login-btn"
-            class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 text-sm font-semibold rounded-lg bg-[#141413] hover:bg-[#292927] dark:bg-[#f4f3ee] dark:hover:bg-[#e5e2dc] text-[#faf9f6] dark:text-[#141413] transition-colors"
-          >
-            Masuk dengan Google
-          </button>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button
+              type="button"
+              id="google-login-btn"
+              class="flex-1 inline-flex items-center justify-center gap-2.5 px-5 py-3 text-sm font-semibold rounded-lg bg-[#141413] hover:bg-[#292927] dark:bg-[#f4f3ee] dark:hover:bg-[#e5e2dc] text-[#faf9f6] dark:text-[#141413] transition-colors"
+            >
+              Login Google Tahap 2
+            </button>
+            <a
+              href="./private.html"
+              class="inline-flex items-center justify-center px-4 py-3 text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c] transition-colors"
+            >
+              Kembali ke Privat
+            </a>
+          </div>
         </div>
       </section>
 
@@ -107,7 +136,7 @@
         <div class="surface-card rounded-2xl p-6 sm:p-8 space-y-4 border-red-300 dark:border-red-900">
           <h1 class="font-editorial text-2xl font-semibold text-red-700 dark:text-red-400">Akses Ditolak</h1>
           <p class="text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]">
-            Akun <span id="unauthorized-email" class="font-mono-tabular font-medium text-[#141413] dark:text-[#f4f3ee]"></span> tidak memiliki izin admin. Silakan keluar dan masuk kembali menggunakan <span class="font-mono-tabular font-medium">fellixadebayo@gmail.com</span>.
+            Akun <span id="unauthorized-email" class="font-mono-tabular font-medium text-[#141413] dark:text-[#f4f3ee]"></span> tidak memiliki izin admin. Silakan keluar dan masuk kembali melalui Halaman Privat menggunakan <span class="font-mono-tabular font-medium">fellixadebayo@gmail.com</span>.
           </p>
           <button
             type="button"
@@ -119,7 +148,7 @@
         </div>
       </section>
 
-      <!-- Authorized Admin Workspace -->
+      <!-- Authorized Workspace -->
       <section id="admin-dashboard" class="hidden space-y-6">
         <div class="surface-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -128,38 +157,8 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <a href="./private.html" class="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c]">
-              Catatan Privat
+              Kembali ke Catatan Privat
             </a>
-            <button
-              type="button"
-              id="toggle-import-btn"
-              class="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c]"
-            >
-              Impor JSON Google Sheets
-            </button>
-            <button
-              type="button"
-              id="seed-firestore-btn"
-              class="px-3.5 py-2 text-xs font-medium rounded-lg bg-[#1d4ed8] hover:bg-[#1e40af] text-white transition-colors"
-            >
-              Isi Data Awal ke Firestore
-            </button>
-          </div>
-        </div>
-
-        <div id="import-json-panel" class="hidden surface-card rounded-xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <p class="text-xs font-semibold">Impor Sekali Klik dari Output JSON Google Apps Script (`?action=list`)</p>
-            <button type="button" id="close-import-btn" class="text-xs text-[#78716c] hover:underline">Tutup</button>
-          </div>
-          <p class="text-xs text-[#57534e] dark:text-[#a8a29e]">
-            Buka link Web App Apps Script lama Anda di tab browser (tambahkan <span class="font-mono-tabular">?action=list</span> di ujung URL), salin seluruh teks JSON-nya, tempel di bawah, lalu klik Impor.
-          </p>
-          <textarea id="import-json-input" rows="4" placeholder='{"status":"success","data":[...],"profile":{...},"cv_entries":[...]}' class="w-full px-3 py-2 text-xs font-mono-tabular rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]"></textarea>
-          <div class="flex justify-end">
-            <button type="button" id="run-import-btn" class="px-4 py-2 text-xs font-medium rounded-lg bg-[#141413] dark:bg-[#f4f3ee] text-[#faf9f6] dark:text-[#141413]">
-              Impor Semua ke Firestore
-            </button>
           </div>
         </div>
 

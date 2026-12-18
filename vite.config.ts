@@ -48,7 +48,7 @@ export default defineConfig(() => {
           category: path.resolve(__dirname, 'category.html'),
           showcase: path.resolve(__dirname, 'showcase.html'),
           private: path.resolve(__dirname, 'private.html'),
-          admin: path.resolve(__dirname, 'admin.html'),
+          studio: path.resolve(__dirname, 'studio-9f4k2m.html'),
         },
       },
     },
