@@ -1,22 +1,24 @@
 # Digital Museum & Portofolio Pribadi
 
-Website portofolio pribadi sekaligus **Digital Museum** modern yang dibangun dengan HTML5 murni, Tailwind CSS (via CDN), Vanilla JavaScript (ES6+ Modules), dan backend gratis berbasis Google Sheets, Google Drive, serta Google Apps Script.
-
-Repositori publik ini hanya berisi halaman antarmuka pembaca (`index.html`, `category.html`, `showcase.html`). Seluruh panel pengelola konten (CRUD) dan catatan privat (`is_private = true`) ditempatkan terpisah di sisi backend Google Apps Script (`Admin.html` via `HtmlService`).
+Website portofolio pribadi sekaligus **Digital Museum** modern berbasis **HTML5 murni**, **Tailwind CSS (CDN)**, dan **Vanilla JavaScript (ES6+ Modules)** dengan backend gratis tanpa kartu kredit:
+- **Firebase Spark (Free Plan)**: **Firebase Authentication (Google Sign-In)** + **Cloud Firestore** sebagai database teks, karya, profil, kontak, riwayat CV, dan catatan privat.
+- **Cloudinary (Free Plan)**: **Unsigned Upload** langsung dari browser untuk upload gambar baru, lengkap dengan optimasi otomatis (`f_auto,q_auto`) dan downsize otomatis jika ukuran file melebihi batas paket gratis (~9,5 MB).
+- **Kompatibilitas Google Drive Lama**: Tautan gambar/dokumen Google Drive lama tetap didukung penuh dan otomatis dikonversi ke direct link ringan (`lh3.googleusercontent.com/d/ID=w1200` atau `=w800`).
 
 ---
 
-## Fitur Utama
+## Halaman & Alur Akses
 
-- **Tanpa Framework & Siap GitHub Pages**: Tidak memerlukan React, Vite, atau server Node.js untuk hosting.
-- **Tiga Halaman Terfokus**:
-  - `index.html`: Ringkasan profil, statistik arsip, navigasi kategori dinamis, pencarian cepat (*live search*), dan daftar karya terbaru.
-  - `category.html`: Halaman arsip dinamis berdasarkan parameter URL (`?cat=Design`, `?cat=Web%20Developer`, dan kategori baru lainnya).
-  - `showcase.html`: Tampilan terisolasi khusus rekruter yang menampilkan karya pilihan (`is_recruiter_pick = true`), ringkasan CV lengkap (**Pengalaman Kerja**, **Pengalaman Organisasi**, **Pendidikan**, **Sertifikasi/Pelatihan/Course**, dan **Skills**), serta tombol **Unduh CV (PDF)** tanpa distraksi menu kategori atau kotak pencarian.
-  - `private.html`: Halaman khusus pemilik untuk membaca entri privat (`is_private = true`) yang dilindungi kata sandi dan diverifikasi langsung di server Apps Script (`doPost`).
-- **Mode Terang & Gelap**: Dukungan Dark/Light Mode otomatis yang tersimpan di `localStorage`.
-- **Caching Cepat & Offline-Ready**: Kombinasi Service Worker (`sw.js`) untuk aset statis dan `localStorage` (*Stale-While-Revalidate*) untuk data karya, profil situs, `Profil_CV`, dan link CV.
-- **Panel Pengelola, Profil, CV & Kompresi Gambar Otomatis di Backend**: Dikelola langsung dari Web App Google Apps Script (`backend/Admin.html`), diamankan dengan verifikasi akun pemilik (`OWNER_EMAIL`) dan kunci rahasia (`ADMIN_KEY`). Foto yang diunggah otomatis dikompresi di browser via HTML5 Canvas (maksimal 1400px, WebP/JPEG kualitas 0.8) sebelum dikirim ke Google Drive.
+- **`index.html` (Publik)**: Halaman utama berisi ringkasan profil, statistik arsip, dropdown **Portofolio** per kategori, pencarian cepat (*live search*), kartu **Tentang** & **Hubungi Saya**, serta daftar karya publik.
+- **`category.html` (Publik)**: Halaman filter arsip berdasarkan kategori (`?cat=Design`, `?cat=Web%20Developer`, dll.).
+- **`showcase.html` (Summary / Rekruter)**: Halaman khusus rekruter berisi karya pilihan (`is_recruiter_pick = true`), riwayat CV lengkap (*Pengalaman Kerja*, *Organisasi*, *Pendidikan*, *Sertifikasi*, *Pelatihan*, *Course*, *Skills*), serta tombol **Unduh CV (PDF)**.
+- **`private.html` (Halaman Privat — Login Tahap 1)**:
+  - Pintu masuk tersembunyi dari beranda: **ketuk teks footer 3 kali** atau tekan **`Alt + Shift + P`**.
+  - Wajib login menggunakan akun Google terverifikasi **`fellixadebayo@gmail.com`**.
+  - Menampilkan seluruh karya/catatan privat (`is_private = true`) serta tombol **Ruang Pengelola** untuk melanjutkan ke Tahap 2.
+- **`studio-9f4k2m.html` (Ruang Pengelola / Backoffice — Login Tahap 2)**:
+  - Menggunakan nama file non-standar (tidak memakai `admin.html`) dan **tidak** ditautkan di navigasi publik maupun daftar aset Service Worker (`sw.js`).
+  - **Wajib akses 2 tahap**: harus masuk lewat `private.html` terlebih dahulu pada sesi tab yang sama, lalu melakukan **Login Google Tahap 2** (verifikasi ulang akun) sebelum form CRUD karya, riwayat CV, dan profil terbuka.
 
 ---
 
@@ -25,86 +27,69 @@ Repositori publik ini hanya berisi halaman antarmuka pembaca (`index.html`, `cat
 ```text
 /
 ├── index.html               # Halaman utama Digital Museum (publik)
-├── category.html            # Halaman filter kategori dinamis berbasis ?cat=... (publik)
-├── showcase.html            # Halaman standalone khusus Recruiter (karya pilihan, CV & pendidikan)
-├── private.html             # Halaman catatan & karya privat ber-password (verifikasi server)
-├── sw.js                    # Service Worker untuk caching aset statis & dukungan offline
+├── category.html            # Halaman filter kategori dinamis (?cat=...)
+├── showcase.html            # Halaman Summary khusus rekruter & riwayat CV
+├── private.html             # Halaman Privat (Login Tahap 1 & akses arsip is_private = true)
+├── studio-9f4k2m.html       # Halaman Ruang Pengelola / Backoffice (Login Tahap 2)
+├── firestore.rules          # Aturan keamanan Cloud Firestore (wajib di-Publish di Firebase Console)
+├── firebase-blueprint.json  # Skema struktur koleksi Firestore
+├── sw.js                    # Service Worker cache aset statis publik
 ├── css/
-│   └── styles.css           # Gaya tipografi editorial, variabel Light/Dark, mode baca & cetak
+│   └── styles.css           # Gaya editorial, variabel Light/Dark mode, mode baca & cetak
 ├── js/
-│   ├── config.js            # URL API backend, daftar kategori awal, helper sanitasi URL & tanggal
-│   ├── theme.js             # Pengelola pergantian Light Mode / Dark Mode
-│   ├── api.js               # Pengambilan data publik (?action=list) & cache localStorage
-│   ├── profile-sections.js  # Pengubah tautan kontak (hyperlink) & perender riwayat CV/Tentang
-│   ├── render.js            # Pembentuk kartu karya, navigasi kategori, dan daftar showcase
-│   ├── modal.js             # Modal detail fleksibel (galeri foto, demo app, PDF Drive, mode baca)
-│   ├── private.js           # Autentikasi dan tampilan daftar catatan privat di private.html
-│   └── app.js               # Titik masuk inisialisasi halaman dan registrasi Service Worker
-├── backend/
-│   ├── Code.gs              # REST API publik (doGet), API privat (doPost), & endpoint Admin.html
-│   ├── SeedData.gs          # Data CV preset Fellix 2025 & fungsi syncCvPresetToSheets
-│   └── Admin.html           # Antarmuka pengelola di Apps Script (tidak perlu disimpan di repo publik)
-├── README.md                # Panduan proyek, setup, dan deployment
-└── ARCHITECTURE.md          # Materi belajar arsitektur sistem, diagram alur, dan mekanisme cache
+│   ├── config.js            # Konstanta kategori, fallback profil, dan helper sanitasi URL/tanggal
+│   ├── firebase.js          # Inisialisasi Firebase, MANUAL_FIREBASE_CONFIG, Auth & gate sesi 2 tahap
+│   ├── cloudinary.js        # Konfigurasi Cloudinary, auto-compress >9.5MB, & konverter URL Drive
+│   ├── theme.js             # Toggle Light Mode / Dark Mode (ikon matahari & bulan di header)
+│   ├── api.js               # Pembacaan data publik dari Firestore + cache localStorage
+│   ├── firestore-crud.js    # Operasi CRUD karya, riwayat CV, profil, dan query karya privat
+│   ├── profile-sections.js  # Perender blok Hubungi Saya (bullet list) dan daftar riwayat CV
+│   ├── render.js            # Pembentuk kartu karya, dropdown Portofolio, dan daftar Summary
+│   ├── modal.js             # Modal pratinjau galeri foto, demo app, PDF Drive, dan mode baca
+│   ├── app.js               # Entry point halaman publik & pemicu tersembunyi ke Halaman Privat
+│   ├── private.js           # Logika Login Tahap 1 & tampilan catatan privat di private.html
+│   ├── admin-ui.js          # Helper UI form karya/CV, preview gambar, dan konfirmasi hapus 2-klik
+│   └── admin.js             # Logika Login Tahap 2 & pengendali CRUD di studio-9f4k2m.html
+├── README.md                # Panduan ringkas proyek, konfigurasi, dan deployment
+└── ARCHITECTURE.md          # Penjelasan arsitektur sistem, diagram alur keamanan & cache
 ```
 
 ---
 
-## Panduan Setup Google Drive & Google Sheets
+## Ringkasan Konfigurasi Penting
 
-### 1. Siapkan Folder Google Drive
-1. Buka Google Drive dan buat folder khusus, misalnya `Digital_Museum_Assets`.
-2. Buka folder tersebut, lalu salin **Folder ID** dari address bar browser:
-   `https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQrStUvWxYz`
-   *(Bagian setelah `/folders/` adalah `DRIVE_FOLDER_ID` Anda)*.
+### 1. Firebase (`js/firebase.js` & `firestore.rules`)
+- **Project ID**: `portfolio-51bd1` (sudah diisikan pada `MANUAL_FIREBASE_CONFIG` di `js/firebase.js`).
+- **Authentication**: Aktifkan provider **Google** di Firebase Console, lalu pastikan domain berikut terdaftar di **Authentication > Settings > Authorized domains**:
+  - `localhost`
+  - `fellixadebayo-eng.github.io`
+- **Firestore Security Rules**: Pastikan isi file `firestore.rules` sudah di-**Publish** di Firebase Console agar:
+  - Pengunjung umum hanya dapat membaca profil (`site_profile/main`), `cv_entries`, dan `works` dengan `is_private == false`.
+  - Hanya akun Google terverifikasi `fellixadebayo@gmail.com` yang bisa membaca karya privat (`is_private == true`) serta menulis/mengedit/menghapus data.
 
-### 2. Siapkan Google Sheets
-1. Buat Google Spreadsheet baru, misalnya `Digital_Museum_DB`.
-2. Anda boleh membiarkan spreadsheet kosong. Saat fungsi `setupProperties` dijalankan, `Code.gs` otomatis membuat empat sheet:
-   - **`Karya`**: `ID`, `Tanggal`, `Judul`, `Kategori`, `Deskripsi`, `Link_File`, `Link_Demo`, `Tipe_Media`, `is_recruiter_pick`, `is_private`.
-   - **`Profil`**: Tabel `Key` dan `Value` untuk menyimpan nama situs (`site_name`), foto profil (`avatar_url`), bio hero, teks bagian Tentang, teks Showcase, dan copyright footer.
-   - **`Profil_CV`**: `ID`, `Tipe` (`Pengalaman Kerja`, `Pengalaman Organisasi`, `Pendidikan`, `Sertifikasi`, `Pelatihan`, `Course`, `Skills`), `Institusi_Perusahaan` (*Sekolah/Kampus*, *Penyelenggara*, atau *Kategori Skill*), `Gelar_Posisi` (*Jurusan*, *Daftar Skill*, nama program, atau posisi), `Periode_Tahun` (*Tahun*), `Deskripsi_Singkat`, `IPK`, dan `Prestasi`.
-   - **`Pengaturan`**: Tabel `Kunci` dan `Nilai` untuk menyimpan baris `cv_drive_url` (tautan Google Drive file CV PDF Anda).
-
----
-
-## Langkah Deploy Google Apps Script (Backend + Panel Admin)
-
-1. Di Google Sheets Anda, buka menu **Extensions > Apps Script**.
-2. Pada file default `Code.gs`, hapus isinya lalu salin seluruh kode dari `backend/Code.gs`.
-3. Tambahkan file **Script** baru bernama **`SeedData`** (`SeedData.gs`) dan salin isi `backend/SeedData.gs` agar data CV & ringkasan profil siap dipakai.
-4. Di editor Apps Script, klik ikon **+** di samping *Files*, pilih **HTML**, beri nama persis **`Admin`** (sehingga menjadi `Admin.html`), lalu salin seluruh kode dari `backend/Admin.html`.
-5. Simpan semua file (`Ctrl + S`).
-6. Buka menu **Project Settings** (ikon roda gigi di kiri), gulir ke **Script Properties**, lalu tambahkan properti berikut:
-   - `SHEET_NAME` : `Karya`
-   - `OWNER_EMAIL` : `fellixadebayo@gmail.com`
-   - `DRIVE_FOLDER_ID` : `<ID Folder Google Drive Anda>`
-   - `ADMIN_KEY` : `<Kunci rahasia pilihan Anda, minimal 8 karakter>`
-   - `PRIVATE_PASSWORD` *(opsional)* : `<Sandi khusus Halaman Privat jika ingin dibedakan dari ADMIN_KEY>`
-6. Kembali ke tab **Editor**, pilih fungsi `setupProperties` pada dropdown toolbar atas, lalu klik **Run** satu kali untuk membuat empat sheet beserta header Google Sheets dan `TOKEN_SECRET`. Izinkan akses Sheets dan Drive saat diminta.
-7. Klik **Deploy > New deployment** di kanan atas:
-   - **Select type**: `Web app`
-   - **Execute as**: `Me`
-   - **Who has access**: `Anyone` *(agar frontend GitHub Pages dapat membaca data publik `?action=list`)*
-8. Klik **Deploy** dan salin **Web app URL** yang berakhiran `/exec`.
-
-### Cara Mengelola Konten, Profil, CV & Catatan Privat
-- **Untuk Pengunjung Publik**: Buka situs GitHub Pages (`index.html`, `category.html`, `showcase.html`). API hanya mengembalikan data karya publik (`is_private = false`), profil situs, `Profil_CV`, dan `cv_drive_url`.
-- **Untuk Pemilik (Anda)**: Buka langsung **Web app URL** Apps Script (`/exec`) di browser Anda lalu masukkan `ADMIN_KEY`:
-  - Tab **Karya & Catatan**: Tambah, edit, hapus karya, unggah gambar terkompresi (WebP/JPEG maks. 1400px) atau dokumen PDF ke Google Drive, tambahkan kategori baru, centang `is_recruiter_pick`, atau simpan catatan privat (`is_private`).
-  - Tab **Profil & Teks Situs**: Ganti nama pemilik, unggah foto profil baru (otomatis terkompresi), serta ubah teks bio, deskripsi Tentang, Showcase, dan footer tanpa mengubah kode di GitHub.
-  - Tab **Pendidikan, Pengalaman & CV**: Kelola daftar riwayat **Pendidikan** dan **Pengalaman Kerja** pada sheet `Profil_CV`, serta perbarui tautan Google Drive CV PDF (`cv_drive_url`) yang muncul pada tombol **Download CV (PDF)** di `showcase.html`.
+### 2. Cloudinary (`js/cloudinary.js`)
+Buka `js/cloudinary.js` dan pastikan `CLOUDINARY_CONFIG` sudah diisi sesuai akun Cloudinary Free Anda:
+```js
+export const CLOUDINARY_CONFIG = {
+  cloudName: 'NAMA_CLOUD_ANDA',
+  uploadPreset: 'NAMA_UNSIGNED_PRESET_ANDA',
+  folder: 'digital-museum',
+};
+```
+- Gunakan tipe preset **Unsigned** di Cloudinary Dashboard.
+- Gambar baru yang diunggah otomatis ditangani bila ukurannya melebihi ~9,5 MB (batas aman paket gratis 10 MB) dan URL tayangnya otomatis ditambahkan `f_auto,q_auto`.
 
 ---
 
-## Langkah Deploy Frontend ke GitHub Pages
+## Deployment ke GitHub Pages
 
-1. Buka file `js/config.js` dan tempel **Web app URL** Apps Script Anda pada properti `GAS_API_URL`:
-   ```js
-   GAS_API_URL: 'https://script.google.com/macros/s/AKfycb.../exec',
-   ```
-2. Pastikan seluruh folder publik (`index.html`, `category.html`, `showcase.html`, `sw.js`, `css/`, `js/`, `src/assets/`) sudah di-commit dan di-push ke repositori GitHub Anda.
-   *(Catatan: Anda tidak perlu meng-upload folder `backend/` ke repositori publik jika ingin menjaga kode backend tetap terpisah, meskipun `Code.gs` tidak menyimpan nilai rahasia karena semua kunci berada di `Script Properties`).*
-3. Di repositori GitHub, buka **Settings > Pages**.
-4. Pada bagian **Build and deployment**, pilih **Deploy from a branch**, atur branch `main` dan folder `/ (root)`, lalu klik **Save**.
-5. Setelah beberapa saat, portofolio Anda aktif di `https://username.github.io/nama-repo/`.
+1. Pastikan `MANUAL_FIREBASE_CONFIG` di `js/firebase.js` dan `CLOUDINARY_CONFIG` di `js/cloudinary.js` sudah terisi benar.
+2. Push seluruh file proyek ke branch `main` repositori GitHub (`fellixadebayo-eng.github.io`).
+3. Pastikan domain `fellixadebayo-eng.github.io` sudah masuk ke **Authorized domains** di Firebase Authentication.
+4. Situs publik aktif di `https://fellixadebayo-eng.github.io/`.
+
+### Cara Masuk ke Ruang Pengelola Sehari-Hari
+1. Buka beranda (`index.html`), lalu ketuk teks copyright di footer **3 kali** (atau tekan `Alt + Shift + P`) untuk menuju `private.html`.
+2. **Tahap 1**: Klik **Masuk dengan Google** dan pilih `fellixadebayo@gmail.com`.
+3. Setelah arsip privat terbuka, klik tombol **Ruang Pengelola**.
+4. **Tahap 2**: Klik **Login Google Tahap 2** untuk konfirmasi ulang akun Anda, lalu kelola karya, CV, atau profil.
