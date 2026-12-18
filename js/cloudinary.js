@@ -8,7 +8,7 @@ export const CLOUDINARY_CONFIG = {
   folder: 'digital-museum',
 };
 
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const CLOUDINARY_FREE_SAFE_BYTES = 9.5 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
   'image/png',
@@ -103,6 +103,43 @@ export function formatMediaUrl(rawUrl, { width = 1200, isThumbnail = false } = {
   return optimizeCloudinaryUrl(trimmed, isThumbnail ? 800 : 0);
 }
 
+async function prepareImageForCloudinary(file) {
+  if (file.size <= CLOUDINARY_FREE_SAFE_BYTES || file.type === 'image/gif') {
+    return file;
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const maxDim = 2400;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return resolve(file);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const outType = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) return resolve(file);
+          const nextName = file.name.replace(/\.[^.]+$/, '') + (outType === 'image/webp' ? '.webp' : '.jpg');
+          resolve(new File([blob], nextName, { type: outType }));
+        },
+        outType,
+        0.88
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+    img.src = objectUrl;
+  });
+}
+
 /**
  * Upload file gambar langsung dari browser ke Cloudinary menggunakan Unsigned Upload Preset.
  */
@@ -116,16 +153,14 @@ export async function uploadImageToCloudinary(file) {
   if (!ALLOWED_MIME_TYPES.has(file.type)) {
     throw new Error('Format gambar tidak didukung. Gunakan JPG, PNG, WebP, atau GIF.');
   }
-  if (file.size > MAX_UPLOAD_BYTES) {
-    throw new Error('Ukuran gambar melebihi batas maksimal 5 MB.');
-  }
 
+  const readyFile = await prepareImageForCloudinary(file);
   const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(
     CLOUDINARY_CONFIG.cloudName.trim()
   )}/image/upload`;
 
   const formData = new FormData();
-  formData.append('file', file);
+  formData.append('file', readyFile);
   formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset.trim());
   if (CLOUDINARY_CONFIG.folder) {
     formData.append('folder', CLOUDINARY_CONFIG.folder);

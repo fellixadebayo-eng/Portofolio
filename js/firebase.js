@@ -25,11 +25,11 @@ export const ADMIN_EMAIL = 'fellixadebayo@gmail.com';
  */
 export const MANUAL_FIREBASE_CONFIG = {
   apiKey: 'TEMPEL_API_KEY_FIREBASE_ANDA',
-  authDomain: 'TEMPEL_PROJECT_ID.firebaseapp.com',
-  projectId: 'TEMPEL_PROJECT_ID',
-  storageBucket: 'TEMPEL_PROJECT_ID.firebasestorage.app',
-  messagingSenderId: 'TEMPEL_MESSAGING_SENDER_ID',
-  appId: 'TEMPEL_APP_ID',
+  authDomain: 'portfolio-51bd1.firebaseapp.com',
+  projectId: 'portfolio-51bd1',
+  storageBucket: 'portfolio-51bd1.firebasestorage.app',
+  messagingSenderId: '793670215518',
+  appId: '1:793670215518:web:baf6b0a62b2621957e91cf',
   firestoreDatabaseId: '(default)',
 };
 
