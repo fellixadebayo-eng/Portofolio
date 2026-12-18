@@ -24,7 +24,7 @@ export const ADMIN_EMAIL = 'fellixadebayo@gmail.com';
  * Biarkan nilai placeholder di bawah ini jika masih memakai firebase-applet-config.json bawaan pratinjau.
  */
 export const MANUAL_FIREBASE_CONFIG = {
-  apiKey: 'TEMPEL_API_KEY_FIREBASE_ANDA',
+  apiKey: 'AIzaSyDF-qoQNidNXdVXg9i2KnoTY7VYGTr-ygU',
   authDomain: 'portfolio-51bd1.firebaseapp.com',
   projectId: 'portfolio-51bd1',
   storageBucket: 'portfolio-51bd1.firebasestorage.app',
