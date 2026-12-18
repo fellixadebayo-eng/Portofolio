@@ -3,6 +3,7 @@ import { uploadImageToCloudinary } from './cloudinary.js';
 import {
   deleteCvFromFirestore,
   deleteWorkFromFirestore,
+  importJsonBundleToFirestore,
   loadAdminBundle,
   saveCvToFirestore,
   saveProfileToFirestore,
@@ -252,6 +253,25 @@ function wireDashboardEvents() {
       await refreshDashboard();
     } catch (err) {
       setStatus(`Gagal mengisi data awal: ${err.message}`, true);
+    }
+  };
+
+  $('toggle-import-btn').onclick = () => $('import-json-panel')?.classList.toggle('hidden');
+  $('close-import-btn').onclick = () => $('import-json-panel')?.classList.add('hidden');
+  $('run-import-btn').onclick = async () => {
+    const raw = ($('import-json-input')?.value || '').trim();
+    if (!raw) return setStatus('Tempel teks JSON terlebih dahulu.', true);
+    setStatus('Mengimpor data ke Cloud Firestore...');
+    try {
+      const summary = await importJsonBundleToFirestore(raw);
+      $('import-json-input').value = '';
+      $('import-json-panel')?.classList.add('hidden');
+      await refreshDashboard();
+      setStatus(
+        `Impor selesai: ${summary.works} karya, ${summary.cv} entri CV${summary.profile ? ', dan profil' : ''} berhasil masuk ke Firestore.`
+      );
+    } catch (err) {
+      setStatus(`Gagal impor JSON: ${err.message}`, true);
     }
   };
 }

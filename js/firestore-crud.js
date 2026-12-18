@@ -185,8 +185,29 @@ export async function saveProfileToFirestore(raw) {
   }
 }
 
+function normalizeIsoDate(rawDate) {
+  const str = String(rawDate || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+    return str.slice(0, 10);
+  }
+  if (str) {
+    const parsed = new Date(str);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed.toISOString().slice(0, 10);
+    }
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
 export async function seedInitialDataToFirestore() {
   const { db } = await initFirebase();
+  const [existingWorksSnap, existingCvSnap] = await Promise.all([
+    getDocs(query(collection(db, 'works'), limit(400))),
+    getDocs(query(collection(db, 'cv_entries'), limit(200))),
+  ]);
+  const existingWorkIds = new Set(existingWorksSnap.docs.map((d) => d.id));
+  const existingCvIds = new Set(existingCvSnap.docs.map((d) => d.id));
+
   const batch = writeBatch(db);
 
   batch.set(doc(db, 'site_profile', 'main'), {
@@ -197,25 +218,31 @@ export async function seedInitialDataToFirestore() {
 
   for (const w of SEED_WORKS) {
     const id = buildSafeId('work', w.id);
-    batch.set(doc(db, 'works', id), {
-      tanggal: w.tanggal,
-      judul: w.judul,
-      kategori: w.kategori,
-      deskripsi: w.deskripsi || '',
-      link_file: w.link_file || '',
-      link_demo: w.link_demo || '',
-      tipe_media: w.tipe_media,
+    const ref = doc(db, 'works', id);
+    const payload = {
+      tanggal: normalizeIsoDate(w.tanggal),
+      judul: String(w.judul || 'Tanpa Judul').slice(0, 300),
+      kategori: String(w.kategori || 'Writing').slice(0, 120),
+      deskripsi: String(w.deskripsi || '').slice(0, 30000),
+      link_file: String(w.link_file || '').slice(0, 4000),
+      link_demo: String(w.link_demo || '').slice(0, 2000),
+      tipe_media: w.tipe_media || 'article',
       is_recruiter_pick: Boolean(w.is_recruiter_pick),
       is_private: Boolean(w.is_private),
-      createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-    });
+    };
+    if (existingWorkIds.has(id)) {
+      batch.update(ref, payload);
+    } else {
+      batch.set(ref, { ...payload, createdAt: serverTimestamp() });
+    }
   }
 
   for (let i = 0; i < SEED_CV.length; i++) {
     const c = SEED_CV[i];
     const id = buildSafeId('cv', c.id);
-    batch.set(doc(db, 'cv_entries', id), {
+    const ref = doc(db, 'cv_entries', id);
+    const payload = {
       tipe: c.tipe,
       institusi_perusahaan:
         c.institusi_perusahaan || c.sekolah_kampus || c.perusahaan_penyelenggara || c.kategori_skill || '',
@@ -225,9 +252,13 @@ export async function seedInitialDataToFirestore() {
       prestasi: c.prestasi || '',
       deskripsi_singkat: c.deskripsi_singkat || '',
       sort_order: i + 1,
-      createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-    });
+    };
+    if (existingCvIds.has(id)) {
+      batch.update(ref, payload);
+    } else {
+      batch.set(ref, { ...payload, createdAt: serverTimestamp() });
+    }
   }
 
   try {
@@ -235,5 +266,127 @@ export async function seedInitialDataToFirestore() {
     clearCache();
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, 'batch_seed');
+  }
+}
+
+export async function importJsonBundleToFirestore(rawJson) {
+  const { db } = await initFirebase();
+  const parsed = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('Format JSON tidak valid.');
+  }
+
+  const worksArr = Array.isArray(parsed.data)
+    ? parsed.data
+    : Array.isArray(parsed.works)
+      ? parsed.works
+      : [];
+  const cvArr = Array.isArray(parsed.cv_entries)
+    ? parsed.cv_entries
+    : Array.isArray(parsed.cvEntries)
+      ? parsed.cvEntries
+      : [];
+  const rawProf = parsed.profile && typeof parsed.profile === 'object' ? parsed.profile : null;
+
+  if (!rawProf && worksArr.length === 0 && cvArr.length === 0) {
+    throw new Error('JSON tidak berisi data profile, karya, ataupun cv_entries.');
+  }
+
+  const [existingWorksSnap, existingCvSnap] = await Promise.all([
+    getDocs(query(collection(db, 'works'), limit(400))),
+    getDocs(query(collection(db, 'cv_entries'), limit(200))),
+  ]);
+  const existingWorkIds = new Set(existingWorksSnap.docs.map((d) => d.id));
+  const existingCvIds = new Set(existingCvSnap.docs.map((d) => d.id));
+
+  const ops = [];
+  if (rawProf) {
+    const allowedKeys = Object.keys(DEFAULT_PROFILE).concat(['cv_drive_url']);
+    const profilePayload = { updatedAt: serverTimestamp() };
+    for (const k of allowedKeys) {
+      const val = rawProf[k] ?? (k === 'cv_drive_url' ? parsed.cv_drive_url : undefined);
+      const trimmed = typeof val === 'string' ? val.trim() : '';
+      profilePayload[k] = trimmed || String(DEFAULT_PROFILE[k] || '');
+    }
+    profilePayload.site_name = (profilePayload.site_name || DEFAULT_PROFILE.site_name).slice(0, 120);
+    profilePayload.hero_headline = (profilePayload.hero_headline || DEFAULT_PROFILE.hero_headline).slice(0, 300);
+    ops.push({ type: 'set', ref: doc(db, 'site_profile', 'main'), data: profilePayload });
+  }
+
+  for (let i = 0; i < worksArr.length; i++) {
+    const n = normalizeWork(worksArr[i], worksArr[i].id || worksArr[i].ID || `imp_w_${i + 1}`);
+    const id = buildSafeId('work', n.id);
+    const exists = existingWorkIds.has(id);
+    existingWorkIds.add(id);
+    const baseData = {
+      tanggal: normalizeIsoDate(n.tanggal),
+      judul: (n.judul || 'Tanpa Judul').slice(0, 300),
+      kategori: (n.kategori || 'Writing').slice(0, 120),
+      deskripsi: (n.deskripsi || '').slice(0, 30000),
+      link_file: (n.link_file || '').slice(0, 4000),
+      link_demo: (n.link_demo || '').slice(0, 2000),
+      tipe_media: ['image', 'gallery', 'app_demo', 'document', 'article'].includes(n.tipe_media)
+        ? n.tipe_media
+        : 'article',
+      is_recruiter_pick: Boolean(n.is_recruiter_pick),
+      is_private: Boolean(n.is_private),
+      updatedAt: serverTimestamp(),
+    };
+    ops.push({
+      type: exists ? 'update' : 'set',
+      ref: doc(db, 'works', id),
+      data: exists ? baseData : { ...baseData, createdAt: serverTimestamp() },
+    });
+  }
+
+  const validCvTypes = new Set([
+    'Pengalaman Kerja',
+    'Pengalaman Organisasi',
+    'Pendidikan',
+    'Sertifikasi',
+    'Pelatihan',
+    'Course',
+    'Skills',
+  ]);
+  for (let i = 0; i < cvArr.length; i++) {
+    const c = normalizeCvEntry(cvArr[i], cvArr[i].id || cvArr[i].ID || `imp_cv_${i + 1}`);
+    const id = buildSafeId('cv', c.id);
+    const exists = existingCvIds.has(id);
+    existingCvIds.add(id);
+    const tipe = validCvTypes.has(c.tipe) ? c.tipe : 'Pengalaman Kerja';
+    const baseData = {
+      tipe,
+      institusi_perusahaan: (c.institusi_perusahaan || 'Tanpa Nama').slice(0, 300),
+      gelar_posisi: (c.gelar_posisi || '').slice(0, 500),
+      periode_tahun: (c.periode_tahun || '').slice(0, 160),
+      ipk: (c.ipk || '').slice(0, 60),
+      prestasi: (c.prestasi || '').slice(0, 4000),
+      deskripsi_singkat: (c.deskripsi_singkat || '').slice(0, 8000),
+      sort_order: i + 1,
+      updatedAt: serverTimestamp(),
+    };
+    ops.push({
+      type: exists ? 'update' : 'set',
+      ref: doc(db, 'cv_entries', id),
+      data: exists ? baseData : { ...baseData, createdAt: serverTimestamp() },
+    });
+  }
+
+  try {
+    for (let i = 0; i < ops.length; i += 400) {
+      const batch = writeBatch(db);
+      for (const op of ops.slice(i, i + 400)) {
+        if (op.type === 'update') {
+          batch.update(op.ref, op.data);
+        } else {
+          batch.set(op.ref, op.data);
+        }
+      }
+      await batch.commit();
+    }
+    clearCache();
+    return { works: worksArr.length, cv: cvArr.length, profile: Boolean(rawProf) };
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, 'batch_import');
   }
 }
