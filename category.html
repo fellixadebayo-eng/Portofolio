@@ -60,56 +60,50 @@
           class="font-editorial text-lg sm:text-xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee] whitespace-nowrap shrink-0"
         >&nbsp;</a>
 
-        <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6 text-sm font-medium text-[#57534e] dark:text-[#a8a29e]">
-          <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
-            Beranda
-          </a>
-          <a href="./category.html" class="text-[#141413] dark:text-[#f4f3ee] underline underline-offset-4 decoration-1 whitespace-nowrap shrink-0">
-            Kategori
-          </a>
-          <div class="relative" id="header-access-dropdown">
-            <button
-              type="button"
-              id="header-dropdown-btn"
-              aria-expanded="false"
-              aria-haspopup="true"
-              class="inline-flex items-center gap-1.5 hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors whitespace-nowrap shrink-0"
-            >
-              <span>Halaman Khusus</span>
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-            <div
-              id="header-dropdown-menu"
-              role="menu"
-              class="hidden absolute right-0 mt-2 w-48 py-1.5 rounded-xl border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#161614] shadow-lg z-40"
-            >
-              <a
-                href="./showcase.html"
-                role="menuitem"
-                class="block px-4 py-2 text-sm text-[#141413] dark:text-[#f4f3ee] hover:bg-[#f3f1ec] dark:hover:bg-[#22221f] transition-colors"
+        <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+          <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6 text-sm font-medium text-[#57534e] dark:text-[#a8a29e]">
+            <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
+              Beranda
+            </a>
+            <div id="portfolio-dropdown-wrap" class="relative">
+              <button
+                type="button"
+                id="portfolio-dropdown-btn"
+                aria-haspopup="true"
+                aria-expanded="false"
+                class="inline-flex items-center gap-1 text-[#141413] dark:text-[#f4f3ee] underline underline-offset-4 decoration-1 whitespace-nowrap shrink-0"
               >
-                Halaman Rekruter
-              </a>
-              <a
-                href="./private.html"
-                role="menuitem"
-                class="block px-4 py-2 text-sm text-[#141413] dark:text-[#f4f3ee] hover:bg-[#f3f1ec] dark:hover:bg-[#22221f] transition-colors"
-              >
-                Halaman Privat
-              </a>
+                <span>Portofolio</span>
+                <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div
+                id="portfolio-dropdown-menu"
+                role="menu"
+                class="hidden absolute right-0 mt-2 w-60 rounded-xl border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#faf9f6] dark:bg-[#161614] shadow-lg py-1.5 z-50"
+              ></div>
             </div>
-          </div>
-        </nav>
+            <a href="./showcase.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
+              Summary
+            </a>
+          </nav>
 
-        <div class="flex items-center gap-3 shrink-0 md:hidden">
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            aria-label="Aktifkan mode gelap"
+            class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#1e1e1b] hover:border-[#78716c] text-[#57534e] dark:text-[#a8a29e] hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors shrink-0"
+          >
+            <span id="theme-toggle-icon" aria-hidden="true"></span>
+          </button>
+
           <button
             type="button"
             id="mobile-menu-btn"
             aria-label="Buka menu navigasi"
             aria-expanded="false"
-            class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] text-[#141413] dark:text-[#f4f3ee]"
+            class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] text-[#141413] dark:text-[#f4f3ee]"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
@@ -119,11 +113,13 @@
       </div>
 
       <nav id="mobile-nav" class="hidden md:hidden border-t border-[#e5e2dc] dark:border-[#2a2a26] px-4 py-3 bg-[#faf9f6] dark:bg-[#0d0d0c]">
-        <div class="flex flex-col gap-2 text-sm font-medium">
-          <a href="./index.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Beranda</a>
-          <a href="./category.html" class="py-2 text-[#141413] dark:text-[#f4f3ee]">Semua Kategori</a>
-          <a href="./showcase.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Halaman Rekruter</a>
-          <a href="./private.html" class="py-2 text-[#57534e] dark:text-[#a8a29e]">Halaman Privat</a>
+        <div class="flex flex-col gap-1.5 text-sm font-medium">
+          <a href="./index.html" class="py-1.5 text-[#57534e] dark:text-[#a8a29e]">Beranda</a>
+          <div class="py-1.5">
+            <span class="text-xs font-semibold uppercase tracking-wide text-[#141413] dark:text-[#f4f3ee]">Portofolio</span>
+            <div id="mobile-portfolio-links" class="mt-1 pl-3 flex flex-col gap-1 border-l border-[#e5e2dc] dark:border-[#2a2a26]"></div>
+          </div>
+          <a href="./showcase.html" class="py-1.5 text-[#57534e] dark:text-[#a8a29e]">Summary</a>
         </div>
       </nav>
     </header>
@@ -131,34 +127,20 @@
     <main class="flex-1">
       <section class="border-b border-[#e5e2dc] dark:border-[#2a2a26] bg-[#f3f1ec]/55 dark:bg-[#161614]/55">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div>
-              <div class="flex items-center gap-2 text-xs text-[#78716c] dark:text-[#a8a29e] mb-3">
-                <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>
-                <span aria-hidden="true">/</span>
-                <span>Kategori</span>
-                <span id="breadcrumb-cat-sep" class="hidden" aria-hidden="true">/</span>
-                <span id="breadcrumb-cat-name" class="hidden text-[#141413] dark:text-[#f4f3ee]"></span>
-              </div>
-              <h1 id="category-page-title" class="font-editorial headline-balance text-3xl sm:text-4xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee]">
-                Direktori Kategori
-              </h1>
-              <p id="category-page-desc" class="mt-2.5 text-sm sm:text-base text-[#57534e] dark:text-[#a8a29e] max-w-2xl">
-                Pilih kategori untuk meninjau proyek, dokumen, maupun catatan spesifik dalam topik tertentu.
-              </p>
+          <div>
+            <div class="flex items-center gap-2 text-xs text-[#78716c] dark:text-[#a8a29e] mb-3">
+              <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>
+              <span aria-hidden="true">/</span>
+              <span>Portofolio</span>
+              <span id="breadcrumb-cat-sep" class="hidden" aria-hidden="true">/</span>
+              <span id="breadcrumb-cat-name" class="hidden text-[#141413] dark:text-[#f4f3ee]"></span>
             </div>
-
-            <div class="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                id="theme-toggle-btn"
-                aria-label="Ubah tema tampilan"
-                class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#1e1e1b] text-[#57534e] dark:text-[#a8a29e] hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors whitespace-nowrap shrink-0"
-              >
-                <span id="theme-toggle-icon" aria-hidden="true"></span>
-                <span id="theme-toggle-label">Mode Gelap</span>
-              </button>
-            </div>
+            <h1 id="category-page-title" class="font-editorial headline-balance text-3xl sm:text-4xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee]">
+              Direktori Kategori
+            </h1>
+            <p id="category-page-desc" class="mt-2.5 text-sm sm:text-base text-[#57534e] dark:text-[#a8a29e] max-w-2xl">
+              Pilih kategori untuk meninjau proyek, dokumen, maupun catatan spesifik dalam topik tertentu.
+            </p>
           </div>
 
           <!-- Dynamic Category Tabs -->
@@ -219,9 +201,8 @@
         <p data-profile="footer_text" class="whitespace-pre-line"></p>
         <div class="flex flex-wrap items-center gap-5">
           <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>
-          <a href="./category.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Kategori</a>
-          <a href="./showcase.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Halaman Rekruter</a>
-          <a href="./private.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Halaman Privat</a>
+          <a href="./category.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Portofolio</a>
+          <a href="./showcase.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Summary</a>
         </div>
       </div>
     </footer>

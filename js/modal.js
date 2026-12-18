@@ -153,7 +153,7 @@ function buildGalleryViewer(imageUrls, title) {
     'rounded-xl overflow-hidden border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#f3f1ec] dark:bg-[#0d0d0c] max-h-[460px] flex items-center justify-center';
 
   const mainImg = document.createElement('img');
-  mainImg.src = sanitizeImageUrl(imageUrls[0]);
+  mainImg.src = sanitizeImageUrl(imageUrls[0], { width: 1200 });
   mainImg.alt = title;
   mainImg.setAttribute('referrerpolicy', 'no-referrer');
   mainImg.className = 'w-full max-h-[460px] object-contain';
@@ -172,14 +172,14 @@ function buildGalleryViewer(imageUrls, title) {
           : 'border-[#e5e2dc] dark:border-[#2a2a26] opacity-70 hover:opacity-100'
       }`;
       const thumb = document.createElement('img');
-      thumb.src = sanitizeImageUrl(url);
+      thumb.src = sanitizeImageUrl(url, { isThumbnail: true });
       thumb.alt = `${title} gambar ${idx + 1}`;
       thumb.setAttribute('referrerpolicy', 'no-referrer');
       thumb.className = 'w-full h-full object-cover';
       btn.appendChild(thumb);
 
       btn.addEventListener('click', () => {
-        mainImg.src = sanitizeImageUrl(url);
+        mainImg.src = sanitizeImageUrl(url, { width: 1200 });
         Array.from(thumbRow.children).forEach((child, cIdx) => {
           child.classList.toggle('opacity-100', cIdx === idx);
           child.classList.toggle('opacity-70', cIdx !== idx);
@@ -232,13 +232,17 @@ export function openDetailModal(work) {
   titleEl.textContent = work.judul;
   bodyEl.innerHTML = '';
 
-  const imageList = parseLinkList(work.link_file, true).filter(
-    (u) =>
-      u.startsWith('data:image/') ||
-      u.includes('lh3.googleusercontent.com/d/') ||
-      /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(u) ||
-      u.includes('/src/assets/images/')
-  );
+  const imageList =
+    work.tipe_media === 'document'
+      ? []
+      : parseLinkList(work.link_file, true).filter(
+          (u) =>
+            u.startsWith('data:image/') ||
+            u.includes('lh3.googleusercontent.com/d/') ||
+            u.includes('res.cloudinary.com/') ||
+            /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(u) ||
+            u.includes('/src/assets/images/')
+        );
 
   // 1. Visual / Galeri Foto
   if (imageList.length > 0) {

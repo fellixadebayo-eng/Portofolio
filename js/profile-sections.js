@@ -2,9 +2,7 @@ import { sanitizeUrl, toDriveDownloadUrl } from './config.js';
 
 const LOCAL_CV_PDF_PATH = './src/assets/CV_Fellix_2025.pdf';
 
-export function renderContactWithLinks(el, rawText) {
-  el.textContent = '';
-  const text = String(rawText || '');
+function appendLinkedLineText(targetEl, text) {
   const tokenRe =
     /(https?:\/\/[^\s|]+|(?:www\.|(?:linkedin|github)\.com\/)[^\s|]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|(?:\+?62|0)8[0-9\s-]{7,15})/gi;
   let lastIndex = 0;
@@ -12,7 +10,7 @@ export function renderContactWithLinks(el, rawText) {
 
   while ((match = tokenRe.exec(text)) !== null) {
     if (match.index > lastIndex) {
-      el.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+      targetEl.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
     }
     const token = match[0].trim();
     const link = document.createElement('a');
@@ -27,14 +25,14 @@ export function renderContactWithLinks(el, rawText) {
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         link.textContent = token;
-        el.appendChild(link);
+        targetEl.appendChild(link);
       } else {
-        el.appendChild(document.createTextNode(token));
+        targetEl.appendChild(document.createTextNode(token));
       }
     } else if (token.includes('@')) {
       link.href = `mailto:${token}`;
       link.textContent = token;
-      el.appendChild(link);
+      targetEl.appendChild(link);
     } else {
       const digits = token.replace(/[^\d]/g, '');
       const waDigits = digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
@@ -42,14 +40,35 @@ export function renderContactWithLinks(el, rawText) {
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.textContent = token;
-      el.appendChild(link);
+      targetEl.appendChild(link);
     }
     lastIndex = match.index + match[0].length;
   }
 
   if (lastIndex < text.length) {
-    el.appendChild(document.createTextNode(text.slice(lastIndex)));
+    targetEl.appendChild(document.createTextNode(text.slice(lastIndex)));
   }
+}
+
+export function renderContactWithLinks(el, rawText) {
+  el.textContent = '';
+  const items = String(rawText || '')
+    .split(/\r?\n|\s*\|\s*/)
+    .map((line) => line.trim().replace(/^(?:[-•●*])\s+/, '').trim())
+    .filter(Boolean);
+
+  if (items.length === 0) return;
+
+  const list = document.createElement('ul');
+  list.className = 'list-disc pl-5 space-y-1.5 text-[#57534e] dark:text-[#a8a29e]';
+
+  for (const itemText of items) {
+    const li = document.createElement('li');
+    appendLinkedLineText(li, itemText);
+    list.appendChild(li);
+  }
+
+  el.appendChild(list);
 }
 
 function renderFormattedLines(parent, rawText, prefixLabel = '') {

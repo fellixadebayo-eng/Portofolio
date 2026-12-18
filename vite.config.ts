@@ -25,16 +25,18 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
-          for (const folder of ['js', 'css', 'backend']) {
+          for (const folder of ['js', 'css']) {
             const srcFolder = path.resolve(__dirname, folder);
             const distFolder = path.resolve(distDir, folder);
             if (fs.existsSync(distDir) && fs.existsSync(srcFolder)) {
               fs.cpSync(srcFolder, distFolder, {recursive: true, force: true});
             }
           }
-          const srcSw = path.resolve(__dirname, 'sw.js');
-          if (fs.existsSync(distDir) && fs.existsSync(srcSw)) {
-            fs.copyFileSync(srcSw, path.resolve(distDir, 'sw.js'));
+          for (const rootFile of ['sw.js', 'firebase-applet-config.json']) {
+            const srcFile = path.resolve(__dirname, rootFile);
+            if (fs.existsSync(distDir) && fs.existsSync(srcFile)) {
+              fs.copyFileSync(srcFile, path.resolve(distDir, rootFile));
+            }
           }
         },
       },
@@ -45,6 +47,8 @@ export default defineConfig(() => {
           main: path.resolve(__dirname, 'index.html'),
           category: path.resolve(__dirname, 'category.html'),
           showcase: path.resolve(__dirname, 'showcase.html'),
+          private: path.resolve(__dirname, 'private.html'),
+          admin: path.resolve(__dirname, 'admin.html'),
         },
       },
     },

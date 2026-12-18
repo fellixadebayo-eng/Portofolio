@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel — Fellix Adebayo</title>
+    <meta name="robots" content="noindex, nofollow" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('dg_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              editorial: ['Fraunces', 'Georgia', 'serif'],
+              sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#faf9f6] text-[#141413] dark:bg-[#0d0d0c] dark:text-[#f4f3ee] selection:bg-blue-600 selection:text-white">
+    <header class="sticky top-0 z-30 border-b border-[#e5e2dc] dark:border-[#2a2a26] bg-[#faf9f6]/95 dark:bg-[#0d0d0c]/95 backdrop-blur-sm">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <a href="./index.html" class="font-editorial text-lg font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee] whitespace-nowrap">
+          Fellix Adebayo <span class="text-xs font-sans font-normal text-[#78716c] dark:text-[#a8a29e]">· Panel Admin</span>
+        </a>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <span id="admin-user-email" class="hidden sm:inline-block text-xs font-mono-tabular text-[#57534e] dark:text-[#a8a29e]"></span>
+          <a href="./index.html" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c] text-[#141413] dark:text-[#f4f3ee] transition-colors">
+            Lihat Situs
+          </a>
+          <button
+            type="button"
+            id="admin-logout-btn"
+            class="hidden px-3 py-1.5 text-xs font-medium rounded-lg border border-red-300 dark:border-red-900 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+          >
+            Keluar
+          </button>
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            aria-label="Aktifkan mode gelap"
+            class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#1e1e1b] hover:border-[#78716c] text-[#57534e] dark:text-[#a8a29e] hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors shrink-0"
+          >
+            <span id="theme-toggle-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Auth Loading -->
+      <section id="admin-auth-loading" class="max-w-md mx-auto py-16 text-center">
+        <p class="text-sm text-[#57534e] dark:text-[#a8a29e]">Memeriksa sesi Google Sign-In...</p>
+      </section>
+
+      <!-- Login Gate -->
+      <section id="admin-auth-gate" class="hidden max-w-lg mx-auto py-12">
+        <div class="surface-card rounded-2xl p-6 sm:p-8 space-y-5">
+          <div>
+            <p class="text-xs font-medium text-[#1d4ed8] dark:text-[#60a5fa]">Backoffice Cloud Firestore</p>
+            <h1 class="mt-1 font-editorial text-2xl sm:text-3xl font-semibold text-[#141413] dark:text-[#f4f3ee]">
+              Masuk ke Panel Admin
+            </h1>
+            <p class="mt-2 text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]">
+              Hanya akun Google terverifikasi <span class="font-mono-tabular font-medium text-[#141413] dark:text-[#f4f3ee]">fellixadebayo@gmail.com</span> yang dapat menambah, mengedit, dan menghapus data portofolio.
+            </p>
+          </div>
+          <p id="admin-login-error" class="hidden text-xs text-red-600 dark:text-red-400"></p>
+          <button
+            type="button"
+            id="google-login-btn"
+            class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 text-sm font-semibold rounded-lg bg-[#141413] hover:bg-[#292927] dark:bg-[#f4f3ee] dark:hover:bg-[#e5e2dc] text-[#faf9f6] dark:text-[#141413] transition-colors"
+          >
+            Masuk dengan Google
+          </button>
+        </div>
+      </section>
+
+      <!-- Unauthorized Account -->
+      <section id="admin-unauthorized" class="hidden max-w-lg mx-auto py-12">
+        <div class="surface-card rounded-2xl p-6 sm:p-8 space-y-4 border-red-300 dark:border-red-900">
+          <h1 class="font-editorial text-2xl font-semibold text-red-700 dark:text-red-400">Akses Ditolak</h1>
+          <p class="text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]">
+            Akun <span id="unauthorized-email" class="font-mono-tabular font-medium text-[#141413] dark:text-[#f4f3ee]"></span> tidak memiliki izin admin. Silakan keluar dan masuk kembali menggunakan <span class="font-mono-tabular font-medium">fellixadebayo@gmail.com</span>.
+          </p>
+          <button
+            type="button"
+            id="unauthorized-logout-btn"
+            class="px-4 py-2 text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c] transition-colors"
+          >
+            Keluar &amp; Ganti Akun Google
+          </button>
+        </div>
+      </section>
+
+      <!-- Authorized Admin Workspace -->
+      <section id="admin-dashboard" class="hidden space-y-6">
+        <div class="surface-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold text-[#141413] dark:text-[#f4f3ee]">Kelola Portofolio, CV Summary &amp; Catatan Privat</p>
+            <p id="admin-status" class="text-xs text-[#57534e] dark:text-[#a8a29e]">Siap terhubung ke Cloud Firestore &amp; Cloudinary.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="./private.html" class="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c]">
+              Catatan Privat
+            </a>
+            <button
+              type="button"
+              id="seed-firestore-btn"
+              class="px-3.5 py-2 text-xs font-medium rounded-lg bg-[#1d4ed8] hover:bg-[#1e40af] text-white transition-colors"
+            >
+              Isi Data Awal ke Firestore
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-[#e5e2dc] dark:border-[#2a2a26] pb-3">
+          <button type="button" data-tab="works" class="admin-tab-btn px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#141413] text-[#faf9f6] dark:bg-[#f4f3ee] dark:text-[#141413]">
+            Karya &amp; Proyek
+          </button>
+          <button type="button" data-tab="cv" class="admin-tab-btn px-4 py-2 text-xs sm:text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] text-[#57534e] dark:text-[#a8a29e]">
+            Riwayat CV (Summary)
+          </button>
+          <button type="button" data-tab="profile" class="admin-tab-btn px-4 py-2 text-xs sm:text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] text-[#57534e] dark:text-[#a8a29e]">
+            Profil, Kontak &amp; Pengaturan
+          </button>
+        </div>
+
+        <!-- TAB 1: WORKS -->
+        <div id="tab-works" class="admin-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <form id="work-form" class="lg:col-span-5 surface-card rounded-xl p-5 space-y-3.5">
+            <h2 class="font-editorial text-lg font-semibold">Tambah / Edit Karya</h2>
+            <input type="hidden" id="w-id" />
+            <div>
+              <label for="w-judul" class="block text-xs font-medium mb-1">Judul *</label>
+              <input id="w-judul" required class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] outline-none focus:border-[#1d4ed8]" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="w-tanggal" class="block text-xs font-medium mb-1">Tanggal *</label>
+                <input id="w-tanggal" type="date" required class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] outline-none focus:border-[#1d4ed8]" />
+              </div>
+              <div>
+                <label for="w-media" class="block text-xs font-medium mb-1">Tipe Media</label>
+                <select id="w-media" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] outline-none focus:border-[#1d4ed8]">
+                  <option value="article">Tulisan &amp; Catatan</option>
+                  <option value="image">Galeri Foto / Visual</option>
+                  <option value="gallery">Galeri Multi-Foto</option>
+                  <option value="app_demo">Aplikasi &amp; Demo</option>
+                  <option value="document">Dokumen / PDF</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="w-kategori" class="block text-xs font-medium mb-1">Kategori *</label>
+              <input id="w-kategori" list="w-cat-list" required placeholder="Contoh: Web Developer" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] outline-none focus:border-[#1d4ed8]" />
+              <datalist id="w-cat-list"></datalist>
+            </div>
+            <div>
+              <label for="w-deskripsi" class="block text-xs font-medium mb-1">Deskripsi / Catatan Lengkap</label>
+              <textarea id="w-deskripsi" rows="5" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] outline-none focus:border-[#1d4ed8]"></textarea>
+            </div>
+            <div class="space-y-2 p-3 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#f3f1ec]/50 dark:bg-[#1e1e1b]/50">
+              <div class="flex items-center justify-between gap-2">
+                <label for="w-link-file" class="text-xs font-medium">Gambar (Cloudinary) / Link Google Drive</label>
+                <label class="cursor-pointer px-2.5 py-1 text-[11px] font-medium rounded-md bg-[#1d4ed8] text-white hover:bg-[#1e40af]">
+                  Upload ke Cloudinary
+                  <input id="w-cloud-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple class="hidden" />
+                </label>
+              </div>
+              <textarea id="w-link-file" rows="2" placeholder="Tempel URL Cloudinary / Google Drive (pisahkan koma/baris baru)" class="w-full px-3 py-2 text-xs font-mono-tabular rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] outline-none focus:border-[#1d4ed8]"></textarea>
+              <div id="w-image-preview" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-medium">Tautan Proyek (Repo, IG, Demo, dll.)</span>
+                <button type="button" id="w-add-link" class="px-2.5 py-1 text-xs rounded-md border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c]">+ Tambah Tautan</button>
+              </div>
+              <div id="w-links-wrap" class="space-y-2"></div>
+            </div>
+            <div class="flex flex-wrap gap-4 pt-1 text-xs">
+              <label class="inline-flex items-center gap-2"><input type="checkbox" id="w-pick" /> Pilihan Rekruter (Summary)</label>
+              <label class="inline-flex items-center gap-2"><input type="checkbox" id="w-priv" /> Catatan Privat</label>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button type="submit" id="w-submit-btn" class="flex-1 py-2.5 text-sm font-medium rounded-lg bg-[#141413] dark:bg-[#f4f3ee] text-[#faf9f6] dark:text-[#141413]">Simpan Karya</button>
+              <button type="button" id="w-reset" class="px-4 py-2.5 text-sm rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26]">Reset</button>
+            </div>
+          </form>
+
+          <div class="lg:col-span-7 surface-card rounded-xl p-5 space-y-3">
+            <h2 class="font-editorial text-lg font-semibold">Daftar Karya (<span id="works-count">0</span>)</h2>
+            <div id="work-list" class="space-y-2.5 max-h-[720px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: CV -->
+        <div id="tab-cv" class="admin-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <form id="cv-form" class="lg:col-span-5 surface-card rounded-xl p-5 space-y-3.5">
+            <h2 class="font-editorial text-lg font-semibold">Tambah / Edit Riwayat CV</h2>
+            <input type="hidden" id="cv-id" />
+            <div>
+              <label for="cv-tipe" class="block text-xs font-medium mb-1">Tipe Bagian</label>
+              <select id="cv-tipe" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]">
+                <option value="Pengalaman Kerja">Pengalaman Kerja</option>
+                <option value="Pengalaman Organisasi">Pengalaman Organisasi</option>
+                <option value="Pendidikan">Pendidikan</option>
+                <option value="Sertifikasi">Sertifikasi</option>
+                <option value="Pelatihan">Pelatihan</option>
+                <option value="Course">Course</option>
+                <option value="Skills">Skills</option>
+              </select>
+            </div>
+            <div>
+              <label id="lbl-cv-inst" for="cv-inst" class="block text-xs font-medium mb-1">Perusahaan &amp; Lokasi *</label>
+              <input id="cv-inst" required class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]" />
+            </div>
+            <div>
+              <label id="lbl-cv-role" for="cv-role" class="block text-xs font-medium mb-1">Posisi / Jabatan</label>
+              <input id="cv-role" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]" />
+            </div>
+            <div id="wrap-cv-period">
+              <label id="lbl-cv-period" for="cv-period" class="block text-xs font-medium mb-1">Periode / Tahun</label>
+              <textarea id="cv-period" rows="2" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]"></textarea>
+            </div>
+            <div id="wrap-cv-edu" class="hidden space-y-3">
+              <div>
+                <label for="cv-ipk" class="block text-xs font-medium mb-1">IPK / Nilai Akhir</label>
+                <input id="cv-ipk" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]" />
+              </div>
+              <div>
+                <label for="cv-prestasi" class="block text-xs font-medium mb-1">Prestasi &amp; Aktivitas (bisa Enter &amp; - )</label>
+                <textarea id="cv-prestasi" rows="4" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]"></textarea>
+              </div>
+            </div>
+            <div id="wrap-cv-desc">
+              <label id="lbl-cv-desc" for="cv-desc" class="block text-xs font-medium mb-1">Deskripsi / Poin Pekerjaan (bisa Enter &amp; - )</label>
+              <textarea id="cv-desc" rows="5" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]"></textarea>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button type="submit" class="flex-1 py-2.5 text-sm font-medium rounded-lg bg-[#141413] dark:bg-[#f4f3ee] text-[#faf9f6] dark:text-[#141413]">Simpan Entri CV</button>
+              <button type="button" id="cv-reset" class="px-4 py-2.5 text-sm rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26]">Reset</button>
+            </div>
+          </form>
+
+          <div class="lg:col-span-7 surface-card rounded-xl p-5 space-y-3">
+            <h2 class="font-editorial text-lg font-semibold">Daftar Riwayat CV (<span id="cv-count">0</span>)</h2>
+            <div id="cv-list" class="space-y-2.5 max-h-[720px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: PROFILE -->
+        <form id="tab-profile" class="admin-panel hidden surface-card rounded-xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-editorial text-lg font-semibold">Profil, Bio, Hubungi Saya &amp; Link CV PDF</h2>
+            <button type="submit" class="px-5 py-2.5 text-sm font-medium rounded-lg bg-[#141413] dark:bg-[#f4f3ee] text-[#faf9f6] dark:text-[#141413]">Simpan Semua Profil</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="block text-xs font-medium mb-1">Nama Situs / Pemilik</label><input data-pkey="site_name" required class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]" /></div>
+            <div><label class="block text-xs font-medium mb-1">Kicker Hero</label><input data-pkey="hero_kicker" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]" /></div>
+            <div><label class="block text-xs font-medium mb-1">Headline Beranda *</label><textarea data-pkey="hero_headline" rows="2" required class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]"></textarea></div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-medium">Foto Profil (Cloudinary / Google Drive)</label>
+                <label class="cursor-pointer px-2 py-0.5 text-[11px] font-medium rounded bg-[#1d4ed8] text-white">
+                  Upload Foto
+                  <input id="p-avatar-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+                </label>
+              </div>
+              <input id="p-avatar" data-pkey="avatar_url" class="w-full px-3 py-2 text-xs font-mono-tabular rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]" />
+            </div>
+            <div class="md:col-span-2"><label class="block text-xs font-medium mb-1">Ringkasan Diri Beranda (hero_bio)</label><textarea data-pkey="hero_bio" rows="4" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]"></textarea></div>
+            <div><label class="block text-xs font-medium mb-1">Judul Tentang</label><input data-pkey="about_title" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]" /></div>
+            <div><label class="block text-xs font-medium mb-1">Judul Kartu Kontak</label><input data-pkey="about_card_2_title" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]" /></div>
+            <div class="md:col-span-2"><label class="block text-xs font-medium mb-1">Deskripsi Tentang</label><textarea data-pkey="about_desc" rows="2" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]"></textarea></div>
+            <div class="md:col-span-2"><label class="block text-xs font-medium mb-1">Daftar Kontak / Hubungi Saya (1 baris per poin, awali - )</label><textarea data-pkey="about_card_2_desc" rows="4" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]"></textarea></div>
+            <div><label class="block text-xs font-medium mb-1">Kicker Summary</label><input data-pkey="showcase_kicker" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]" /></div>
+            <div><label class="block text-xs font-medium mb-1">Judul / Nama di Summary</label><input data-pkey="showcase_title" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]" /></div>
+            <div class="md:col-span-2"><label class="block text-xs font-medium mb-1">Ringkasan Profil di Summary</label><textarea data-pkey="showcase_desc" rows="4" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]"></textarea></div>
+            <div><label class="block text-xs font-medium mb-1">Link PDF CV di Google Drive (opsional)</label><input data-pkey="cv_drive_url" placeholder="https://drive.google.com/file/d/..." class="w-full px-3 py-2 text-xs font-mono-tabular rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]" /></div>
+            <div><label class="block text-xs font-medium mb-1">Teks Footer</label><input data-pkey="footer_text" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26]" /></div>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <script type="module" src="./js/admin.js"></script>
+  </body>
+</html>

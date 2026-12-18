@@ -1,7 +1,9 @@
+import { formatMediaUrl, optimizeCloudinaryUrl, toDriveImageUrl } from './cloudinary.js';
+
+export { formatMediaUrl, optimizeCloudinaryUrl, toDriveImageUrl };
+
 export const CONFIG = {
-  // Tempel URL Web App Google Apps Script Anda di sini sebelum deploy ke GitHub Pages,
-  // atau atur langsung melalui tab Pengaturan di Panel Pengelola (Admin).
-  GAS_API_URL: 'https://script.google.com/macros/s/AKfycbw6BZMSEIxDw6LMpXMDdqz8K868SabkyIWpP2grsfl_xKcR44S1RsUTzqtGFo95nuYB/exec',
+  // Pengaturan kategori bawaan Digital Museum (data utama tersimpan di Cloud Firestore)
 
   DEFAULT_CATEGORIES: [
     'Web Developer',
@@ -38,10 +40,8 @@ export const CONFIG = {
     CV: 'dg_cv_cache_v1',
     SETTINGS: 'dg_settings_cache_v1',
     TIMESTAMP: 'dg_works_cache_ts_v1',
-    GAS_URL: 'dg_gas_api_url_v1',
     THEME: 'dg_theme',
     DEMO_WORKS: 'dg_demo_works_v1',
-    LOCAL_PIN_HASH: 'dg_local_pin_hash_v1',
   },
 
   CACHE_TTL_MS: 5 * 60 * 1000,
@@ -62,7 +62,7 @@ export const DEFAULT_PROFILE = {
     'Menjembatani arsitektur kode yang bersih dengan tipografi editorial yang nyaman dibaca di berbagai ukuran layar.',
   about_card_2_title: 'Hubungi Saya',
   about_card_2_desc:
-    '085257076467 | fellixadebayo@gmail.com | https://www.linkedin.com/in/fellix-adebayo-739641379 | Semarang, Indonesia',
+    '- WhatsApp: 085257076467\n- Email: fellixadebayo@gmail.com\n- LinkedIn: https://www.linkedin.com/in/fellix-adebayo-739641379\n- Domisili: Semarang, Indonesia',
   showcase_kicker: 'Ringkasan Kurasi Untuk Rekruter',
   showcase_title: 'Fellix Adebayo',
   showcase_desc:
@@ -348,8 +348,9 @@ export function sanitizeUrl(rawUrl) {
  * Validasi URL gambar: mengizinkan skema http/https/path lokal serta raster data:image
  * (png/jpeg/webp/gif) khusus untuk pratinjau unggahan lokal.
  */
-export function sanitizeImageUrl(rawUrl) {
-  const base = sanitizeUrl(rawUrl);
+export function sanitizeImageUrl(rawUrl, options = {}) {
+  const formatted = formatMediaUrl(rawUrl, options);
+  const base = sanitizeUrl(formatted || rawUrl);
   if (base) return base;
   if (typeof rawUrl === 'string') {
     const trimmed = rawUrl.trim();

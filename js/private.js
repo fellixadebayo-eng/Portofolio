@@ -1,12 +1,18 @@
-import { getApiUrl, normalizeWork } from './api.js';
+import { extractAllCategories, getCachedWorks } from './api.js';
+import { loadPrivateWorks } from './firestore-crud.js';
+import {
+  isAuthorizedAdmin,
+  logOutAdmin,
+  signInWithGoogle,
+  subscribeAuth,
+} from './firebase.js';
 import { openDetailModal } from './modal.js';
-import { renderWorksGrid } from './render.js';
+import { renderPortfolioDropdown, renderWorksGrid, wirePortfolioDropdown } from './render.js';
 import { initThemeToggle } from './theme.js';
 
-let privateToken = '';
 let privateWorks = [];
 
-function wireDropdownAndMobileMenu() {
+function wireMobileMenu() {
   const mobileBtn = document.getElementById('mobile-menu-btn');
   const mobileNav = document.getElementById('mobile-nav');
   if (mobileBtn && mobileNav) {
@@ -15,48 +21,6 @@ function wireDropdownAndMobileMenu() {
       mobileBtn.setAttribute('aria-expanded', String(!isHidden));
     });
   }
-
-  const dropBtn = document.getElementById('header-dropdown-btn');
-  const dropMenu = document.getElementById('header-dropdown-menu');
-  const dropWrap = document.getElementById('header-access-dropdown');
-  if (dropBtn && dropMenu && dropWrap) {
-    const closeMenu = () => {
-      dropMenu.classList.add('hidden');
-      dropBtn.setAttribute('aria-expanded', 'false');
-    };
-    dropBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willOpen = dropMenu.classList.contains('hidden');
-      dropMenu.classList.toggle('hidden', !willOpen);
-      dropBtn.setAttribute('aria-expanded', String(willOpen));
-    });
-    document.addEventListener('click', (e) => {
-      if (!dropWrap.contains(e.target)) closeMenu();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeMenu();
-    });
-  }
-}
-
-async function callPrivateApi(payload) {
-  const apiUrl = getApiUrl();
-  if (!apiUrl) {
-    throw new Error('URL Google Apps Script belum dikonfigurasi.');
-  }
-  const res = await fetch(apiUrl, {
-    method: 'POST',
-    redirect: 'follow',
-    cache: 'no-store',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error(`Gagal menghubungi server (${res.status}).`);
-  const json = await res.json();
-  if (json.status !== 'success') {
-    throw new Error(json.message || 'Autentikasi gagal.');
-  }
-  return json;
 }
 
 function populateCategoryOptions() {
@@ -99,68 +63,74 @@ function renderPrivateList() {
   renderWorksGrid(document.getElementById('private-works-list'), filtered, openDetailModal);
 }
 
-function lockPrivateView() {
-  privateToken = '';
+function showGate(errorMsg = '', allowSwitchAccount = false) {
   privateWorks = [];
-  const pwdInput = document.getElementById('private-password-input');
-  if (pwdInput) pwdInput.value = '';
   document.getElementById('private-content')?.classList.add('hidden');
   document.getElementById('private-gate')?.classList.remove('hidden');
-}
 
-function unlockPrivateView(token, rows) {
-  privateToken = token;
-  privateWorks = (Array.isArray(rows) ? rows : [])
-    .map(normalizeWork)
-    .sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
-  document.getElementById('private-gate')?.classList.add('hidden');
-  document.getElementById('private-content')?.classList.remove('hidden');
-  populateCategoryOptions();
-  renderPrivateList();
-}
-
-function init() {
-  initThemeToggle();
-  wireDropdownAndMobileMenu();
-
-  const form = document.getElementById('private-login-form');
-  const pwdInput = document.getElementById('private-password-input');
   const errEl = document.getElementById('private-login-error');
-  const submitBtn = document.getElementById('private-submit-btn');
-
-  if (form && pwdInput && errEl && submitBtn) {
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const password = pwdInput.value.trim();
-      if (!password) return;
-      errEl.classList.add('hidden');
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Memverifikasi...';
-      try {
-        const res = await callPrivateApi({ action: 'private_login', password });
-        unlockPrivateView(res.token, res.data);
-      } catch (err) {
-        errEl.textContent = err.message || 'Kata sandi salah.';
-        errEl.classList.remove('hidden');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Buka Catatan Privat';
-      }
-    });
+  if (errEl) {
+    errEl.textContent = errorMsg;
+    errEl.classList.toggle('hidden', !errorMsg);
   }
+  document
+    .getElementById('private-switch-account-btn')
+    ?.classList.toggle('hidden', !allowSwitchAccount);
+}
 
-  document.getElementById('private-lock-btn')?.addEventListener('click', lockPrivateView);
-  document.getElementById('private-refresh-btn')?.addEventListener('click', async () => {
-    if (!privateToken) return lockPrivateView();
+async function loadAndShowPrivate() {
+  try {
+    privateWorks = await loadPrivateWorks();
+    document.getElementById('private-gate')?.classList.add('hidden');
+    document.getElementById('private-content')?.classList.remove('hidden');
+    populateCategoryOptions();
+    renderPrivateList();
+  } catch (err) {
+    showGate(`Gagal memuat catatan privat: ${err.message}`, true);
+  }
+}
+
+async function init() {
+  initThemeToggle();
+  wireMobileMenu();
+  wirePortfolioDropdown();
+  renderPortfolioDropdown(extractAllCategories(getCachedWorks() || []));
+
+  document.getElementById('private-google-btn')?.addEventListener('click', async () => {
+    const errEl = document.getElementById('private-login-error');
+    errEl?.classList.add('hidden');
     try {
-      const res = await callPrivateApi({ action: 'private_list', token: privateToken });
-      unlockPrivateView(privateToken, res.data);
-    } catch {
-      lockPrivateView();
+      await signInWithGoogle();
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = err.message || 'Gagal masuk dengan Google.';
+        errEl.classList.remove('hidden');
+      }
     }
   });
+
+  const handleSignOut = () => logOutAdmin().catch(() => {});
+  document.getElementById('private-lock-btn')?.addEventListener('click', handleSignOut);
+  document.getElementById('private-switch-account-btn')?.addEventListener('click', handleSignOut);
+  document.getElementById('private-refresh-btn')?.addEventListener('click', loadAndShowPrivate);
   document.getElementById('private-search-input')?.addEventListener('input', renderPrivateList);
   document.getElementById('private-category-select')?.addEventListener('change', renderPrivateList);
+
+  try {
+    await subscribeAuth(async (user) => {
+      if (!user) {
+        showGate('', false);
+        return;
+      }
+      if (!isAuthorizedAdmin(user)) {
+        showGate(`Akun ${user.email || ''} bukan admin (fellixadebayo@gmail.com).`, true);
+        return;
+      }
+      await loadAndShowPrivate();
+    });
+  } catch (err) {
+    showGate(err.message, false);
+  }
 }
 
 document.addEventListener('DOMContentLoaded', init);

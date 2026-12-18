@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dg-static-v2.0';
+const CACHE_NAME = 'dg-static-v3.0';
 
 const SHELL_ASSETS = [
   './',
@@ -6,15 +6,21 @@ const SHELL_ASSETS = [
   './category.html',
   './showcase.html',
   './private.html',
+  './admin.html',
   './css/styles.css',
   './js/config.js',
+  './js/firebase.js',
+  './js/cloudinary.js',
   './js/theme.js',
   './js/api.js',
+  './js/firestore-crud.js',
   './js/profile-sections.js',
   './js/render.js',
   './js/modal.js',
   './js/app.js',
   './js/private.js',
+  './js/admin-ui.js',
+  './js/admin.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -43,15 +49,16 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Permintaan API Google Apps Script selalu langsung ke jaringan (dikelola oleh localStorage cache)
   if (
-    url.hostname.includes('script.google.com') ||
-    url.hostname.includes('script.googleusercontent.com')
+    url.hostname.includes('googleapis.com') ||
+    url.hostname.includes('gstatic.com') ||
+    url.hostname.includes('cloudinary.com') ||
+    url.hostname.includes('firebaseapp.com') ||
+    url.pathname.endsWith('firebase-applet-config.json')
   ) {
     return;
   }
 
-  // Untuk aset statis satu origin: Stale-While-Revalidate agar langsung tampil dari cache SW saat sudah pernah dimuat
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {

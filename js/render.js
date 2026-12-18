@@ -58,6 +58,100 @@ export function renderCategoryNav(container, categories, works, activeCategory =
   }
 }
 
+export function renderPortfolioDropdown(categories, activeCategory = '') {
+  const menuEl = document.getElementById('portfolio-dropdown-menu');
+  const mobileEl = document.getElementById('mobile-portfolio-links');
+  const isCategoryPage = window.location.pathname.endsWith('category.html');
+  const list = Array.isArray(categories) && categories.length ? categories : CONFIG.DEFAULT_CATEGORIES;
+
+  if (menuEl) {
+    menuEl.innerHTML = '';
+    const allItem = document.createElement('a');
+    allItem.href = './category.html';
+    allItem.setAttribute('role', 'menuitem');
+    const isAllActive = isCategoryPage && !activeCategory;
+    allItem.className = `block px-4 py-2 text-sm transition-colors ${
+      isAllActive
+        ? 'font-semibold text-[#141413] dark:text-[#f4f3ee] bg-[#f3f1ec] dark:bg-[#1e1e1b]'
+        : 'text-[#57534e] dark:text-[#a8a29e] hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:bg-[#f3f1ec]/70 dark:hover:bg-[#1e1e1b]/70'
+    }`;
+    allItem.textContent = 'Semua Kategori';
+    menuEl.appendChild(allItem);
+
+    const divider = document.createElement('div');
+    divider.className = 'my-1 border-t border-[#e5e2dc] dark:border-[#2a2a26]';
+    menuEl.appendChild(divider);
+
+    for (const cat of list) {
+      const a = document.createElement('a');
+      a.href = `./category.html?cat=${encodeURIComponent(cat)}`;
+      a.setAttribute('role', 'menuitem');
+      const isActive =
+        isCategoryPage && activeCategory && activeCategory.toLowerCase() === cat.toLowerCase();
+      a.className = `block px-4 py-2 text-sm transition-colors ${
+        isActive
+          ? 'font-semibold text-[#1d4ed8] dark:text-[#60a5fa] bg-[#f3f1ec] dark:bg-[#1e1e1b]'
+          : 'text-[#57534e] dark:text-[#a8a29e] hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:bg-[#f3f1ec]/70 dark:hover:bg-[#1e1e1b]/70'
+      }`;
+      a.textContent = cat;
+      menuEl.appendChild(a);
+    }
+  }
+
+  if (mobileEl) {
+    mobileEl.innerHTML = '';
+    const allMob = document.createElement('a');
+    allMob.href = './category.html';
+    allMob.className = `py-1.5 text-sm ${
+      isCategoryPage && !activeCategory
+        ? 'font-semibold text-[#141413] dark:text-[#f4f3ee]'
+        : 'text-[#57534e] dark:text-[#a8a29e]'
+    }`;
+    allMob.textContent = 'Semua Kategori';
+    mobileEl.appendChild(allMob);
+
+    for (const cat of list) {
+      const a = document.createElement('a');
+      a.href = `./category.html?cat=${encodeURIComponent(cat)}`;
+      const isActive =
+        isCategoryPage && activeCategory && activeCategory.toLowerCase() === cat.toLowerCase();
+      a.className = `py-1.5 text-sm ${
+        isActive
+          ? 'font-semibold text-[#1d4ed8] dark:text-[#60a5fa]'
+          : 'text-[#57534e] dark:text-[#a8a29e]'
+      }`;
+      a.textContent = cat;
+      mobileEl.appendChild(a);
+    }
+  }
+}
+
+export function wirePortfolioDropdown() {
+  const wrap = document.getElementById('portfolio-dropdown-wrap');
+  const btn = document.getElementById('portfolio-dropdown-btn');
+  const menu = document.getElementById('portfolio-dropdown-menu');
+  if (!wrap || !btn || !menu) return;
+
+  const closeMenu = () => {
+    menu.classList.add('hidden');
+    btn.setAttribute('aria-expanded', 'false');
+  };
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isHidden = menu.classList.toggle('hidden');
+    btn.setAttribute('aria-expanded', String(!isHidden));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!wrap.contains(e.target)) closeMenu();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMenu();
+  });
+}
+
 export function renderStats({ works, categories, source }) {
   const totalEl = document.getElementById('stat-total-works');
   const catEl = document.getElementById('stat-total-categories');
@@ -71,8 +165,8 @@ export function renderStats({ works, categories, source }) {
   }
   if (sourceEl) {
     const labelMap = {
-      remote: 'Google Sheets',
-      cache: 'Cache Lokal & Sheets',
+      remote: 'Cloud Firestore',
+      cache: 'Cache Lokal & Firestore',
       local: 'Arsip Lokal',
     };
     sourceEl.textContent = labelMap[source] || 'Arsip Lokal';
@@ -87,7 +181,7 @@ export function renderProfile(profile) {
     if (!key || !(key in profile)) return;
 
     if (el.tagName === 'IMG') {
-      const safeSrc = sanitizeImageUrl(profile[key]);
+      const safeSrc = sanitizeImageUrl(profile[key], { isThumbnail: true });
       if (safeSrc) {
         el.src = safeSrc;
       }
@@ -108,7 +202,7 @@ export function renderProfile(profile) {
   if (profile.site_name) {
     const path = window.location.pathname;
     if (path.endsWith('showcase.html')) {
-      document.title = `Recruiter Showcase — ${profile.site_name}`;
+      document.title = `Summary — ${profile.site_name}`;
     } else if (!path.endsWith('category.html')) {
       document.title = `${profile.site_name} — Digital Museum & Portfolio`;
     }

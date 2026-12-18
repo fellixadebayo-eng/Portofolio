@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "SiteProfile": {
+      "title": "SiteProfile",
+      "description": "Profil utama situs portofolio, bio, kontak, dan tautan unduhan CV.",
+      "type": "object",
+      "properties": {
+        "site_name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "hero_kicker": { "type": "string", "maxLength": 160 },
+        "hero_headline": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "hero_bio": { "type": "string", "maxLength": 3000 },
+        "avatar_url": { "type": "string", "maxLength": 1000 },
+        "about_title": { "type": "string", "maxLength": 200 },
+        "about_desc": { "type": "string", "maxLength": 2000 },
+        "about_card_1_title": { "type": "string", "maxLength": 200 },
+        "about_card_1_desc": { "type": "string", "maxLength": 1000 },
+        "about_card_2_title": { "type": "string", "maxLength": 160 },
+        "about_card_2_desc": { "type": "string", "maxLength": 1000 },
+        "showcase_kicker": { "type": "string", "maxLength": 160 },
+        "showcase_title": { "type": "string", "maxLength": 160 },
+        "showcase_desc": { "type": "string", "maxLength": 3000 },
+        "footer_text": { "type": "string", "maxLength": 300 },
+        "cv_drive_url": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["site_name", "hero_headline", "updatedAt"]
+    },
+    "Work": {
+      "title": "Work",
+      "description": "Entri karya, dokumentasi proyek, tulisan, dan catatan privat Digital Museum.",
+      "type": "object",
+      "properties": {
+        "tanggal": { "type": "string", "maxLength": 20, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "judul": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "kategori": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "deskripsi": { "type": "string", "maxLength": 30000 },
+        "link_file": { "type": "string", "maxLength": 4000 },
+        "link_demo": { "type": "string", "maxLength": 2000 },
+        "tipe_media": {
+          "type": "string",
+          "enum": ["image", "gallery", "app_demo", "document", "article"]
+        },
+        "is_recruiter_pick": { "type": "boolean" },
+        "is_private": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "tanggal",
+        "judul",
+        "kategori",
+        "tipe_media",
+        "is_recruiter_pick",
+        "is_private",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CvEntry": {
+      "title": "CvEntry",
+      "description": "Entri riwayat kerja, organisasi, pendidikan, sertifikasi/pelatihan, dan skills untuk halaman Summary.",
+      "type": "object",
+      "properties": {
+        "tipe": {
+          "type": "string",
+          "enum": [
+            "Pengalaman Kerja",
+            "Pengalaman Organisasi",
+            "Pendidikan",
+            "Sertifikasi",
+            "Pelatihan",
+            "Course",
+            "Skills"
+          ]
+        },
+        "institusi_perusahaan": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "gelar_posisi": { "type": "string", "maxLength": 500 },
+        "periode_tahun": { "type": "string", "maxLength": 160 },
+        "ipk": { "type": "string", "maxLength": 60 },
+        "prestasi": { "type": "string", "maxLength": 4000 },
+        "deskripsi_singkat": { "type": "string", "maxLength": 8000 },
+        "sort_order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tipe", "institusi_perusahaan", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/site_profile/{profileId}": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Profil publik utama situs (dokumen tunggal id 'main')."
+    },
+    "/works/{workId}": {
+      "schema": { "$ref": "#/entities/Work" },
+      "description": "Koleksi karya portofolio publik (is_private=false) dan catatan privat admin (is_private=true)."
+    },
+    "/cv_entries/{cvId}": {
+      "schema": { "$ref": "#/entities/CvEntry" },
+      "description": "Koleksi riwayat CV untuk halaman Summary."
+    }
+  }
+}

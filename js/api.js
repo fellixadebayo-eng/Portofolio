@@ -1,4 +1,13 @@
 import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  query,
+  where,
+} from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+import {
   CONFIG,
   DEFAULT_PROFILE,
   SEED_CV,
@@ -7,10 +16,15 @@ import {
   sanitizeLabeledLinksText,
   sanitizeUrl,
 } from './config.js';
+import {
+  handleFirestoreError,
+  initFirebase,
+  OperationType,
+} from './firebase.js';
 
-export function normalizeWork(raw) {
+export function normalizeWork(raw, docId = '') {
   return {
-    id: String(raw.id || raw.ID || `work_${Date.now()}`),
+    id: String(docId || raw.id || raw.ID || `work_${Date.now()}`),
     tanggal: String(raw.tanggal || raw.Tanggal || new Date().toISOString().slice(0, 10)).slice(0, 10),
     judul: String(raw.judul || raw.Judul || 'Tanpa Judul').trim(),
     kategori: String(raw.kategori || raw.Kategori || 'Writing').trim(),
@@ -24,19 +38,17 @@ export function normalizeWork(raw) {
   };
 }
 
-function normalizeProfile(raw) {
-  const merged = { ...DEFAULT_PROFILE };
+export function normalizeProfile(raw) {
+  const merged = { ...DEFAULT_PROFILE, cv_drive_url: '' };
   if (raw && typeof raw === 'object') {
-    for (const key of Object.keys(DEFAULT_PROFILE)) {
+    for (const key of Object.keys(merged)) {
       if (typeof raw[key] === 'string' && raw[key].trim()) {
         merged[key] = raw[key].trim();
       }
     }
   }
-  if (merged.avatar_url === './src/assets/images/avatar_creative_builder_1796955380242.jpg') {
-    merged.avatar_url = DEFAULT_PROFILE.avatar_url;
-  }
-  merged.avatar_url = sanitizeImageUrl(merged.avatar_url) || DEFAULT_PROFILE.avatar_url;
+  merged.avatar_url = sanitizeImageUrl(merged.avatar_url, { isThumbnail: true }) || DEFAULT_PROFILE.avatar_url;
+  merged.cv_drive_url = sanitizeUrl(merged.cv_drive_url || '');
   return merged;
 }
 
@@ -44,7 +56,7 @@ function isTrainingType(tipe) {
   return /pelatihan|sertifikasi|course|kursus|bootcamp/i.test(tipe || '');
 }
 
-function normalizeCvEntry(raw) {
+export function normalizeCvEntry(raw, docId = '') {
   const tipe = String(raw.tipe || raw.Tipe || '').trim() || 'Pengalaman Kerja';
   const inst = String(
     raw.sekolah_kampus ||
@@ -66,7 +78,7 @@ function normalizeCvEntry(raw) {
   const isSkill = /^skills?$/i.test(tipe);
 
   return {
-    id: String(raw.id || raw.ID || `cv_${Date.now()}`),
+    id: String(docId || raw.id || raw.ID || `cv_${Date.now()}`),
     tipe,
     institusi_perusahaan: inst,
     gelar_posisi: role,
@@ -91,22 +103,12 @@ function sortWorksDesc(items) {
   return [...items].sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
 }
 
-export function getApiUrl() {
-  try {
-    const customUrl = localStorage.getItem(CONFIG.CACHE_KEYS.GAS_URL);
-    if (customUrl && sanitizeUrl(customUrl)) return sanitizeUrl(customUrl);
-  } catch {
-    // Abaikan error localStorage
-  }
-  return sanitizeUrl(CONFIG.GAS_API_URL);
-}
-
 export function getCachedWorks() {
   try {
     const raw = localStorage.getItem(CONFIG.CACHE_KEYS.WORKS);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? sortWorksDesc(filterPublicOnly(parsed.map(normalizeWork))) : null;
+    return Array.isArray(parsed) ? sortWorksDesc(filterPublicOnly(parsed.map((x) => normalizeWork(x)))) : null;
   } catch {
     return null;
   }
@@ -126,7 +128,7 @@ export function getCachedCvEntries() {
     const raw = localStorage.getItem(CONFIG.CACHE_KEYS.CV);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.map(normalizeCvEntry) : null;
+    return Array.isArray(parsed) ? parsed.map((x) => normalizeCvEntry(x)) : null;
   } catch {
     return null;
   }
@@ -145,14 +147,14 @@ export function getCachedCvUrl() {
 
 export function saveCache(items, profile = null, cvEntries = null, cvDriveUrl = null) {
   try {
-    const normalized = sortWorksDesc(filterPublicOnly(items.map(normalizeWork)));
+    const normalized = sortWorksDesc(filterPublicOnly(items.map((x) => normalizeWork(x))));
     localStorage.setItem(CONFIG.CACHE_KEYS.WORKS, JSON.stringify(normalized));
     localStorage.setItem(CONFIG.CACHE_KEYS.TIMESTAMP, String(Date.now()));
     if (profile) {
       localStorage.setItem(CONFIG.CACHE_KEYS.PROFILE, JSON.stringify(normalizeProfile(profile)));
     }
     if (Array.isArray(cvEntries)) {
-      localStorage.setItem(CONFIG.CACHE_KEYS.CV, JSON.stringify(cvEntries.map(normalizeCvEntry)));
+      localStorage.setItem(CONFIG.CACHE_KEYS.CV, JSON.stringify(cvEntries.map((x) => normalizeCvEntry(x))));
     }
     if (typeof cvDriveUrl === 'string') {
       localStorage.setItem(
@@ -161,7 +163,7 @@ export function saveCache(items, profile = null, cvEntries = null, cvDriveUrl = 
       );
     }
   } catch {
-    // Kapasitas localStorage penuh
+    // Abaikan jika localStorage penuh
   }
 }
 
@@ -177,45 +179,69 @@ export function clearCache() {
   }
 }
 
-/**
- * Jika sudah pernah dimuat sebelumnya, langsung kembalikan data backend yang tersimpan di cache
- * agar halaman tidak pernah kosong dan tidak fallback ke dummy, lalu perbarui di latar belakang.
- */
-export async function loadWorks({ forceRefresh = false, onBackgroundUpdate = null } = {}) {
-  const apiUrl = getApiUrl();
+async function fetchPublicFromFirestore() {
+  const { db } = await initFirebase();
 
-  if (!apiUrl) {
-    const seeded = sortWorksDesc(filterPublicOnly(SEED_WORKS.map(normalizeWork)));
-    const profile = normalizeProfile(DEFAULT_PROFILE);
-    const cvEntries = SEED_CV.map(normalizeCvEntry);
-    saveCache(seeded, profile, cvEntries, '');
-    return { items: seeded, profile, cvEntries, cvDriveUrl: '', source: 'local' };
+  let profileDoc = null;
+  try {
+    profileDoc = await getDoc(doc(db, 'site_profile', 'main'));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.GET, 'site_profile/main');
   }
 
+  let worksSnap = null;
+  try {
+    const worksQuery = query(collection(db, 'works'), where('is_private', '==', false), limit(150));
+    worksSnap = await getDocs(worksQuery);
+  } catch (err) {
+    handleFirestoreError(err, OperationType.LIST, 'works');
+  }
+
+  let cvSnap = null;
+  try {
+    const cvQuery = query(collection(db, 'cv_entries'), limit(100));
+    cvSnap = await getDocs(cvQuery);
+  } catch (err) {
+    handleFirestoreError(err, OperationType.LIST, 'cv_entries');
+  }
+
+  const hasRemoteProfile = Boolean(profileDoc && profileDoc.exists());
+  const remoteWorks = worksSnap ? worksSnap.docs.map((d) => normalizeWork(d.data(), d.id)) : [];
+  const remoteCv = cvSnap ? cvSnap.docs.map((d) => normalizeCvEntry(d.data(), d.id)) : [];
+
+  if (!hasRemoteProfile && remoteWorks.length === 0 && remoteCv.length === 0) {
+    const seededWorks = sortWorksDesc(filterPublicOnly(SEED_WORKS.map((x) => normalizeWork(x))));
+    const seededProfile = normalizeProfile(DEFAULT_PROFILE);
+    const seededCv = SEED_CV.map((x) => normalizeCvEntry(x));
+    saveCache(seededWorks, seededProfile, seededCv, '');
+    return {
+      items: seededWorks,
+      profile: seededProfile,
+      cvEntries: seededCv,
+      cvDriveUrl: '',
+      source: 'local',
+    };
+  }
+
+  const rawProfileData = hasRemoteProfile ? profileDoc.data() : {};
+  const profile = normalizeProfile(rawProfileData);
+  const cvDriveUrl = profile.cv_drive_url || '';
+  const items = sortWorksDesc(filterPublicOnly(remoteWorks));
+  const cvEntries = remoteCv.length > 0 ? remoteCv : SEED_CV.map((x) => normalizeCvEntry(x));
+
+  saveCache(items, profile, cvEntries, cvDriveUrl);
+  return { items, profile, cvEntries, cvDriveUrl, source: 'remote' };
+}
+
+export async function loadWorks({ forceRefresh = false, onBackgroundUpdate = null } = {}) {
   const cachedWorks = !forceRefresh ? getCachedWorks() : null;
   const cachedProfile = !forceRefresh ? getCachedProfile() : null;
   const cachedCv = !forceRefresh ? getCachedCvEntries() : null;
   const cachedCvUrl = !forceRefresh ? getCachedCvUrl() : '';
 
-  const fetchRemote = async () => {
-    const url = `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}action=list&_t=${Date.now()}`;
-    const res = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
-    if (!res.ok) throw new Error(`Gagal memuat data (${res.status})`);
-    const json = await res.json();
-    if (json.status !== 'success' || !Array.isArray(json.data)) {
-      throw new Error(json.message || 'Format respons backend tidak sesuai.');
-    }
-    const freshWorks = sortWorksDesc(filterPublicOnly(json.data.map(normalizeWork)));
-    const freshProfile = normalizeProfile(json.profile);
-    const freshCv = Array.isArray(json.cv_entries) ? json.cv_entries.map(normalizeCvEntry) : [];
-    const freshCvUrl = sanitizeUrl(String(json.cv_drive_url || ''));
-    saveCache(freshWorks, freshProfile, freshCv, freshCvUrl);
-    return { items: freshWorks, profile: freshProfile, cvEntries: freshCv, cvDriveUrl: freshCvUrl };
-  };
-
   if (cachedWorks !== null && cachedProfile !== null) {
     const fallbackCv = cachedCv || [];
-    fetchRemote()
+    fetchPublicFromFirestore()
       .then((fresh) => {
         const changed =
           JSON.stringify(fresh.items) !== JSON.stringify(cachedWorks) ||
@@ -227,7 +253,7 @@ export async function loadWorks({ forceRefresh = false, onBackgroundUpdate = nul
         }
       })
       .catch((err) => {
-        console.warn('Pembaruan latar belakang dilewati:', err.message);
+        console.warn('Pembaruan Firestore latar belakang dilewati:', err.message);
       });
 
     return {
@@ -239,8 +265,21 @@ export async function loadWorks({ forceRefresh = false, onBackgroundUpdate = nul
     };
   }
 
-  const fresh = await fetchRemote();
-  return { ...fresh, source: 'remote' };
+  try {
+    return await fetchPublicFromFirestore();
+  } catch (err) {
+    console.warn('Memakai data bawaan karena Firestore belum siap:', err.message);
+    const seededWorks = sortWorksDesc(filterPublicOnly(SEED_WORKS.map((x) => normalizeWork(x))));
+    const seededProfile = normalizeProfile(DEFAULT_PROFILE);
+    const seededCv = SEED_CV.map((x) => normalizeCvEntry(x));
+    return {
+      items: seededWorks,
+      profile: seededProfile,
+      cvEntries: seededCv,
+      cvDriveUrl: '',
+      source: 'local',
+    };
+  }
 }
 
 export function extractAllCategories(items) {

@@ -1,0 +1,239 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'fellixadebayo@gmail.com';
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasAll(['site_name', 'hero_headline', 'updatedAt'])
+        && data.keys().hasOnly([
+          'site_name',
+          'hero_kicker',
+          'hero_headline',
+          'hero_bio',
+          'avatar_url',
+          'about_title',
+          'about_desc',
+          'about_card_1_title',
+          'about_card_1_desc',
+          'about_card_2_title',
+          'about_card_2_desc',
+          'showcase_kicker',
+          'showcase_title',
+          'showcase_desc',
+          'footer_text',
+          'cv_drive_url',
+          'updatedAt'
+        ])
+        && data.site_name is string && data.site_name.size() >= 1 && data.site_name.size() <= 120
+        && (!('hero_kicker' in data) || (data.hero_kicker is string && data.hero_kicker.size() <= 160))
+        && data.hero_headline is string && data.hero_headline.size() >= 1 && data.hero_headline.size() <= 300
+        && (!('hero_bio' in data) || (data.hero_bio is string && data.hero_bio.size() <= 3000))
+        && (!('avatar_url' in data) || (data.avatar_url is string && data.avatar_url.size() <= 1000))
+        && (!('about_title' in data) || (data.about_title is string && data.about_title.size() <= 200))
+        && (!('about_desc' in data) || (data.about_desc is string && data.about_desc.size() <= 2000))
+        && (!('about_card_1_title' in data) || (data.about_card_1_title is string && data.about_card_1_title.size() <= 200))
+        && (!('about_card_1_desc' in data) || (data.about_card_1_desc is string && data.about_card_1_desc.size() <= 1000))
+        && (!('about_card_2_title' in data) || (data.about_card_2_title is string && data.about_card_2_title.size() <= 160))
+        && (!('about_card_2_desc' in data) || (data.about_card_2_desc is string && data.about_card_2_desc.size() <= 1000))
+        && (!('showcase_kicker' in data) || (data.showcase_kicker is string && data.showcase_kicker.size() <= 160))
+        && (!('showcase_title' in data) || (data.showcase_title is string && data.showcase_title.size() <= 160))
+        && (!('showcase_desc' in data) || (data.showcase_desc is string && data.showcase_desc.size() <= 3000))
+        && (!('footer_text' in data) || (data.footer_text is string && data.footer_text.size() <= 300))
+        && (!('cv_drive_url' in data) || (data.cv_drive_url is string && data.cv_drive_url.size() <= 1000))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWork(data) {
+      return data.keys().hasAll([
+          'tanggal',
+          'judul',
+          'kategori',
+          'tipe_media',
+          'is_recruiter_pick',
+          'is_private',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'tanggal',
+          'judul',
+          'kategori',
+          'deskripsi',
+          'link_file',
+          'link_demo',
+          'tipe_media',
+          'is_recruiter_pick',
+          'is_private',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.tanggal is string && data.tanggal.size() <= 20 && data.tanggal.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.judul is string && data.judul.size() >= 1 && data.judul.size() <= 300
+        && data.kategori is string && data.kategori.size() >= 1 && data.kategori.size() <= 120
+        && (!('deskripsi' in data) || (data.deskripsi is string && data.deskripsi.size() <= 30000))
+        && (!('link_file' in data) || (data.link_file is string && data.link_file.size() <= 4000))
+        && (!('link_demo' in data) || (data.link_demo is string && data.link_demo.size() <= 2000))
+        && data.tipe_media is string && data.tipe_media in ['image', 'gallery', 'app_demo', 'document', 'article']
+        && data.is_recruiter_pick is bool
+        && data.is_private is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCvEntry(data) {
+      return data.keys().hasAll(['tipe', 'institusi_perusahaan', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'tipe',
+          'institusi_perusahaan',
+          'gelar_posisi',
+          'periode_tahun',
+          'ipk',
+          'prestasi',
+          'deskripsi_singkat',
+          'sort_order',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.tipe is string
+        && data.tipe in [
+          'Pengalaman Kerja',
+          'Pengalaman Organisasi',
+          'Pendidikan',
+          'Sertifikasi',
+          'Pelatihan',
+          'Course',
+          'Skills'
+        ]
+        && data.institusi_perusahaan is string
+        && data.institusi_perusahaan.size() >= 1
+        && data.institusi_perusahaan.size() <= 300
+        && (!('gelar_posisi' in data) || (data.gelar_posisi is string && data.gelar_posisi.size() <= 500))
+        && (!('periode_tahun' in data) || (data.periode_tahun is string && data.periode_tahun.size() <= 160))
+        && (!('ipk' in data) || (data.ipk is string && data.ipk.size() <= 60))
+        && (!('prestasi' in data) || (data.prestasi is string && data.prestasi.size() <= 4000))
+        && (!('deskripsi_singkat' in data) || (data.deskripsi_singkat is string && data.deskripsi_singkat.size() <= 8000))
+        && (!('sort_order' in data) || (data.sort_order is number))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    match /site_profile/{profileId} {
+      allow get: if isValidId(profileId) && profileId == 'main';
+      allow list: if false;
+      allow create: if isAdmin()
+        && isValidId(profileId)
+        && profileId == 'main'
+        && isValidProfile(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(profileId)
+        && profileId == 'main'
+        && isValidProfile(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'site_name',
+          'hero_kicker',
+          'hero_headline',
+          'hero_bio',
+          'avatar_url',
+          'about_title',
+          'about_desc',
+          'about_card_1_title',
+          'about_card_1_desc',
+          'about_card_2_title',
+          'about_card_2_desc',
+          'showcase_kicker',
+          'showcase_title',
+          'showcase_desc',
+          'footer_text',
+          'cv_drive_url',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(profileId);
+    }
+
+    match /works/{workId} {
+      allow get: if isValidId(workId) && (existing().is_private == false || isAdmin());
+      allow list: if existing().is_private == false || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(workId)
+        && isValidWork(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(workId)
+        && isValidWork(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'tanggal',
+          'judul',
+          'kategori',
+          'deskripsi',
+          'link_file',
+          'link_demo',
+          'tipe_media',
+          'is_recruiter_pick',
+          'is_private',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(workId);
+    }
+
+    match /cv_entries/{cvId} {
+      allow get: if isValidId(cvId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(cvId)
+        && isValidCvEntry(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(cvId)
+        && isValidCvEntry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'tipe',
+          'institusi_perusahaan',
+          'gelar_posisi',
+          'periode_tahun',
+          'ipk',
+          'prestasi',
+          'deskripsi_singkat',
+          'sort_order',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(cvId);
+    }
+  }
+}

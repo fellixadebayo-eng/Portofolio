@@ -3,11 +3,13 @@ import { CONFIG } from './config.js';
 import { openDetailModal } from './modal.js';
 import {
   renderCategoryNav,
+  renderPortfolioDropdown,
   renderProfile,
   renderRecruiterCvSection,
   renderShowcaseList,
   renderStats,
   renderWorksGrid,
+  wirePortfolioDropdown,
 } from './render.js';
 import { initThemeToggle } from './theme.js';
 
@@ -40,30 +42,34 @@ function wireMobileMenu() {
   });
 }
 
-function wireHeaderDropdown() {
-  const btn = document.getElementById('header-dropdown-btn');
-  const menu = document.getElementById('header-dropdown-menu');
-  const wrap = document.getElementById('header-access-dropdown');
-  if (!btn || !menu || !wrap) return;
+function wirePrivateEntry() {
+  if (getPageKind() !== 'index') return;
 
-  const closeMenu = () => {
-    menu.classList.add('hidden');
-    btn.setAttribute('aria-expanded', 'false');
-  };
-
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const willOpen = menu.classList.contains('hidden');
-    menu.classList.toggle('hidden', !willOpen);
-    btn.setAttribute('aria-expanded', String(willOpen));
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!wrap.contains(e.target)) closeMenu();
-  });
+  const triggerEl = document.querySelector('footer [data-profile="footer_text"]');
+  if (triggerEl) {
+    let tapCount = 0;
+    let tapTimer = null;
+    triggerEl.addEventListener('click', () => {
+      tapCount += 1;
+      clearTimeout(tapTimer);
+      if (tapCount >= 3) {
+        tapCount = 0;
+        window.location.href = './private.html';
+        return;
+      }
+      tapTimer = setTimeout(() => {
+        tapCount = 0;
+      }, 1500);
+    });
+  }
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeMenu();
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'p') {
+      e.preventDefault();
+      window.location.href = './private.html';
+    }
   });
 }
 
@@ -92,6 +98,7 @@ function applyFiltersAndRender() {
   const mediaType = mediaSelect?.value || 'all';
   const activeCat = pageKind === 'category' ? getQueryCategory() : '';
 
+  renderPortfolioDropdown(categories, activeCat);
   renderStats({ works: allWorks, categories, source: currentSource });
   renderCategoryNav(
     document.getElementById('dynamic-category-nav'),
@@ -204,7 +211,9 @@ async function refreshWorks(forceRefresh = false) {
 function init() {
   initThemeToggle();
   wireMobileMenu();
-  wireHeaderDropdown();
+  wirePortfolioDropdown();
+  renderPortfolioDropdown(CONFIG.DEFAULT_CATEGORIES, getPageKind() === 'category' ? getQueryCategory() : '');
+  wirePrivateEntry();
   registerServiceWorker();
 
   const searchInput = document.getElementById('live-search-input');

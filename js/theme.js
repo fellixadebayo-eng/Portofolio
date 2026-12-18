@@ -24,8 +24,14 @@ export function toggleTheme() {
 
 export function syncThemeToggleUI() {
   const dark = isDarkMode();
+  const btn = document.getElementById('theme-toggle-btn');
   const iconEl = document.getElementById('theme-toggle-icon');
   const labelEl = document.getElementById('theme-toggle-label');
+  const nextLabel = dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
+  if (btn) {
+    btn.setAttribute('aria-label', nextLabel);
+    btn.title = dark ? 'Mode Terang' : 'Mode Gelap';
+  }
   if (iconEl) {
     iconEl.innerHTML = dark ? SUN_ICON : MOON_ICON;
   }

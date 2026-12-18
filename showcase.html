@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recruiter Showcase — Fellix Adebayo</title>
+    <title>Summary — Fellix Adebayo</title>
     <meta
       name="description"
       content="Ringkasan karya pilihan khusus rekruter yang dikurasi dari seluruh kategori portofolio Fellix Adebayo."
@@ -56,12 +56,14 @@
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <span data-profile="site_name" class="font-editorial text-lg sm:text-xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee] whitespace-nowrap shrink-0">&nbsp;</span>
 
-        <a
-          href="./index.html"
-          class="inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#1d4ed8] hover:bg-[#1e40af] dark:bg-[#3b82f6] dark:hover:bg-[#2563eb] text-white transition-colors whitespace-nowrap shrink-0"
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          aria-label="Aktifkan mode gelap"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#1e1e1b] hover:border-[#78716c] text-[#57534e] dark:text-[#a8a29e] hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors shrink-0"
         >
-          Jelajahi Portofolio &amp; Digital Museum Lengkap &rarr;
-        </a>
+          <span id="theme-toggle-icon" aria-hidden="true"></span>
+        </button>
       </div>
     </header>
 
@@ -82,7 +84,7 @@
               <div class="min-w-0 flex-1">
                 <p data-profile="showcase_kicker" class="text-xs font-medium text-[#1d4ed8] dark:text-[#60a5fa] min-h-[1rem]"></p>
                 <h1 data-profile="showcase_title" class="mt-1 font-editorial headline-balance text-2xl sm:text-4xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee] whitespace-pre-line min-h-[2.5rem]"></h1>
-                <p data-profile="about_card_2_desc" class="mt-2 text-xs sm:text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]"></p>
+                <div data-profile="about_card_2_desc" class="mt-2.5 text-xs sm:text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]"></div>
                 <p data-profile="showcase_desc" class="mt-3 text-sm sm:text-base leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e] min-h-[4rem]"></p>
 
                 <div class="mt-6 flex flex-wrap items-center gap-2.5 no-print">
@@ -95,15 +97,6 @@
                   >
                     Unduh CV
                   </a>
-                  <button
-                    type="button"
-                    id="theme-toggle-btn"
-                    aria-label="Ubah tema tampilan"
-                    class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#1e1e1b] text-[#57534e] dark:text-[#a8a29e] hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <span id="theme-toggle-icon" aria-hidden="true"></span>
-                    <span id="theme-toggle-label">Mode Gelap</span>
-                  </button>
                 </div>
               </div>
             </div>
@@ -191,15 +184,21 @@
           </div>
           <div id="showcase-list" class="space-y-5"></div>
         </section>
+
+        <div class="pt-6 border-t border-[#e5e2dc] dark:border-[#2a2a26] flex justify-end no-print">
+          <a
+            href="./index.html"
+            class="inline-flex items-center justify-center px-5 py-2.5 text-xs sm:text-sm font-medium rounded-lg bg-[#1d4ed8] hover:bg-[#1e40af] dark:bg-[#3b82f6] dark:hover:bg-[#2563eb] text-white transition-colors whitespace-nowrap shrink-0"
+          >
+            Jelajahi Portofolio &amp; Digital Museum Lengkap &rarr;
+          </a>
+        </div>
       </div>
     </main>
 
     <footer class="border-t border-[#e5e2dc] dark:border-[#2a2a26] no-print">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#78716c] dark:text-[#a8a29e]">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex items-center justify-between gap-4 text-xs text-[#78716c] dark:text-[#a8a29e]">
         <p data-profile="footer_text" class="whitespace-pre-line"></p>
-        <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">
-          Kembali ke Portofolio Lengkap
-        </a>
       </div>
     </footer>
 
@@ -214,7 +213,7 @@
           for (var i = 0; i < els.length; i++) {
             var el = els[i];
             var k = el.getAttribute('data-profile');
-            if (!k || typeof p[k] !== 'string' || !p[k].trim()) continue;
+            if (!k || k === 'about_card_2_desc' || typeof p[k] !== 'string' || !p[k].trim()) continue;
             var val = p[k].trim();
             if (el.tagName === 'IMG') {
               if (val.indexOf('avatar_creative_builder_1796955380242.jpg') !== -1) {
