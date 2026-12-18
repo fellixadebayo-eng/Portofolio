@@ -43,7 +43,8 @@ export function syncThemeToggleUI() {
 export function initThemeToggle() {
   syncThemeToggleUI();
   const btn = document.getElementById('theme-toggle-btn');
-  if (btn) {
+  if (btn && btn.dataset.dgThemeBound !== '1') {
+    btn.dataset.dgThemeBound = '1';
     btn.addEventListener('click', toggleTheme);
   }
 }

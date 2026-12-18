@@ -59,81 +59,8 @@
     <link rel="stylesheet" href="./css/styles.css" />
   </head>
   <body class="min-h-screen flex flex-col bg-[#faf9f6] text-[#141413] dark:bg-[#0d0d0c] dark:text-[#f4f3ee] selection:bg-blue-600 selection:text-white">
-    <!-- Top Bar Contract: 3 zones, single line, gap-8 -->
-    <header class="sticky top-0 z-30 border-b border-[#e5e2dc] dark:border-[#2a2a26] bg-[#faf9f6]/95 dark:bg-[#0d0d0c]/95 backdrop-blur-sm no-print">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-        <!-- Zone 1: Single-element wordmark -->
-        <a
-          href="./index.html"
-          data-profile="site_name"
-          class="font-editorial text-lg sm:text-xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee] whitespace-nowrap shrink-0"
-        >&nbsp;</a>
-
-        <!-- Zone 2 & 3: Navigation links + Theme Toggle + Mobile Trigger -->
-        <div class="flex items-center gap-3 sm:gap-5 shrink-0">
-          <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6 text-sm font-medium text-[#57534e] dark:text-[#a8a29e]">
-            <a href="./index.html" class="text-[#141413] dark:text-[#f4f3ee] underline underline-offset-4 decoration-1 whitespace-nowrap shrink-0">
-              Beranda
-            </a>
-            <div id="portfolio-dropdown-wrap" class="relative">
-              <button
-                type="button"
-                id="portfolio-dropdown-btn"
-                aria-haspopup="true"
-                aria-expanded="false"
-                class="inline-flex items-center gap-1 hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-              >
-                <span>Portofolio</span>
-                <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              <div
-                id="portfolio-dropdown-menu"
-                role="menu"
-                class="hidden absolute right-0 mt-2 w-60 rounded-xl border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#faf9f6] dark:bg-[#161614] shadow-lg py-1.5 z-50"
-              ></div>
-            </div>
-            <a href="./showcase.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
-              Summary
-            </a>
-          </nav>
-
-          <button
-            type="button"
-            id="theme-toggle-btn"
-            aria-label="Aktifkan mode gelap"
-            class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#1e1e1b] hover:border-[#78716c] text-[#57534e] dark:text-[#a8a29e] hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors shrink-0"
-          >
-            <span id="theme-toggle-icon" aria-hidden="true"></span>
-          </button>
-
-          <button
-            type="button"
-            id="mobile-menu-btn"
-            aria-label="Buka menu navigasi"
-            aria-expanded="false"
-            class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] text-[#141413] dark:text-[#f4f3ee]"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Mobile drawer navigation -->
-      <nav id="mobile-nav" class="hidden md:hidden border-t border-[#e5e2dc] dark:border-[#2a2a26] px-4 py-3 bg-[#faf9f6] dark:bg-[#0d0d0c]">
-        <div class="flex flex-col gap-1.5 text-sm font-medium">
-          <a href="./index.html" class="py-1.5 text-[#141413] dark:text-[#f4f3ee]">Beranda</a>
-          <div class="py-1.5">
-            <span class="text-xs font-semibold uppercase tracking-wide text-[#78716c] dark:text-[#a8a29e]">Portofolio</span>
-            <div id="mobile-portfolio-links" class="mt-1 pl-3 flex flex-col gap-1 border-l border-[#e5e2dc] dark:border-[#2a2a26]"></div>
-          </div>
-          <a href="./showcase.html" class="py-1.5 text-[#57534e] dark:text-[#a8a29e]">Summary</a>
-        </div>
-      </nav>
-    </header>
+    <div id="shared-navbar"></div>
+    <script src="./shared-navbar.js"></script>
 
     <main class="flex-1">
       <!-- Editorial Hero Split -->
@@ -292,7 +219,7 @@
         <div class="flex flex-wrap items-center gap-5">
           <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>
           <a href="./category.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Portofolio</a>
-          <a href="./showcase.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Summary</a>
+          <a href="https://fellixadebayo-eng.github.io/playground/" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Playground</a>
         </div>
       </div>
     </footer>

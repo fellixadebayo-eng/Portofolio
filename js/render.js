@@ -59,15 +59,21 @@ export function renderCategoryNav(container, categories, works, activeCategory =
 }
 
 export function renderPortfolioDropdown(categories, activeCategory = '') {
+  if (typeof window !== 'undefined' && window.SharedNavbar && typeof window.SharedNavbar.setCategories === 'function') {
+    window.SharedNavbar.setCategories(categories, activeCategory);
+    return;
+  }
+
   const menuEl = document.getElementById('portfolio-dropdown-menu');
   const mobileEl = document.getElementById('mobile-portfolio-links');
   const isCategoryPage = window.location.pathname.endsWith('category.html');
   const list = Array.isArray(categories) && categories.length ? categories : CONFIG.DEFAULT_CATEGORIES;
+  const portfolioBase = 'https://fellixadebayo-eng.github.io/Portofolio/';
 
   if (menuEl) {
     menuEl.innerHTML = '';
     const allItem = document.createElement('a');
-    allItem.href = './category.html';
+    allItem.href = `${portfolioBase}category.html`;
     allItem.setAttribute('role', 'menuitem');
     const isAllActive = isCategoryPage && !activeCategory;
     allItem.className = `block px-4 py-2 text-sm transition-colors ${
@@ -84,7 +90,7 @@ export function renderPortfolioDropdown(categories, activeCategory = '') {
 
     for (const cat of list) {
       const a = document.createElement('a');
-      a.href = `./category.html?cat=${encodeURIComponent(cat)}`;
+      a.href = `${portfolioBase}category.html?cat=${encodeURIComponent(cat)}`;
       a.setAttribute('role', 'menuitem');
       const isActive =
         isCategoryPage && activeCategory && activeCategory.toLowerCase() === cat.toLowerCase();
@@ -101,7 +107,7 @@ export function renderPortfolioDropdown(categories, activeCategory = '') {
   if (mobileEl) {
     mobileEl.innerHTML = '';
     const allMob = document.createElement('a');
-    allMob.href = './category.html';
+    allMob.href = `${portfolioBase}category.html`;
     allMob.className = `py-1.5 text-sm ${
       isCategoryPage && !activeCategory
         ? 'font-semibold text-[#141413] dark:text-[#f4f3ee]'
@@ -112,7 +118,7 @@ export function renderPortfolioDropdown(categories, activeCategory = '') {
 
     for (const cat of list) {
       const a = document.createElement('a');
-      a.href = `./category.html?cat=${encodeURIComponent(cat)}`;
+      a.href = `${portfolioBase}category.html?cat=${encodeURIComponent(cat)}`;
       const isActive =
         isCategoryPage && activeCategory && activeCategory.toLowerCase() === cat.toLowerCase();
       a.className = `py-1.5 text-sm ${
@@ -130,7 +136,8 @@ export function wirePortfolioDropdown() {
   const wrap = document.getElementById('portfolio-dropdown-wrap');
   const btn = document.getElementById('portfolio-dropdown-btn');
   const menu = document.getElementById('portfolio-dropdown-menu');
-  if (!wrap || !btn || !menu) return;
+  if (!wrap || !btn || !menu || btn.dataset.dgDropBound === '1') return;
+  btn.dataset.dgDropBound = '1';
 
   const closeMenu = () => {
     menu.classList.add('hidden');

@@ -32,7 +32,7 @@ export default defineConfig(() => {
               fs.cpSync(srcFolder, distFolder, {recursive: true, force: true});
             }
           }
-          for (const rootFile of ['sw.js', 'firebase-applet-config.json']) {
+          for (const rootFile of ['sw.js', 'shared-navbar.js', 'firebase-applet-config.json']) {
             const srcFile = path.resolve(__dirname, rootFile);
             if (fs.existsSync(distDir) && fs.existsSync(srcFile)) {
               fs.copyFileSync(srcFile, path.resolve(distDir, rootFile));

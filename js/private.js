@@ -17,7 +17,8 @@ let privateWorks = [];
 function wireMobileMenu() {
   const mobileBtn = document.getElementById('mobile-menu-btn');
   const mobileNav = document.getElementById('mobile-nav');
-  if (mobileBtn && mobileNav) {
+  if (mobileBtn && mobileNav && mobileBtn.dataset.dgMobBound !== '1') {
+    mobileBtn.dataset.dgMobBound = '1';
     mobileBtn.addEventListener('click', () => {
       const isHidden = mobileNav.classList.toggle('hidden');
       mobileBtn.setAttribute('aria-expanded', String(!isHidden));

@@ -34,7 +34,8 @@ function getQueryCategory() {
 function wireMobileMenu() {
   const btn = document.getElementById('mobile-menu-btn');
   const nav = document.getElementById('mobile-nav');
-  if (!btn || !nav) return;
+  if (!btn || !nav || btn.dataset.dgMobBound === '1') return;
+  btn.dataset.dgMobBound = '1';
 
   btn.addEventListener('click', () => {
     const isHidden = nav.classList.toggle('hidden');
