@@ -12,13 +12,13 @@ Website portofolio pribadi sekaligus **Digital Museum** modern berbasis **HTML5 
 - **`index.html` (Publik)**: Halaman utama berisi ringkasan profil, statistik arsip, dropdown **Portofolio** per kategori, pencarian cepat (*live search*), kartu **Tentang** & **Hubungi Saya**, serta daftar karya publik.
 - **`category.html` (Publik)**: Halaman filter arsip berdasarkan kategori (`?cat=Design`, `?cat=Web%20Developer`, dll.).
 - **`showcase.html` (Summary / Rekruter)**: Halaman khusus rekruter berisi karya pilihan (`is_recruiter_pick = true`), riwayat CV lengkap (*Pengalaman Kerja*, *Organisasi*, *Pendidikan*, *Sertifikasi*, *Pelatihan*, *Course*, *Skills*), serta tombol **Unduh CV (PDF)**.
-- **`private.html` (Halaman Privat — Login Tahap 1)**:
+- **`private.html` (Halaman Privat — Akses Tamu Password / Login Pemilik)**:
   - Pintu masuk tersembunyi dari beranda: **ketuk teks footer 3 kali** atau tekan **`Alt + Shift + P`**.
-  - Wajib login menggunakan akun Google terverifikasi **`fellixadebayo@gmail.com`**.
-  - Menampilkan seluruh karya/catatan privat (`is_private = true`) serta tombol **Ruang Pengelola** untuk melanjutkan ke Tahap 2.
+  - **Tamu terpilih**: cukup masukkan **password akses privat** (tanpa login Google; diverifikasi server Firebase Auth Email/Password akun `tamu@fellix.id`). Tamu hanya dapat **melihat** catatan/file privat (`is_private = true`) dan Summary, tanpa akses Ruang Pengelola.
+  - **Pemilik (`fellixadebayo@gmail.com`)**: masuk lewat tombol **Masuk dengan Google Pemilik** untuk melihat arsip privat sekaligus membuka tombol **Ruang Pengelola**.
 - **`studio-9f4k2m.html` (Ruang Pengelola / Backoffice — Login Tahap 2)**:
   - Menggunakan nama file non-standar (tidak memakai `admin.html`) dan **tidak** ditautkan di navigasi publik maupun daftar aset Service Worker (`sw.js`).
-  - **Wajib akses 2 tahap**: harus masuk lewat `private.html` terlebih dahulu pada sesi tab yang sama, lalu melakukan **Login Google Tahap 2** (verifikasi ulang akun) sebelum form CRUD karya, riwayat CV, dan profil terbuka.
+  - **Wajib akses 2 tahap khusus Pemilik**: harus masuk lewat `private.html` dengan Google Sign-In `fellixadebayo@gmail.com` terlebih dahulu pada sesi tab yang sama, lalu melakukan **Login Google Tahap 2** (verifikasi ulang akun) sebelum form CRUD karya, riwayat CV, dan profil terbuka.
 
 ---
 
@@ -29,8 +29,9 @@ Website portofolio pribadi sekaligus **Digital Museum** modern berbasis **HTML5 
 ├── index.html               # Halaman utama Digital Museum (publik)
 ├── category.html            # Halaman filter kategori dinamis (?cat=...)
 ├── showcase.html            # Halaman Summary khusus rekruter & riwayat CV
-├── private.html             # Halaman Privat (Login Tahap 1 & akses arsip is_private = true)
-├── studio-9f4k2m.html       # Halaman Ruang Pengelola / Backoffice (Login Tahap 2)
+├── private.html             # Halaman Privat (Password tamu / Google pemilik untuk is_private = true)
+├── studio-9f4k2m.html       # Halaman Ruang Pengelola / Backoffice (Login Tahap 2 khusus pemilik)
+├── shared-navbar.js         # Komponen navbar standalone (dapat dipakai repo GitHub Pages lain)
 ├── firestore.rules          # Aturan keamanan Cloud Firestore (wajib di-Publish di Firebase Console)
 ├── firebase-blueprint.json  # Skema struktur koleksi Firestore
 ├── sw.js                    # Service Worker cache aset statis publik
@@ -47,7 +48,7 @@ Website portofolio pribadi sekaligus **Digital Museum** modern berbasis **HTML5 
 │   ├── render.js            # Pembentuk kartu karya, dropdown Portofolio, dan daftar Summary
 │   ├── modal.js             # Modal pratinjau galeri foto, demo app, PDF Drive, dan mode baca
 │   ├── app.js               # Entry point halaman publik & pemicu tersembunyi ke Halaman Privat
-│   ├── private.js           # Logika Login Tahap 1 & tampilan catatan privat di private.html
+│   ├── private.js           # Logika password tamu & Google pemilik di private.html
 │   ├── admin-ui.js          # Helper UI form karya/CV, preview gambar, dan konfirmasi hapus 2-klik
 │   └── admin.js             # Logika Login Tahap 2 & pengendali CRUD di studio-9f4k2m.html
 ├── README.md                # Panduan ringkas proyek, konfigurasi, dan deployment
@@ -60,12 +61,16 @@ Website portofolio pribadi sekaligus **Digital Museum** modern berbasis **HTML5 
 
 ### 1. Firebase (`js/firebase.js` & `firestore.rules`)
 - **Project ID**: `portfolio-51bd1` (sudah diisikan pada `MANUAL_FIREBASE_CONFIG` di `js/firebase.js`).
-- **Authentication**: Aktifkan provider **Google** di Firebase Console, lalu pastikan domain berikut terdaftar di **Authentication > Settings > Authorized domains**:
-  - `localhost`
-  - `fellixadebayo-eng.github.io`
+- **Authentication**:
+  - Aktifkan provider **Google** (untuk pemilik `fellixadebayo@gmail.com`).
+  - Aktifkan provider **Email/Password**, lalu buat 1 user di **Authentication > Users > Add user** dengan email **`tamu@fellix.id`** dan password yang Anda tentukan sendiri (bisa diganti kapan saja di Firebase Console tanpa menyentuh kode).
+  - Pastikan domain berikut terdaftar di **Authentication > Settings > Authorized domains**:
+    - `localhost`
+    - `fellixadebayo-eng.github.io`
 - **Firestore Security Rules**: Pastikan isi file `firestore.rules` sudah di-**Publish** di Firebase Console agar:
   - Pengunjung umum hanya dapat membaca profil (`site_profile/main`), `cv_entries`, dan `works` dengan `is_private == false`.
-  - Hanya akun Google terverifikasi `fellixadebayo@gmail.com` yang bisa membaca karya privat (`is_private == true`) serta menulis/mengedit/menghapus data.
+  - Akun tamu (`tamu@fellix.id`) dan pemilik hanya dapat membaca `works` dengan `is_private == true`.
+  - Hanya akun Google terverifikasi `fellixadebayo@gmail.com` yang bisa menulis/mengedit/menghapus data.
 
 ### 2. Cloudinary (`js/cloudinary.js`)
 Buka `js/cloudinary.js` dan pastikan `CLOUDINARY_CONFIG` sudah diisi sesuai akun Cloudinary Free Anda:

@@ -8,6 +8,7 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   reauthenticateWithPopup,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
@@ -18,6 +19,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 
 export const ADMIN_EMAIL = 'fellixadebayo@gmail.com';
+export const GUEST_VIEWER_EMAIL = 'tamu@fellix.id';
 
 /**
  * TEMPELKAN firebaseConfig PROJECT FIREBASE SPARK PRIBADI ANDA DI SINI
@@ -114,6 +116,14 @@ export function isAuthorizedAdmin(user) {
   );
 }
 
+export function isPrivateViewer(user) {
+  if (isAuthorizedAdmin(user)) return true;
+  return Boolean(
+    user &&
+      String(user.email || '').trim().toLowerCase() === GUEST_VIEWER_EMAIL
+  );
+}
+
 const VAULT_STEP1_KEY = 'dg_vault_step1_uid';
 const BACKOFFICE_STEP2_KEY = 'dg_backoffice_step2_uid';
 
@@ -155,6 +165,11 @@ export function clearSecuritySessionFlags() {
 export async function signInWithGoogle() {
   const { auth, googleProvider } = await initFirebase();
   return signInWithPopup(auth, googleProvider);
+}
+
+export async function signInPrivateGuest(password) {
+  const { auth } = await initFirebase();
+  return signInWithEmailAndPassword(auth, GUEST_VIEWER_EMAIL, String(password || ''));
 }
 
 export async function reauthenticateAdmin() {

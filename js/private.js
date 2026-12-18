@@ -3,8 +3,10 @@ import { loadPrivateWorks } from './firestore-crud.js';
 import {
   clearSecuritySessionFlags,
   isAuthorizedAdmin,
+  isPrivateViewer,
   logOutAdmin,
   markVaultStep1Unlocked,
+  signInPrivateGuest,
   signInWithGoogle,
   subscribeAuth,
 } from './firebase.js';
@@ -71,6 +73,7 @@ function showGate(errorMsg = '', allowSwitchAccount = false) {
   privateWorks = [];
   document.getElementById('private-content')?.classList.add('hidden');
   document.getElementById('private-gate')?.classList.remove('hidden');
+  document.getElementById('open-backoffice-btn')?.classList.add('hidden');
 
   const errEl = document.getElementById('private-login-error');
   if (errEl) {
@@ -82,11 +85,18 @@ function showGate(errorMsg = '', allowSwitchAccount = false) {
     ?.classList.toggle('hidden', !allowSwitchAccount);
 }
 
-async function loadAndShowPrivate() {
+async function loadAndShowPrivate(isOwner = false) {
   try {
     privateWorks = await loadPrivateWorks();
     document.getElementById('private-gate')?.classList.add('hidden');
     document.getElementById('private-content')?.classList.remove('hidden');
+    document.getElementById('open-backoffice-btn')?.classList.toggle('hidden', !isOwner);
+    const badgeEl = document.getElementById('private-access-badge');
+    if (badgeEl) {
+      badgeEl.textContent = isOwner
+        ? 'Arsip Privat Terverifikasi (Mode Pemilik)'
+        : 'Arsip Privat Terverifikasi (Akses Tamu)';
+    }
     populateCategoryOptions();
     renderPrivateList();
   } catch (err) {
@@ -99,6 +109,46 @@ async function init() {
   wireMobileMenu();
   wirePortfolioDropdown();
   renderPortfolioDropdown(extractAllCategories(getCachedWorks() || []));
+
+  document.getElementById('private-password-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('private-login-error');
+    const pwdInput = document.getElementById('private-password-input');
+    const submitBtn = document.getElementById('private-password-submit');
+    const password = pwdInput?.value || '';
+    errEl?.classList.add('hidden');
+    if (!password) return;
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Memeriksa...';
+    }
+    try {
+      await signInPrivateGuest(password);
+      if (pwdInput) pwdInput.value = '';
+    } catch (err) {
+      const code = err?.code || '';
+      let msg = err?.message || 'Gagal membuka halaman privat.';
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password') {
+        msg = 'Password salah. Periksa kembali password dari pemilik.';
+      } else if (code === 'auth/user-not-found') {
+        msg = 'Akun akses tamu belum dibuat di Firebase Console Authentication (tamu@fellix.id).';
+      } else if (code === 'auth/operation-not-allowed') {
+        msg = 'Provider Email/Password belum diaktifkan di Firebase Console Authentication.';
+      } else if (code === 'auth/too-many-requests') {
+        msg = 'Terlalu banyak percobaan gagal. Coba beberapa menit lagi.';
+      }
+      if (errEl) {
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Buka Halaman Privat';
+      }
+    }
+  });
 
   document.getElementById('private-google-btn')?.addEventListener('click', async () => {
     const errEl = document.getElementById('private-login-error');
@@ -116,7 +166,11 @@ async function init() {
   const handleSignOut = () => logOutAdmin().catch(() => {});
   document.getElementById('private-lock-btn')?.addEventListener('click', handleSignOut);
   document.getElementById('private-switch-account-btn')?.addEventListener('click', handleSignOut);
-  document.getElementById('private-refresh-btn')?.addEventListener('click', loadAndShowPrivate);
+  document.getElementById('private-refresh-btn')?.addEventListener('click', async () => {
+    await loadAndShowPrivate(
+      !document.getElementById('open-backoffice-btn')?.classList.contains('hidden')
+    );
+  });
   document.getElementById('private-search-input')?.addEventListener('input', renderPrivateList);
   document.getElementById('private-category-select')?.addEventListener('change', renderPrivateList);
 
@@ -130,12 +184,17 @@ async function init() {
         showGate('', false);
         return;
       }
-      if (!isAuthorizedAdmin(user)) {
-        showGate(`Akun ${user.email || ''} bukan admin (fellixadebayo@gmail.com).`, true);
+      if (!isPrivateViewer(user)) {
+        showGate(`Akun ${user.email || ''} tidak memiliki izin melihat halaman privat.`, true);
         return;
       }
-      markVaultStep1Unlocked(user.uid);
-      await loadAndShowPrivate();
+      const isOwner = isAuthorizedAdmin(user);
+      if (isOwner) {
+        markVaultStep1Unlocked(user.uid);
+      } else {
+        clearSecuritySessionFlags();
+      }
+      await loadAndShowPrivate(isOwner);
     });
   } catch (err) {
     showGate(err.message, false);

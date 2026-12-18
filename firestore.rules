@@ -27,6 +27,13 @@ service cloud.firestore {
         && request.auth.token.email == 'fellixadebayo@gmail.com';
     }
 
+    function isPrivateViewer() {
+      return isAdmin()
+        || (isSignedIn()
+          && request.auth.token.email == 'tamu@fellix.id'
+          && request.auth.token.firebase.sign_in_provider == 'password');
+    }
+
     function isValidProfile(data) {
       return data.keys().hasAll(['site_name', 'hero_headline', 'updatedAt'])
         && data.keys().hasOnly([
@@ -182,8 +189,8 @@ service cloud.firestore {
     }
 
     match /works/{workId} {
-      allow get: if isValidId(workId) && (existing().is_private == false || isAdmin());
-      allow list: if existing().is_private == false || isAdmin();
+      allow get: if isValidId(workId) && (existing().is_private == false || isPrivateViewer());
+      allow list: if existing().is_private == false || isPrivateViewer();
       allow create: if isAdmin()
         && isValidId(workId)
         && isValidWork(incoming())

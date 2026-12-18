@@ -8,17 +8,17 @@ Dokumen ini menjelaskan cara kerja situs portofolio & **Digital Museum** setelah
 
 ```mermaid
 flowchart LR
-    subgraph Client["Browser Pengunjung & Pemilik"]
+    subgraph Client["Browser Pengunjung, Tamu & Pemilik"]
         PUB["index.html / category.html / showcase.html"]
-        PRIV["private.html\n(Login Tahap 1)"]
-        BACK["studio-9f4k2m.html\n(Login Tahap 2)"]
+        PRIV["private.html\n(Password Tamu / Google Pemilik)"]
+        BACK["studio-9f4k2m.html\n(Login Tahap 2 Pemilik)"]
         SW["Service Worker (sw.js)\nCache Aset Publik"]
         LS["localStorage Cache\n(dg_works_cache_v1)"]
     end
 
     subgraph Firebase["Firebase Spark (Gratis)"]
-        AUTH["Firebase Auth\nGoogle Sign-In\nfellixadebayo@gmail.com"]
-        RULES["Firestore Security Rules\nValidasi Email + Skema Data"]
+        AUTH["Firebase Auth\nGoogle (Pemilik) + Password (tamu@fellix.id)"]
+        RULES["Firestore Security Rules\nValidasi Peran + Skema Data"]
         DB[("Cloud Firestore\nsite_profile · works · cv_entries")]
     end
 
@@ -34,10 +34,10 @@ flowchart LR
     PUB -. "Tampil gambar" .-> CLD
     PUB -. "Tampil gambar lama" .-> DRV
 
-    PRIV -- "1. Login Google + Catat Sesi Tab" --> AUTH
+    PRIV -- "1. Password tamu ATAU Google pemilik" --> AUTH
     PRIV -- "Baca works (is_private == true)" --> RULES
-    PRIV -- "Klik Ruang Pengelola\n(sessionStorage step1)" --> BACK
-    BACK -- "2. Re-autentikasi Google\n(reauthenticateWithPopup)" --> AUTH
+    PRIV -- "Khusus pemilik: Ruang Pengelola\n(sessionStorage step1)" --> BACK
+    BACK -- "2. Re-autentikasi Google Pemilik\n(reauthenticateWithPopup)" --> AUTH
     BACK -- "CRUD works, cv_entries, site_profile" --> RULES
     BACK -- "Upload gambar baru" --> CLD
 ```
@@ -49,17 +49,17 @@ flowchart LR
 Karena situs di-host sebagai file statis di GitHub Pages (semua file HTML/JS bisa dilihat publik), keamanan **tidak** bergantung pada penyembunyian kode semata, melainkan pada **kombinasi 4 lapis**:
 
 1. **Lapisan Server — `firestore.rules` (Penjaga Utama)**:
-   - Seluruh operasi baca catatan privat (`is_private == true`) serta seluruh operasi tulis (`create`, `update`, `delete`) **ditolak di server Google** kecuali `request.auth.token.email == 'fellixadebayo@gmail.com'` dan `email_verified == true`.
-   - Aturan ini juga memvalidasi tipe data, panjang teks, dan mencegah perubahan `createdAt`.
-   - Artinya, meskipun seseorang mengetahui nama file HTML atau URL project Firebase Anda, mereka **tetap tidak bisa** membaca catatan privat maupun mengubah database.
+   - Operasi baca catatan privat (`is_private == true`) **hanya** diizinkan bagi pemilik (`fellixadebayo@gmail.com`) atau tamu terverifikasi via Firebase Auth Email/Password (`tamu@fellix.id` dengan provider `password`).
+   - Seluruh operasi tulis (`create`, `update`, `delete`) **ditolak di server Google** kecuali `request.auth.token.email == 'fellixadebayo@gmail.com'` dan `email_verified == true`.
+   - Password tamu tidak pernah ditulis di kode GitHub Pages karena diverifikasi langsung oleh server Firebase Authentication.
 2. **Nama File Backoffice Non-Standar (`studio-9f4k2m.html`)**:
    - Menghindari URL umum seperti `admin.html` yang mudah ditebak bot/pemindai.
    - Tidak dicantumkan di menu navigasi halaman publik, footer, maupun daftar `SHELL_ASSETS` di `sw.js`.
    - Dilengkapi tag `<meta name="robots" content="noindex, nofollow" />`.
 3. **Gerbang Sesi Dua Tahap (`private.html` -> `studio-9f4k2m.html`)**:
    - `private.html` dapat diakses secara tersembunyi dari beranda (ketuk teks footer 3x atau `Alt + Shift + P`).
-   - Setelah **Login Google Tahap 1** berhasil di `private.html`, browser menyimpan penanda sesi tab sementara di `sessionStorage` (`dg_vault_step1_uid`).
-   - Jika seseorang membuka `studio-9f4k2m.html` langsung di tab baru tanpa melewati `private.html`, akses diblokir dan diarahkan kembali ke `private.html`.
+   - Tamu password hanya dapat melihat daftar arsip privat (tombol Ruang Pengelola disembunyikan dan diblokir).
+   - Khusus setelah **Login Google Pemilik** berhasil di `private.html`, browser menyimpan penanda sesi tab sementara di `sessionStorage` (`dg_vault_step1_uid`). Jika `studio-9f4k2m.html` dibuka langsung tanpa melewati `private.html`, akses diblokir.
 4. **Verifikasi Ulang Login Tahap 2 (`reauthenticateWithPopup`)**:
    - Saat memasuki `studio-9f4k2m.html`, dashboard tidak langsung terbuka meskipun sesi Tahap 1 aktif.
    - Pemilik harus mengklik **Login Google Tahap 2** untuk mengonfirmasi ulang akun Google sebelum status `dg_backoffice_step2_uid` di `sessionStorage` diaktifkan.
