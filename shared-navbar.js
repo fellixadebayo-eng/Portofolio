@@ -173,19 +173,6 @@
 
     if (menuEl) {
       menuEl.innerHTML = '';
-      var allActive = isCategoryPage && !currentCat;
-      var allItem = buildLink(
-        PORTFOLIO_BASE + 'category.html',
-        'dg-sn-dropdown-item' + (allActive ? ' dg-sn-dropdown-item--all-active' : ''),
-        'Semua Kategori'
-      );
-      allItem.setAttribute('role', 'menuitem');
-      menuEl.appendChild(allItem);
-
-      var divider = document.createElement('div');
-      divider.className = 'dg-sn-dropdown-divider';
-      menuEl.appendChild(divider);
-
       for (var i = 0; i < list.length; i++) {
         var cat = list[i];
         var isActive = isCategoryPage && currentCat && currentCat.toLowerCase() === cat.toLowerCase();
@@ -201,15 +188,6 @@
 
     if (mobileEl) {
       mobileEl.innerHTML = '';
-      var allMobActive = isCategoryPage && !currentCat;
-      mobileEl.appendChild(
-        buildLink(
-          PORTFOLIO_BASE + 'category.html',
-          'dg-sn-mobile-sublink' + (allMobActive ? ' dg-sn-mobile-sublink--active' : ''),
-          'Semua Kategori'
-        )
-      );
-
       for (var j = 0; j < list.length; j++) {
         var mCat = list[j];
         var mActive = isCategoryPage && currentCat && currentCat.toLowerCase() === mCat.toLowerCase();
@@ -331,7 +309,7 @@
       '    <div class="dg-sn-mobile-inner">',
       '      <a href="' + PORTFOLIO_BASE + 'index.html" class="dg-sn-mobile-link' + (route.page === 'index' ? ' dg-sn-mobile-link--active' : '') + '">Beranda</a>',
       '      <div class="dg-sn-mobile-group">',
-      '        <span class="dg-sn-mobile-group-label' + (route.page === 'category' ? ' dg-sn-mobile-group-label--active' : '') + '">Portofolio</span>',
+      '        <a href="' + PORTFOLIO_BASE + 'category.html" class="dg-sn-mobile-group-label' + (route.page === 'category' ? ' dg-sn-mobile-group-label--active' : '') + '" style="text-decoration:none;">Portofolio</a>',
       '        <div id="mobile-portfolio-links" class="dg-sn-mobile-sublinks"></div>',
       '      </div>',
       '      <a href="' + PLAYGROUND_URL + '" class="dg-sn-mobile-link' + (route.page === 'playground' ? ' dg-sn-mobile-link--active' : '') + '">Playground</a>',
