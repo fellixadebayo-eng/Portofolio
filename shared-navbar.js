@@ -24,8 +24,8 @@
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" /></svg>';
 
   var CSS_TEXT = [
-    '.dg-sn-header{--dg-sn-bg:rgba(250,249,246,0.95);--dg-sn-bg-solid:#faf9f6;--dg-sn-surface:#ffffff;--dg-sn-subtle:#f3f1ec;--dg-sn-text:#141413;--dg-sn-text-secondary:#57534e;--dg-sn-text-muted:#78716c;--dg-sn-border:#e5e2dc;--dg-sn-accent:#1d4ed8;position:sticky;top:0;z-index:40;width:100%;border-bottom:1px solid var(--dg-sn-border);background-color:var(--dg-sn-bg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--dg-sn-text);font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;}',
-    'html.dark .dg-sn-header{--dg-sn-bg:rgba(13,13,12,0.95);--dg-sn-bg-solid:#0d0d0c;--dg-sn-surface:#1e1e1b;--dg-sn-subtle:#161614;--dg-sn-text:#f4f3ee;--dg-sn-text-secondary:#a8a29e;--dg-sn-text-muted:#a8a29e;--dg-sn-border:#2a2a26;--dg-sn-accent:#60a5fa;}',
+    '.dg-sn-header{--dg-sn-bg:rgba(255,255,255,0.92);--dg-sn-bg-solid:#ffffff;--dg-sn-surface:#ffffff;--dg-sn-subtle:#f5f5f5;--dg-sn-text:#111111;--dg-sn-text-secondary:#525252;--dg-sn-text-muted:#737373;--dg-sn-border:#e5e5e5;--dg-sn-accent:#111111;position:sticky;top:0;z-index:40;width:100%;border-bottom:1px solid var(--dg-sn-border);background-color:var(--dg-sn-bg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--dg-sn-text);font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;}',
+    'html.dark .dg-sn-header{--dg-sn-bg:rgba(10,10,10,0.92);--dg-sn-bg-solid:#0a0a0a;--dg-sn-surface:#141414;--dg-sn-subtle:#1a1a1a;--dg-sn-text:#f5f5f4;--dg-sn-text-secondary:#a3a3a3;--dg-sn-text-muted:#737373;--dg-sn-border:#262626;--dg-sn-accent:#f5f5f4;}',
     '.dg-sn-header,.dg-sn-header *,.dg-sn-header *::before,.dg-sn-header *::after{box-sizing:border-box;}',
     '.dg-sn-container{max-width:72rem;margin:0 auto;padding:0 1rem;height:4rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;}',
     '.dg-sn-container--minimal{max-width:64rem;gap:1rem;}',
@@ -40,9 +40,11 @@
     '.dg-sn-link,.dg-sn-dropdown-btn{display:inline-flex;align-items:center;gap:0.25rem;background:transparent;border:0;padding:0;margin:0;font:inherit;color:var(--dg-sn-text-secondary);text-decoration:none;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:color 150ms ease;}',
     '.dg-sn-link:hover,.dg-sn-dropdown-btn:hover{color:var(--dg-sn-text);text-decoration:underline;text-underline-offset:4px;}',
     '.dg-sn-link--active,.dg-sn-dropdown-btn--active{color:var(--dg-sn-text);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;}',
-    '.dg-sn-chevron{opacity:0.75;flex-shrink:0;}',
+    '.dg-sn-chevron{opacity:0.75;flex-shrink:0;transition:transform 160ms ease;}',
+    '.dg-sn-dropdown.is-open .dg-sn-chevron{transform:rotate(180deg);}',
     '.dg-sn-dropdown{position:relative;}',
-    '.dg-sn-dropdown-menu{position:absolute;right:0;margin-top:0.5rem;width:15rem;border-radius:0.75rem;border:1px solid var(--dg-sn-border);background-color:var(--dg-sn-bg-solid);box-shadow:0 10px 25px -5px rgba(0,0,0,0.14),0 4px 10px -4px rgba(0,0,0,0.08);padding:0.375rem 0;z-index:50;}',
+    '.dg-sn-dropdown-menu{position:absolute;right:0;top:100%;margin-top:0.5rem;width:15rem;border-radius:0.75rem;border:1px solid var(--dg-sn-border);background-color:var(--dg-sn-bg-solid);box-shadow:0 10px 25px -5px rgba(0,0,0,0.14),0 4px 10px -4px rgba(0,0,0,0.08);padding:0.375rem 0;z-index:50;}',
+    '.dg-sn-dropdown-menu::before{content:"";position:absolute;left:0;right:0;top:-0.625rem;height:0.625rem;}',
     '.dg-sn-dropdown-item{display:block;padding:0.5rem 1rem;font-size:0.875rem;color:var(--dg-sn-text-secondary);text-decoration:none;transition:background-color 150ms ease,color 150ms ease;}',
     '.dg-sn-dropdown-item:hover{color:var(--dg-sn-text);background-color:var(--dg-sn-subtle);}',
     '.dg-sn-dropdown-item--active{font-weight:600;color:var(--dg-sn-accent);background-color:var(--dg-sn-subtle);}',
@@ -234,17 +236,28 @@
     var dropMenu = document.getElementById('portfolio-dropdown-menu');
     if (wrap && dropBtn && dropMenu && !dropBtn.dataset.dgDropBound) {
       dropBtn.dataset.dgDropBound = '1';
+      var closeTimer = null;
+      var openMenu = function () {
+        clearTimeout(closeTimer);
+        dropMenu.classList.remove('dg-sn-hidden');
+        wrap.classList.add('is-open');
+        dropBtn.setAttribute('aria-expanded', 'true');
+      };
       var closeMenu = function () {
+        clearTimeout(closeTimer);
         dropMenu.classList.add('dg-sn-hidden');
+        wrap.classList.remove('is-open');
         dropBtn.setAttribute('aria-expanded', 'false');
       };
-      dropBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var isHidden = dropMenu.classList.toggle('dg-sn-hidden');
-        dropBtn.setAttribute('aria-expanded', String(!isHidden));
-      });
-      document.addEventListener('click', function (e) {
-        if (!wrap.contains(e.target)) closeMenu();
+      var scheduleClose = function () {
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(closeMenu, 140);
+      };
+      wrap.addEventListener('mouseenter', openMenu);
+      wrap.addEventListener('mouseleave', scheduleClose);
+      wrap.addEventListener('focusin', openMenu);
+      wrap.addEventListener('focusout', function (e) {
+        if (!wrap.contains(e.relatedTarget)) scheduleClose();
       });
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') closeMenu();
@@ -299,9 +312,9 @@
       '      <nav aria-label="Navigasi utama" class="dg-sn-nav">',
       '        <a href="' + PORTFOLIO_BASE + 'index.html" class="dg-sn-link' + (route.page === 'index' ? ' dg-sn-link--active' : '') + '">Beranda</a>',
       '        <div id="portfolio-dropdown-wrap" class="dg-sn-dropdown">',
-      '          <button type="button" id="portfolio-dropdown-btn" aria-haspopup="true" aria-expanded="false" class="dg-sn-dropdown-btn' + (route.page === 'category' ? ' dg-sn-dropdown-btn--active' : '') + '">',
+      '          <a href="' + PORTFOLIO_BASE + 'category.html" id="portfolio-dropdown-btn" aria-haspopup="true" aria-expanded="false" class="dg-sn-dropdown-btn' + (route.page === 'category' ? ' dg-sn-dropdown-btn--active' : '') + '">',
       '            <span>Portofolio</span>' + CHEVRON_ICON,
-      '          </button>',
+      '          </a>',
       '          <div id="portfolio-dropdown-menu" role="menu" class="dg-sn-dropdown-menu dg-sn-hidden"></div>',
       '        </div>',
       '        <a href="' + PLAYGROUND_URL + '" class="dg-sn-link' + (route.page === 'playground' ? ' dg-sn-link--active' : '') + '">Playground</a>',

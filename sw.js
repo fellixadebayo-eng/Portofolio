@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dg-static-v3.7';
+const CACHE_NAME = 'dg-static-v3.9';
 
 const SHELL_ASSETS = [
   './',
@@ -8,6 +8,7 @@ const SHELL_ASSETS = [
   './private.html',
   './shared-navbar.js',
   './css/styles.css',
+  './css/editorial-calm.css',
   './js/config.js',
   './js/firebase.js',
   './js/cloudinary.js',

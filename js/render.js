@@ -3,6 +3,7 @@ import {
   extractExcerpt,
   formatDateID,
   parseLabeledLinks,
+  parseLinkList,
   sanitizeImageUrl,
 } from './config.js';
 import {
@@ -26,7 +27,7 @@ export function renderCategoryNav(container, categories, works, activeCategory =
     const allLink = document.createElement('a');
     allLink.href = './category.html';
     const isAllActive = !activeCategory;
-    allLink.className = `inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+    allLink.className = `dg-cat-link ${isAllActive ? 'is-active ' : ''}inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
       isAllActive
         ? 'bg-[#141413] text-[#faf9f6] border-[#141413] dark:bg-[#f4f3ee] dark:text-[#141413] dark:border-[#f4f3ee]'
         : 'bg-[#ffffff] dark:bg-[#1e1e1b] text-[#57534e] dark:text-[#a8a29e] border-[#e5e2dc] dark:border-[#2a2a26] hover:text-[#141413] dark:hover:text-[#f4f3ee]'
@@ -40,7 +41,7 @@ export function renderCategoryNav(container, categories, works, activeCategory =
     const isActive = activeCategory && activeCategory.toLowerCase() === cat.toLowerCase();
     const link = document.createElement('a');
     link.href = `./category.html?cat=${encodeURIComponent(cat)}`;
-    link.className = `inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+    link.className = `dg-cat-link ${isActive ? 'is-active ' : ''}inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
       isActive
         ? 'bg-[#141413] text-[#faf9f6] border-[#141413] dark:bg-[#f4f3ee] dark:text-[#141413] dark:border-[#f4f3ee]'
         : 'bg-[#ffffff] dark:bg-[#1e1e1b] text-[#57534e] dark:text-[#a8a29e] border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c] hover:text-[#141413] dark:hover:text-[#f4f3ee]'
@@ -222,7 +223,7 @@ function buildWorkMetaRow(work) {
     'flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#78716c] dark:text-[#a8a29e]';
 
   const catText = document.createElement('span');
-  catText.className = 'font-medium text-[#1d4ed8] dark:text-[#60a5fa]';
+  catText.className = 'dg-work-meta-cat font-medium text-[#1d4ed8] dark:text-[#60a5fa]';
   catText.textContent = work.kategori;
 
   const sep1 = document.createElement('span');
@@ -264,13 +265,49 @@ function appendExternalLinkButtons(container, rawLinks, stopPropagation = false)
     linkEl.target = '_blank';
     linkEl.rel = 'noopener noreferrer';
     linkEl.className =
-      'px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c] text-[#141413] dark:text-[#f4f3ee] transition-colors whitespace-nowrap shrink-0';
+      'dg-ext-link px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c] text-[#141413] dark:text-[#f4f3ee] transition-colors whitespace-nowrap shrink-0';
     linkEl.textContent = item.label;
     if (stopPropagation) {
       linkEl.addEventListener('click', (e) => e.stopPropagation());
     }
     container.appendChild(linkEl);
   }
+}
+
+function extractWorkThumbnail(work) {
+  if (!work || work.tipe_media === 'document' || !work.link_file) return '';
+  const candidates = parseLinkList(work.link_file, true).filter(
+    (u) =>
+      u.startsWith('data:image/') ||
+      u.includes('lh3.googleusercontent.com/d/') ||
+      u.includes('res.cloudinary.com/') ||
+      /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(u) ||
+      u.includes('/src/assets/images/')
+  );
+  if (candidates.length === 0) return '';
+  return sanitizeImageUrl(candidates[0], { isThumbnail: true, width: 520 });
+}
+
+function buildWorkThumbnailEl(work) {
+  const thumbUrl = extractWorkThumbnail(work);
+  if (!thumbUrl) return null;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'dg-work-thumb-wrap';
+
+  const img = document.createElement('img');
+  img.src = thumbUrl;
+  img.alt = work.judul || 'Foto karya';
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.setAttribute('referrerpolicy', 'no-referrer');
+  img.className = 'dg-work-thumb';
+  img.addEventListener('error', () => {
+    wrap.remove();
+  });
+
+  wrap.appendChild(img);
+  return wrap;
 }
 
 export function renderWorksGrid(container, works, onOpenDetail) {
@@ -295,7 +332,7 @@ export function renderWorksGrid(container, works, onOpenDetail) {
   for (const work of works) {
     const row = document.createElement('article');
     row.className =
-      'surface-card rounded-xl px-5 py-4 sm:px-6 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group';
+      'dg-work-row surface-card rounded-xl px-5 py-4 sm:px-6 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group';
     row.tabIndex = 0;
     row.setAttribute('role', 'button');
     row.setAttribute('aria-label', `Buka detail ${work.judul}`);
@@ -325,20 +362,20 @@ export function renderWorksGrid(container, works, onOpenDetail) {
     if (excerptText) {
       const excerptEl = document.createElement('p');
       excerptEl.className =
-        'mt-1.5 text-sm leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e] line-clamp-2';
+        'dg-work-excerpt mt-1.5 text-sm leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e] line-clamp-2';
       excerptEl.textContent = excerptText;
       mainCol.appendChild(excerptEl);
     }
 
     const actionsCol = document.createElement('div');
-    actionsCol.className = 'shrink-0 flex flex-wrap items-center gap-2 no-print';
+    actionsCol.className = 'dg-work-actions shrink-0 flex flex-wrap items-center gap-2 no-print';
 
     appendExternalLinkButtons(actionsCol, work.link_demo, true);
 
     const detailBtn = document.createElement('button');
     detailBtn.type = 'button';
     detailBtn.className =
-      'px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#141413] hover:bg-[#292927] dark:bg-[#f4f3ee] dark:hover:bg-[#e5e2dc] text-[#faf9f6] dark:text-[#141413] transition-colors whitespace-nowrap shrink-0';
+      'dg-work-detail-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#141413] hover:bg-[#292927] dark:bg-[#f4f3ee] dark:hover:bg-[#e5e2dc] text-[#faf9f6] dark:text-[#141413] transition-colors whitespace-nowrap shrink-0';
     detailBtn.textContent = work.tipe_media === 'article' ? 'Baca Catatan' : 'Buka Detail';
     detailBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -346,7 +383,12 @@ export function renderWorksGrid(container, works, onOpenDetail) {
     });
     actionsCol.appendChild(detailBtn);
 
-    row.append(mainCol, actionsCol);
+    mainCol.appendChild(actionsCol);
+    row.appendChild(mainCol);
+
+    const thumbEl = buildWorkThumbnailEl(work);
+    if (thumbEl) row.appendChild(thumbEl);
+
     container.appendChild(row);
   }
 }
@@ -373,7 +415,19 @@ export function renderShowcaseList(container, works, onOpenDetail) {
   for (const work of works) {
     const row = document.createElement('article');
     row.className =
-      'surface-card rounded-xl px-5 py-4 sm:px-6 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4';
+      'dg-work-row surface-card rounded-xl px-5 py-4 sm:px-6 sm:py-5 cursor-pointer group';
+    row.tabIndex = 0;
+    row.setAttribute('role', 'button');
+    row.setAttribute('aria-label', `Buka dokumentasi ${work.judul}`);
+
+    const openHandler = () => onOpenDetail(work);
+    row.addEventListener('click', openHandler);
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openHandler();
+      }
+    });
 
     const header = document.createElement('div');
     header.className = 'min-w-0 flex-1';
@@ -385,25 +439,31 @@ export function renderShowcaseList(container, works, onOpenDetail) {
     title.textContent = work.judul;
 
     const desc = document.createElement('p');
-    desc.className = 'mt-1.5 text-sm leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e] line-clamp-2';
+    desc.className = 'dg-work-excerpt mt-1.5 text-sm leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e] line-clamp-2';
     desc.textContent = extractExcerpt(work.deskripsi, 210);
 
-    header.append(meta, title, desc);
-
     const actions = document.createElement('div');
-    actions.className = 'shrink-0 flex flex-wrap items-center gap-2 no-print';
+    actions.className = 'dg-work-actions shrink-0 flex flex-wrap items-center gap-2 no-print';
 
-    appendExternalLinkButtons(actions, work.link_demo, false);
+    appendExternalLinkButtons(actions, work.link_demo, true);
 
     const detailBtn = document.createElement('button');
     detailBtn.type = 'button';
     detailBtn.className =
-      'px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#141413] hover:bg-[#292927] dark:bg-[#f4f3ee] dark:hover:bg-[#e5e2dc] text-[#faf9f6] dark:text-[#141413] transition-colors whitespace-nowrap shrink-0';
+      'dg-work-detail-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#141413] hover:bg-[#292927] dark:bg-[#f4f3ee] dark:hover:bg-[#e5e2dc] text-[#faf9f6] dark:text-[#141413] transition-colors whitespace-nowrap shrink-0';
     detailBtn.textContent = 'Buka Dokumentasi';
-    detailBtn.addEventListener('click', () => onOpenDetail(work));
+    detailBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openHandler();
+    });
     actions.appendChild(detailBtn);
 
-    row.append(header, actions);
+    header.append(meta, title, desc, actions);
+    row.appendChild(header);
+
+    const thumbEl = buildWorkThumbnailEl(work);
+    if (thumbEl) row.appendChild(thumbEl);
+
     container.appendChild(row);
   }
 }

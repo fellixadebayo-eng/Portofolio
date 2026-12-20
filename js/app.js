@@ -87,6 +87,7 @@ function applyFiltersAndRender() {
   const categories = extractAllCategories(allWorks);
 
   renderProfile(currentProfile);
+  syncHeroBioToggle();
 
   if (pageKind === 'showcase') {
     renderShowcaseView();
@@ -209,6 +210,25 @@ async function refreshWorks(forceRefresh = false) {
   }
 }
 
+function syncHeroBioToggle() {
+  const bioEl = document.querySelector('[data-profile="hero_bio"]');
+  const toggleBtn = document.getElementById('hero-bio-toggle');
+  if (!bioEl || !toggleBtn) return;
+
+  const text = (bioEl.textContent || '').trim();
+  const isLong = text.length > 165 || text.includes('\n');
+  toggleBtn.classList.toggle('is-visible', isLong);
+
+  if (toggleBtn.dataset.dgBioBound !== '1') {
+    toggleBtn.dataset.dgBioBound = '1';
+    toggleBtn.addEventListener('click', () => {
+      const clamped = bioEl.classList.toggle('dg-bio-clamped');
+      toggleBtn.textContent = clamped ? 'Selengkapnya' : 'Ringkas';
+      toggleBtn.setAttribute('aria-expanded', String(!clamped));
+    });
+  }
+}
+
 function init() {
   initThemeToggle();
   wireMobileMenu();
@@ -216,6 +236,7 @@ function init() {
   renderPortfolioDropdown(CONFIG.DEFAULT_CATEGORIES, getPageKind() === 'category' ? getQueryCategory() : '');
   wirePrivateEntry();
   registerServiceWorker();
+  syncHeroBioToggle();
 
   const searchInput = document.getElementById('live-search-input');
   const mediaSelect = document.getElementById('media-filter-select');

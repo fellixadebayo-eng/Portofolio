@@ -57,6 +57,7 @@
       };
     </script>
     <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="./css/editorial-calm.css" />
   </head>
   <body class="min-h-screen flex flex-col bg-[#faf9f6] text-[#141413] dark:bg-[#0d0d0c] dark:text-[#f4f3ee] selection:bg-blue-600 selection:text-white">
     <div id="shared-navbar"></div>
@@ -64,13 +65,16 @@
 
     <main class="flex-1">
       <!-- Editorial Hero Split -->
-      <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-14 lg:pb-16">
+      <section class="dg-hero-section max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-14 lg:pb-16">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           <div class="lg:col-span-7 flex flex-col justify-between">
             <div>
               <p data-profile="hero_kicker" class="text-xs sm:text-sm font-medium text-[#1d4ed8] dark:text-[#60a5fa] mb-3 min-h-[1.25rem]"></p>
               <h1 data-profile="hero_headline" class="font-editorial headline-balance text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.12] text-[#141413] dark:text-[#f4f3ee] whitespace-pre-line min-h-[4rem]"></h1>
-              <p data-profile="hero_bio" class="mt-5 text-base sm:text-[17px] leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e] max-w-2xl min-h-[3.5rem]"></p>
+              <p data-profile="hero_bio" class="dg-bio-clamped mt-5 text-base sm:text-[17px] leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e] max-w-2xl min-h-[3.5rem]"></p>
+              <button type="button" id="hero-bio-toggle" class="dg-bio-toggle" aria-expanded="false">
+                Selengkapnya
+              </button>
             </div>
 
             <div class="mt-8 flex flex-wrap items-center gap-4">
@@ -85,7 +89,7 @@
               </a>
               <a
                 href="./category.html"
-                class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c] text-[#141413] dark:text-[#f4f3ee] transition-colors whitespace-nowrap shrink-0"
+                class="dg-secondary-cta inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c] text-[#141413] dark:text-[#f4f3ee] transition-colors whitespace-nowrap shrink-0"
               >
                 Lihat Semua Kategori
               </a>
@@ -93,7 +97,7 @@
           </div>
 
           <div class="lg:col-span-5">
-            <div class="h-full min-h-[280px] sm:min-h-[340px] rounded-2xl overflow-hidden border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#f3f1ec] dark:bg-[#161614]">
+            <div class="dg-hero-portrait h-full min-h-[280px] sm:min-h-[340px] rounded-2xl overflow-hidden border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#f3f1ec] dark:bg-[#161614]">
               <img
                 data-profile="avatar_url"
                 src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
@@ -108,14 +112,14 @@
       </section>
 
       <!-- Dynamic Category Navigation + Search Toolbar -->
-      <section id="karya-terbaru" class="border-t border-[#e5e2dc] dark:border-[#2a2a26] bg-[#f3f1ec]/55 dark:bg-[#161614]/55">
+      <section id="karya-terbaru" class="dg-toolbar-section border-t border-[#e5e2dc] dark:border-[#2a2a26] bg-[#f3f1ec]/55 dark:bg-[#161614]/55">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
               <h2 class="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee]">
                 Eksplorasi Berdasarkan Kategori
               </h2>
-              <p class="mt-1 text-sm text-[#57534e] dark:text-[#a8a29e]">
+              <p class="dg-toolbar-subtitle mt-1 text-sm text-[#57534e] dark:text-[#a8a29e]">
                 Pilih topik untuk membuka halaman arsip khusus, atau gunakan pencarian cepat di bawah.
               </p>
             </div>
@@ -194,7 +198,7 @@
       </section>
 
       <!-- About & Digital Museum Section -->
-      <section id="tentang" class="border-t border-[#e5e2dc] dark:border-[#2a2a26] bg-[#f3f1ec]/40 dark:bg-[#161614]/40">
+      <section id="tentang" class="dg-band-calm border-t border-[#e5e2dc] dark:border-[#2a2a26] bg-[#f3f1ec]/40 dark:bg-[#161614]/40">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <div class="lg:col-span-7">
@@ -202,7 +206,7 @@
               <p data-profile="about_desc" class="mt-3 text-sm leading-relaxed text-justify whitespace-pre-line text-[#57534e] dark:text-[#a8a29e]"></p>
             </div>
             <div class="lg:col-span-5">
-              <div class="p-6 rounded-xl border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#161614]">
+              <div class="dg-about-contact p-6 rounded-xl border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#161614]">
                 <h3 data-profile="about_card_2_title" class="font-semibold text-base text-[#141413] dark:text-[#f4f3ee]"></h3>
                 <div data-profile="about_card_2_desc" class="mt-2.5 text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]"></div>
               </div>
