@@ -206,7 +206,7 @@ export function openDetailModal(work) {
   metaEl.innerHTML = '';
   const catSpan = document.createElement('span');
   catSpan.className = 'font-medium text-[#1d4ed8] dark:text-[#60a5fa]';
-  catSpan.textContent = work.kategori;
+  catSpan.textContent = work.subCategory ? `${work.kategori} / ${work.subCategory}` : work.kategori;
 
   const dateSpan = document.createElement('span');
   dateSpan.className = 'font-mono-tabular';

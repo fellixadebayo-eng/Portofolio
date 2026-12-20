@@ -14,6 +14,7 @@ import {
 import { clearCache, normalizeCvEntry, normalizeProfile, normalizeWork } from './api.js';
 import { DEFAULT_PROFILE, sanitizeLabeledLinksText } from './config.js';
 import { handleFirestoreError, initFirebase, OperationType } from './firebase.js';
+import { resolveMuseumRoom } from './museum.js';
 
 function buildSafeId(prefix, rawId) {
   const cleaned = String(rawId || '')
@@ -79,7 +80,8 @@ export async function saveWorkToFirestore(raw) {
   const payload = {
     tanggal: String(raw.tanggal || new Date().toISOString().slice(0, 10)).slice(0, 20),
     judul: String(raw.judul || '').trim().slice(0, 300),
-    kategori: String(raw.kategori || '').trim().slice(0, 120),
+    kategori: resolveMuseumRoom(raw.kategori),
+    subCategory: String(raw.subCategory || '').trim().slice(0, 80),
     deskripsi: String(raw.deskripsi || '').trim().slice(0, 30000),
     link_file: String(raw.link_file || '').trim().slice(0, 4000),
     link_demo: sanitizeLabeledLinksText(String(raw.link_demo || '')).slice(0, 2000),

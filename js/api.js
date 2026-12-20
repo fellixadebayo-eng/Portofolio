@@ -21,13 +21,18 @@ import {
   initFirebase,
   OperationType,
 } from './firebase.js';
+import { inferLegacySubCategory, MUSEUM_ROOMS, resolveMuseumRoom } from './museum.js';
 
 export function normalizeWork(raw, docId = '') {
+  const rawCategory = String(raw.kategori || raw.Kategori || 'Perpustakaan').trim();
+  const room = resolveMuseumRoom(rawCategory);
+  const subCategory = inferLegacySubCategory(rawCategory, raw.subCategory || raw.sub_category || raw.tag);
   return {
     id: String(docId || raw.id || raw.ID || `work_${Date.now()}`),
     tanggal: String(raw.tanggal || raw.Tanggal || new Date().toISOString().slice(0, 10)).slice(0, 10),
     judul: String(raw.judul || raw.Judul || 'Tanpa Judul').trim(),
-    kategori: String(raw.kategori || raw.Kategori || 'Writing').trim(),
+    kategori: room,
+    subCategory,
     deskripsi: String(raw.deskripsi || raw.Deskripsi || '').trim(),
     link_file: String(raw.link_file || raw.Link_File || '').trim(),
     link_demo: sanitizeLabeledLinksText(String(raw.link_demo || raw.Link_Demo || '')),
@@ -282,12 +287,6 @@ export async function loadWorks({ forceRefresh = false, onBackgroundUpdate = nul
   }
 }
 
-export function extractAllCategories(items) {
-  const set = new Set(CONFIG.DEFAULT_CATEGORIES);
-  for (const item of items || []) {
-    if (item.kategori && item.kategori.trim()) {
-      set.add(item.kategori.trim());
-    }
-  }
-  return Array.from(set);
+export function extractAllCategories() {
+  return MUSEUM_ROOMS.map((r) => r.id);
 }

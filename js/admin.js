@@ -1,4 +1,3 @@
-import { extractAllCategories } from './api.js';
 import { uploadImageToCloudinary } from './cloudinary.js';
 import {
   deleteCvFromFirestore,
@@ -53,16 +52,6 @@ function showGate(viewName, email = '') {
 }
 
 function renderDashboardLists() {
-  const datalist = $('w-cat-list');
-  if (datalist) {
-    datalist.innerHTML = '';
-    for (const c of extractAllCategories(state.works)) {
-      const opt = document.createElement('option');
-      opt.value = c;
-      datalist.appendChild(opt);
-    }
-  }
-
   renderAdminWorksList(state.works, async (id) => {
     setStatus('Menghapus karya dari Firestore...');
     await deleteWorkFromFirestore(id);
@@ -115,6 +104,7 @@ function wireDashboardEvents() {
     };
   });
 
+  $('admin-refresh-btn')?.addEventListener('click', () => refreshDashboard());
   $('w-add-link').onclick = () => addLinkRow('Instagram', '');
   $('w-link-file').addEventListener('input', renderWorkImagePreview);
   $('cv-tipe').addEventListener('change', updateCvFormLabels);
@@ -165,6 +155,7 @@ function wireDashboardEvents() {
         tanggal: $('w-tanggal').value,
         tipe_media: $('w-media').value,
         kategori: $('w-kategori').value,
+        subCategory: $('w-subcategory')?.value || '',
         deskripsi: $('w-deskripsi').value,
         link_file: $('w-link-file').value,
         link_demo: readWorkLinks(),

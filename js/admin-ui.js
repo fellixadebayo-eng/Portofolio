@@ -139,7 +139,9 @@ export function renderAdminWorksList(works, onDeleteWork) {
 
     const info = document.createElement('div');
     info.className = 'min-w-0 flex-1';
-    const badges = [w.kategori, w.tanggal];
+    const badges = [w.kategori];
+    if (w.subCategory) badges.push(w.subCategory);
+    badges.push(w.tanggal);
     if (w.is_recruiter_pick) badges.push('Pilihan Rekruter');
     if (w.is_private) badges.push('PRIVAT');
 
@@ -166,6 +168,7 @@ export function renderAdminWorksList(works, onDeleteWork) {
       $('w-tanggal').value = w.tanggal;
       $('w-media').value = w.tipe_media;
       $('w-kategori').value = w.kategori;
+      if ($('w-subcategory')) $('w-subcategory').value = w.subCategory || '';
       $('w-deskripsi').value = w.deskripsi;
       $('w-link-file').value = w.link_file;
       setWorkLinks(w.link_demo);

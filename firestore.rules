@@ -89,6 +89,7 @@ service cloud.firestore {
           'tanggal',
           'judul',
           'kategori',
+          'subCategory',
           'deskripsi',
           'link_file',
           'link_demo',
@@ -101,6 +102,7 @@ service cloud.firestore {
         && data.tanggal is string && data.tanggal.size() <= 20 && data.tanggal.matches('^\\d{4}-\\d{2}-\\d{2}$')
         && data.judul is string && data.judul.size() >= 1 && data.judul.size() <= 300
         && data.kategori is string && data.kategori.size() >= 1 && data.kategori.size() <= 120
+        && (!('subCategory' in data) || (data.subCategory is string && data.subCategory.size() <= 80))
         && (!('deskripsi' in data) || (data.deskripsi is string && data.deskripsi.size() <= 30000))
         && (!('link_file' in data) || (data.link_file is string && data.link_file.size() <= 4000))
         && (!('link_demo' in data) || (data.link_demo is string && data.link_demo.size() <= 2000))
@@ -205,6 +207,7 @@ service cloud.firestore {
           'tanggal',
           'judul',
           'kategori',
+          'subCategory',
           'deskripsi',
           'link_file',
           'link_demo',

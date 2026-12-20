@@ -12,6 +12,7 @@ import {
   wirePortfolioDropdown,
 } from './render.js';
 import { initThemeToggle } from './theme.js';
+import { getRoomDescription, getRoomSubtitle, resolveMuseumRoom } from './museum.js';
 
 let allWorks = [];
 let currentProfile = null;
@@ -99,29 +100,30 @@ function applyFiltersAndRender() {
   const query = (searchInput?.value || '').trim().toLowerCase();
   const mediaType = mediaSelect?.value || 'all';
   const activeCat = pageKind === 'category' ? getQueryCategory() : '';
+  const activeRoom = activeCat ? resolveMuseumRoom(activeCat) : '';
 
-  renderPortfolioDropdown(categories, activeCat);
+  renderPortfolioDropdown(categories, activeRoom);
   renderStats({ works: allWorks, categories, source: currentSource });
   renderCategoryNav(
     document.getElementById('dynamic-category-nav'),
     categories,
     allWorks,
-    activeCat
+    activeRoom
   );
 
   if (pageKind === 'category') {
-    updateCategoryHeader(activeCat);
+    updateCategoryHeader(activeRoom);
   }
 
   const filtered = allWorks.filter((work) => {
-    if (activeCat && work.kategori.toLowerCase() !== activeCat.toLowerCase()) {
+    if (activeRoom && work.kategori !== activeRoom) {
       return false;
     }
     if (mediaType !== 'all' && work.tipe_media !== mediaType) {
       return false;
     }
     if (query) {
-      const hay = `${work.judul} ${work.kategori} ${work.deskripsi}`.toLowerCase();
+      const hay = `${work.judul} ${work.kategori} ${work.subCategory || ''} ${work.deskripsi}`.toLowerCase();
       if (!hay.includes(query)) return false;
     }
     return true;
@@ -129,7 +131,9 @@ function applyFiltersAndRender() {
 
   const countEl = document.getElementById('works-result-count');
   if (countEl) {
-    countEl.textContent = `Menampilkan ${filtered.length} dari ${allWorks.length} entri`;
+    countEl.textContent = activeRoom
+      ? `${filtered.length} karya di ruangan ${activeRoom}`
+      : `${filtered.length} karya di seluruh museum`;
   }
 
   renderWorksGrid(document.getElementById('works-grid'), filtered, openDetailModal);
@@ -144,22 +148,24 @@ function updateCategoryHeader(activeCat) {
   const siteLabel = currentProfile?.site_name || 'Portofolio';
 
   if (!activeCat) {
-    if (titleEl) titleEl.textContent = 'Semua Kategori';
+    if (titleEl) titleEl.textContent = 'Semua Ruangan';
     if (descEl) {
       descEl.textContent =
-        'Jelajahi seluruh proyek, dokumen, dan catatan terbuka dari semua kategori Digital Museum.';
+        'Jelajahi seluruh proyek, desain, tulisan, dan arsip kegiatan dari keempat ruangan Digital Museum.';
     }
     sepEl?.classList.add('hidden');
     crumbEl?.classList.add('hidden');
-    document.title = `Kategori Karya — ${siteLabel}`;
+    document.title = `Semua Ruangan — ${siteLabel}`;
     return;
   }
 
-  if (titleEl) titleEl.textContent = activeCat;
+  const subtitle = getRoomSubtitle(activeCat);
+  if (titleEl) titleEl.textContent = subtitle ? `${activeCat} — ${subtitle}` : activeCat;
   if (descEl) {
     descEl.textContent =
+      getRoomDescription(activeCat) ||
       CONFIG.CATEGORY_DESCRIPTIONS[activeCat] ||
-      `Kumpulan karya, dokumentasi, dan catatan pada topik ${activeCat}.`;
+      `Kumpulan karya, dokumentasi, dan catatan pada ruangan ${activeCat}.`;
   }
   if (sepEl && crumbEl) {
     sepEl.classList.remove('hidden');

@@ -57,29 +57,29 @@
     <script src="./shared-navbar.js"></script>
 
     <main class="flex-1">
-      <section class="dg-band-calm border-b border-[#e5e2dc] dark:border-[#2a2a26] bg-[#f3f1ec]/55 dark:bg-[#161614]/55">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <section class="dg-band-calm border-b border-[#e5e2dc] dark:border-[#2a2a26]">
+        <div class="max-w-[1080px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div>
             <div class="flex items-center gap-2 text-xs text-[#78716c] dark:text-[#a8a29e] mb-3">
               <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>
               <span aria-hidden="true">/</span>
-              <span>Portofolio</span>
+              <span>Ruangan Museum</span>
               <span id="breadcrumb-cat-sep" class="hidden" aria-hidden="true">/</span>
               <span id="breadcrumb-cat-name" class="hidden text-[#141413] dark:text-[#f4f3ee]"></span>
             </div>
             <h1 id="category-page-title" class="font-editorial headline-balance text-3xl sm:text-4xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee]">
-              Direktori Kategori
+              Semua Ruangan
             </h1>
-            <p id="category-page-desc" class="mt-2.5 text-sm sm:text-base text-[#57534e] dark:text-[#a8a29e] max-w-2xl">
-              Pilih kategori untuk meninjau proyek, dokumen, maupun catatan spesifik dalam topik tertentu.
+            <p id="category-page-desc" class="mt-3 text-sm sm:text-base text-[#57534e] dark:text-[#a8a29e] max-w-2xl">
+              Pilih ruangan untuk meninjau proyek, desain, tulisan, dan arsip kegiatan Digital Museum.
             </p>
           </div>
 
-          <!-- Dynamic Category Tabs -->
+          <!-- 4 Museum Room Tabs -->
           <nav
             id="dynamic-category-nav"
-            aria-label="Pilih kategori"
-            class="mt-7 flex flex-wrap items-center gap-2"
+            aria-label="Pilih ruangan museum"
+            class="mt-8 flex flex-wrap items-start gap-x-7 gap-y-3"
           ></nav>
 
           <!-- Search & Media Filter within Category -->
@@ -123,13 +123,13 @@
         </div>
       </section>
 
-      <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div id="works-grid" class="flex flex-col gap-3"></div>
+      <section class="max-w-[1080px] mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div id="works-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10"></div>
       </section>
     </main>
 
     <footer class="border-t border-[#e5e2dc] dark:border-[#2a2a26] no-print">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#78716c] dark:text-[#a8a29e]">
+      <div class="max-w-[1080px] mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#78716c] dark:text-[#a8a29e]">
         <p data-profile="footer_text" class="whitespace-pre-line"></p>
         <div class="flex flex-wrap items-center gap-5">
           <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>

@@ -6,12 +6,11 @@
   var SITE_NAME_DEFAULT = 'Fellix Adebayo';
   var THEME_STORAGE_KEY = 'dg_theme';
   var PROFILE_STORAGE_KEY = 'dg_profile_cache_v1';
-  var DEFAULT_CATEGORIES = [
-    'Web Developer',
-    'In-App Developer',
-    'Design',
-    'Kepanitiaan dan Organisasi',
-    'Writing',
+  var DEFAULT_ROOMS = [
+    { id: 'Teknologi', name: 'Teknologi', subtitle: 'Web & In-App' },
+    { id: 'Galeri', name: 'Galeri', subtitle: 'Desain & Visual' },
+    { id: 'Perpustakaan', name: 'Perpustakaan', subtitle: 'Tulisan & Catatan' },
+    { id: 'Arsip', name: 'Arsip', subtitle: 'Kepanitiaan & Organisasi' },
   ];
 
   var SUN_ICON =
@@ -27,8 +26,8 @@
     '.dg-sn-header{--dg-sn-bg:rgba(255,255,255,0.92);--dg-sn-bg-solid:#ffffff;--dg-sn-surface:#ffffff;--dg-sn-subtle:#f5f5f5;--dg-sn-text:#111111;--dg-sn-text-secondary:#525252;--dg-sn-text-muted:#737373;--dg-sn-border:#e5e5e5;--dg-sn-accent:#111111;position:sticky;top:0;z-index:40;width:100%;border-bottom:1px solid var(--dg-sn-border);background-color:var(--dg-sn-bg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--dg-sn-text);font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;}',
     'html.dark .dg-sn-header{--dg-sn-bg:rgba(10,10,10,0.92);--dg-sn-bg-solid:#0a0a0a;--dg-sn-surface:#141414;--dg-sn-subtle:#1a1a1a;--dg-sn-text:#f5f5f4;--dg-sn-text-secondary:#a3a3a3;--dg-sn-text-muted:#737373;--dg-sn-border:#262626;--dg-sn-accent:#f5f5f4;}',
     '.dg-sn-header,.dg-sn-header *,.dg-sn-header *::before,.dg-sn-header *::after{box-sizing:border-box;}',
-    '.dg-sn-container{max-width:72rem;margin:0 auto;padding:0 1rem;height:4rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;}',
-    '.dg-sn-container--minimal{max-width:64rem;gap:1rem;}',
+    '.dg-sn-container{max-width:1080px;margin:0 auto;padding:0 1rem;height:4rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;}',
+    '.dg-sn-container--minimal{max-width:1080px;gap:1rem;}',
     '@media (min-width:640px){.dg-sn-container{padding:0 1.5rem;}}',
     '@media (min-width:1024px){.dg-sn-container{padding:0 2rem;}}',
     '.dg-sn-brand{font-family:"Fraunces",Georgia,serif;font-size:1.125rem;font-weight:600;letter-spacing:-0.025em;color:var(--dg-sn-text);text-decoration:none;white-space:nowrap;flex-shrink:0;}',
@@ -43,11 +42,14 @@
     '.dg-sn-chevron{opacity:0.75;flex-shrink:0;transition:transform 160ms ease;}',
     '.dg-sn-dropdown.is-open .dg-sn-chevron{transform:rotate(180deg);}',
     '.dg-sn-dropdown{position:relative;}',
-    '.dg-sn-dropdown-menu{position:absolute;right:0;top:100%;margin-top:0.5rem;width:15rem;border-radius:0.75rem;border:1px solid var(--dg-sn-border);background-color:var(--dg-sn-bg-solid);box-shadow:0 10px 25px -5px rgba(0,0,0,0.14),0 4px 10px -4px rgba(0,0,0,0.08);padding:0.375rem 0;z-index:50;}',
+    '.dg-sn-dropdown-menu{position:absolute;right:0;top:100%;margin-top:0.5rem;width:16.5rem;border-radius:0.75rem;border:1px solid var(--dg-sn-border);background-color:var(--dg-sn-bg-solid);box-shadow:0 12px 28px -8px rgba(0,0,0,0.14),0 4px 10px -4px rgba(0,0,0,0.06);padding:0.5rem 0;z-index:50;}',
     '.dg-sn-dropdown-menu::before{content:"";position:absolute;left:0;right:0;top:-0.625rem;height:0.625rem;}',
-    '.dg-sn-dropdown-item{display:block;padding:0.5rem 1rem;font-size:0.875rem;color:var(--dg-sn-text-secondary);text-decoration:none;transition:background-color 150ms ease,color 150ms ease;}',
+    '.dg-sn-dropdown-item{display:flex;flex-direction:column;gap:0.1rem;padding:0.6rem 1.05rem;font-size:0.875rem;color:var(--dg-sn-text);text-decoration:none;transition:background-color 150ms ease,color 150ms ease;}',
     '.dg-sn-dropdown-item:hover{color:var(--dg-sn-text);background-color:var(--dg-sn-subtle);}',
-    '.dg-sn-dropdown-item--active{font-weight:600;color:var(--dg-sn-accent);background-color:var(--dg-sn-subtle);}',
+    '.dg-sn-dropdown-item--active{background-color:var(--dg-sn-subtle);}',
+    '.dg-sn-dropdown-item--active .dg-sn-item-title{font-weight:700;}',
+    '.dg-sn-item-title{font-size:0.875rem;font-weight:600;line-height:1.25;color:var(--dg-sn-text);}',
+    '.dg-sn-item-sub{font-size:0.72rem;font-weight:400;line-height:1.25;color:var(--dg-sn-text-muted);}',
     '.dg-sn-dropdown-item--all-active{font-weight:600;color:var(--dg-sn-text);background-color:var(--dg-sn-subtle);}',
     '.dg-sn-dropdown-divider{margin:0.25rem 0;border-top:1px solid var(--dg-sn-border);}',
     '.dg-sn-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;padding:0;margin:0;border-radius:0.5rem;border:1px solid var(--dg-sn-border);background-color:var(--dg-sn-surface);color:var(--dg-sn-text-secondary);cursor:pointer;flex-shrink:0;transition:border-color 150ms ease,color 150ms ease;}',
@@ -163,23 +165,41 @@
     return a;
   }
 
-  function renderCategories(categories, activeCat) {
+  function buildRoomLink(href, className, name, subtitle) {
+    var a = document.createElement('a');
+    a.href = href;
+    a.className = className;
+    var titleEl = document.createElement('span');
+    titleEl.className = 'dg-sn-item-title';
+    titleEl.textContent = name;
+    a.appendChild(titleEl);
+    if (subtitle) {
+      var subEl = document.createElement('span');
+      subEl.className = 'dg-sn-item-sub';
+      subEl.textContent = subtitle;
+      a.appendChild(subEl);
+    }
+    return a;
+  }
+
+  function renderCategories(_categories, activeCat) {
     var menuEl = document.getElementById('portfolio-dropdown-menu');
     var mobileEl = document.getElementById('mobile-portfolio-links');
     var route = detectActiveRoute();
     var isCategoryPage = route.page === 'category';
     var currentCat = typeof activeCat === 'string' ? activeCat : route.cat;
-    var list = Array.isArray(categories) && categories.length ? categories : DEFAULT_CATEGORIES;
+    var list = DEFAULT_ROOMS;
 
     if (menuEl) {
       menuEl.innerHTML = '';
       for (var i = 0; i < list.length; i++) {
-        var cat = list[i];
-        var isActive = isCategoryPage && currentCat && currentCat.toLowerCase() === cat.toLowerCase();
-        var item = buildLink(
-          PORTFOLIO_BASE + 'category.html?cat=' + encodeURIComponent(cat),
+        var room = list[i];
+        var isActive = isCategoryPage && currentCat && currentCat.toLowerCase() === room.id.toLowerCase();
+        var item = buildRoomLink(
+          PORTFOLIO_BASE + 'category.html?cat=' + encodeURIComponent(room.id),
           'dg-sn-dropdown-item' + (isActive ? ' dg-sn-dropdown-item--active' : ''),
-          cat
+          room.name,
+          room.subtitle
         );
         item.setAttribute('role', 'menuitem');
         menuEl.appendChild(item);
@@ -189,13 +209,14 @@
     if (mobileEl) {
       mobileEl.innerHTML = '';
       for (var j = 0; j < list.length; j++) {
-        var mCat = list[j];
-        var mActive = isCategoryPage && currentCat && currentCat.toLowerCase() === mCat.toLowerCase();
+        var mRoom = list[j];
+        var mActive = isCategoryPage && currentCat && currentCat.toLowerCase() === mRoom.id.toLowerCase();
         mobileEl.appendChild(
-          buildLink(
-            PORTFOLIO_BASE + 'category.html?cat=' + encodeURIComponent(mCat),
+          buildRoomLink(
+            PORTFOLIO_BASE + 'category.html?cat=' + encodeURIComponent(mRoom.id),
             'dg-sn-mobile-sublink' + (mActive ? ' dg-sn-mobile-sublink--active' : ''),
-            mCat
+            mRoom.name,
+            mRoom.subtitle
           )
         );
       }
@@ -321,7 +342,7 @@
     var brandEl = target.querySelector('[data-profile="site_name"]');
     if (brandEl) brandEl.textContent = siteName;
 
-    renderCategories(DEFAULT_CATEGORIES, route.cat);
+    renderCategories(DEFAULT_ROOMS, route.cat);
     syncThemeButton();
     wireInteractions();
   }

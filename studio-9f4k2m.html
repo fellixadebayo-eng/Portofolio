@@ -157,6 +157,9 @@
             <p id="admin-status" class="text-xs text-[#57534e] dark:text-[#a8a29e]">Siap terhubung ke Cloud Firestore &amp; Cloudinary.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="admin-refresh-btn" class="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c]">
+              Segarkan Data
+            </button>
             <a href="./private.html" class="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c]">
               Kembali ke Catatan Privat
             </a>
@@ -201,10 +204,20 @@
                 </select>
               </div>
             </div>
-            <div>
-              <label for="w-kategori" class="block text-xs font-medium mb-1">Kategori *</label>
-              <input id="w-kategori" list="w-cat-list" required placeholder="Contoh: Web Developer" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] outline-none focus:border-[#1d4ed8]" />
-              <datalist id="w-cat-list"></datalist>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="w-kategori" class="block text-xs font-medium mb-1">Ruangan Museum *</label>
+                <select id="w-kategori" required class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] outline-none focus:border-[#1d4ed8]">
+                  <option value="Teknologi">Teknologi — Web &amp; In-App</option>
+                  <option value="Galeri">Galeri — Desain &amp; Visual</option>
+                  <option value="Perpustakaan">Perpustakaan — Tulisan &amp; Catatan</option>
+                  <option value="Arsip">Arsip — Kepanitiaan &amp; Organisasi</option>
+                </select>
+              </div>
+              <div>
+                <label for="w-subcategory" class="block text-xs font-medium mb-1">Sub-kategori / Tag <span class="text-[#78716c] font-normal">(opsional)</span></label>
+                <input id="w-subcategory" placeholder="Misal: Cooking, Web Developer" class="w-full px-3 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] outline-none focus:border-[#1d4ed8]" />
+              </div>
             </div>
             <div>
               <label for="w-deskripsi" class="block text-xs font-medium mb-1">Deskripsi / Catatan Lengkap</label>
