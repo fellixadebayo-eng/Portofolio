@@ -81,6 +81,13 @@ export async function loadLibraryCatalog() {
       };
     });
   } catch (err) {
+    if (
+      err?.code === 'permission-denied' ||
+      String(err?.message || '').includes('Missing or insufficient permissions')
+    ) {
+      console.warn('Katalog perpustakaan (library_catalog) belum dapat dibaca — pastikan firestore.rules terbaru sudah diterbitkan.');
+      return [];
+    }
     handleFirestoreError(err, OperationType.LIST, 'library_catalog');
     return [];
   }

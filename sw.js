@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dg-static-v4.7';
+const CACHE_NAME = 'dg-static-v4.8';
 
 const SHELL_ASSETS = [
   './',

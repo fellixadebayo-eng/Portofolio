@@ -63,6 +63,13 @@ export async function loadWorksCatalog() {
       };
     });
   } catch (err) {
+    if (
+      err?.code === 'permission-denied' ||
+      String(err?.message || '').includes('Missing or insufficient permissions')
+    ) {
+      console.warn('Katalog terkunci (works_catalog) belum dapat dibaca — pastikan firestore.rules terbaru sudah diterbitkan.');
+      return [];
+    }
     handleFirestoreError(err, OperationType.LIST, 'works_catalog');
     return [];
   }
