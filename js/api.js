@@ -21,12 +21,13 @@ import {
   initFirebase,
   OperationType,
 } from './firebase.js';
-import { inferLegacySubCategory, MUSEUM_ROOMS, resolveMuseumRoom } from './museum.js';
+import { inferLegacySubCategory, MUSEUM_ROOMS, normalizeVisibility, resolveMuseumRoom } from './museum.js';
 
 export function normalizeWork(raw, docId = '') {
   const rawCategory = String(raw.kategori || raw.Kategori || 'Perpustakaan').trim();
   const room = resolveMuseumRoom(rawCategory);
   const subCategory = inferLegacySubCategory(rawCategory, raw.subCategory || raw.sub_category || raw.tag);
+  const isPrivate = raw.is_private === true || String(raw.is_private).toUpperCase() === 'TRUE';
   return {
     id: String(docId || raw.id || raw.ID || `work_${Date.now()}`),
     tanggal: String(raw.tanggal || raw.Tanggal || new Date().toISOString().slice(0, 10)).slice(0, 10),
@@ -39,12 +40,13 @@ export function normalizeWork(raw, docId = '') {
     tipe_media: String(raw.tipe_media || raw.Tipe_Media || 'article').trim(),
     is_recruiter_pick:
       raw.is_recruiter_pick === true || String(raw.is_recruiter_pick).toUpperCase() === 'TRUE',
-    is_private: raw.is_private === true || String(raw.is_private).toUpperCase() === 'TRUE',
+    is_private: isPrivate,
+    visibility: normalizeVisibility(raw.visibility, isPrivate),
   };
 }
 
 export function normalizeProfile(raw) {
-  const merged = { ...DEFAULT_PROFILE, cv_drive_url: '' };
+  const merged = { ...DEFAULT_PROFILE, cv_drive_url: '', drive_library_folder_id: '' };
   if (raw && typeof raw === 'object') {
     for (const key of Object.keys(merged)) {
       if (typeof raw[key] === 'string' && raw[key].trim()) {

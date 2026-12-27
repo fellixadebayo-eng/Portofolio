@@ -10,7 +10,10 @@ import {
   renderContactWithLinks,
   renderRecruiterCvSection,
 } from './profile-sections.js';
-import { MUSEUM_ROOMS, resolveMuseumRoom } from './museum.js';
+import { getVisibilityLabel, MUSEUM_ROOMS, resolveMuseumRoom } from './museum.js';
+
+const LOCK_CARD_SVG =
+  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path stroke-linecap="round" d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>';
 
 export { renderRecruiterCvSection };
 
@@ -310,6 +313,20 @@ function buildMinimalDarkPlaceholder(roomName) {
 function buildMuseumCardMedia(work) {
   const wrap = document.createElement('div');
   wrap.className = 'dg-museum-thumb-wrap';
+
+  if (work.isLockedStub) {
+    const placeholder = document.createElement('div');
+    placeholder.className = 'dg-museum-placeholder flex-col gap-2';
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'dg-museum-placeholder-label';
+    iconWrap.innerHTML = LOCK_CARD_SVG;
+    const label = document.createElement('span');
+    label.className = 'dg-museum-placeholder-label';
+    label.textContent = getVisibilityLabel(work.visibility);
+    placeholder.append(iconWrap, label);
+    wrap.appendChild(placeholder);
+    return wrap;
+  }
 
   const thumbUrl = extractWorkThumbnail(work);
   if (!thumbUrl) {

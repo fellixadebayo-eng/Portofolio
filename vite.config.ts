@@ -46,6 +46,8 @@ export default defineConfig(() => {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           category: path.resolve(__dirname, 'category.html'),
+          perpustakaan: path.resolve(__dirname, 'perpustakaan.html'),
+          login: path.resolve(__dirname, 'login.html'),
           showcase: path.resolve(__dirname, 'showcase.html'),
           private: path.resolve(__dirname, 'private.html'),
           studio: path.resolve(__dirname, 'studio-9f4k2m.html'),

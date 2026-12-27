@@ -12,9 +12,15 @@ import {
   wirePortfolioDropdown,
 } from './render.js';
 import { initThemeToggle } from './theme.js';
-import { getRoomDescription, getRoomSubtitle, resolveMuseumRoom } from './museum.js';
+import { getRoomDescription, getRoomSubtitle, isPasswordTier, resolveMuseumRoom } from './museum.js';
+import { getAccessTier, subscribeAuth } from './firebase.js';
+import { loadWorksCatalog, loadWorksForTier } from './firestore-crud.js';
+import { openUnlockModal } from './unlock-modal.js';
 
 let allWorks = [];
+let lockedCatalogWorks = [];
+let unlockedTierWorks = [];
+let currentAccessTier = 'public';
 let currentProfile = null;
 let currentCvEntries = [];
 let currentCvDriveUrl = '';
@@ -56,7 +62,7 @@ function wirePrivateEntry() {
       clearTimeout(tapTimer);
       if (tapCount >= 3) {
         tapCount = 0;
-        window.location.href = './private.html';
+        window.location.href = './login.html';
         return;
       }
       tapTimer = setTimeout(() => {
@@ -70,7 +76,7 @@ function wirePrivateEntry() {
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'p') {
       e.preventDefault();
-      window.location.href = './private.html';
+      window.location.href = './login.html';
     }
   });
 }
@@ -102,12 +108,30 @@ function applyFiltersAndRender() {
   const activeCat = pageKind === 'category' ? getQueryCategory() : '';
   const activeRoom = activeCat ? resolveMuseumRoom(activeCat) : '';
 
+  const mergedMap = new Map();
+  for (const w of allWorks) {
+    if (w.kategori !== 'Perpustakaan') mergedMap.set(w.id, w);
+  }
+  for (const stub of lockedCatalogWorks) {
+    if (stub.kategori !== 'Perpustakaan' && !mergedMap.has(stub.id)) {
+      mergedMap.set(stub.id, stub);
+    }
+  }
+  for (const uw of unlockedTierWorks) {
+    if (uw.kategori !== 'Perpustakaan') {
+      mergedMap.set(uw.id, uw);
+    }
+  }
+  const portfolioWorks = Array.from(mergedMap.values()).sort((a, b) =>
+    (b.tanggal || '').localeCompare(a.tanggal || '')
+  );
+
   renderPortfolioDropdown(categories, activeRoom);
-  renderStats({ works: allWorks, categories, source: currentSource });
+  renderStats({ works: portfolioWorks, categories, source: currentSource });
   renderCategoryNav(
     document.getElementById('dynamic-category-nav'),
     categories,
-    allWorks,
+    portfolioWorks,
     activeRoom
   );
 
@@ -115,7 +139,7 @@ function applyFiltersAndRender() {
     updateCategoryHeader(activeRoom);
   }
 
-  const filtered = allWorks.filter((work) => {
+  const filtered = portfolioWorks.filter((work) => {
     if (activeRoom && work.kategori !== activeRoom) {
       return false;
     }
@@ -133,10 +157,28 @@ function applyFiltersAndRender() {
   if (countEl) {
     countEl.textContent = activeRoom
       ? `${filtered.length} karya di ruangan ${activeRoom}`
-      : `${filtered.length} karya di seluruh museum`;
+      : `${filtered.length} karya di seluruh portofolio`;
   }
 
-  renderWorksGrid(document.getElementById('works-grid'), filtered, openDetailModal);
+  const handleOpenWork = (work) => {
+    if (work.isLockedStub) {
+      openUnlockModal({
+        title: work.judul,
+        visibility: work.visibility,
+        onUnlocked: async (tier) => {
+          currentAccessTier = tier;
+          await loadLockedAndUnlockedWorks(tier);
+          applyFiltersAndRender();
+          const refreshed = unlockedTierWorks.find((x) => x.id === work.id);
+          if (refreshed) openDetailModal(refreshed);
+        },
+      });
+      return;
+    }
+    openDetailModal(work);
+  };
+
+  renderWorksGrid(document.getElementById('works-grid'), filtered, handleOpenWork);
 }
 
 function updateCategoryHeader(activeCat) {
@@ -151,7 +193,7 @@ function updateCategoryHeader(activeCat) {
     if (titleEl) titleEl.textContent = 'Semua Ruangan';
     if (descEl) {
       descEl.textContent =
-        'Jelajahi seluruh proyek, desain, tulisan, dan arsip kegiatan dari keempat ruangan Digital Museum.';
+        'Jelajahi seluruh proyek, desain, dan arsip kegiatan dari ketiga ruangan portofolio.';
     }
     sepEl?.classList.add('hidden');
     crumbEl?.classList.add('hidden');
@@ -259,6 +301,31 @@ function init() {
   }
 
   refreshWorks(false);
+
+  if (getPageKind() !== 'showcase') {
+    subscribeAuth(async (user) => {
+      currentAccessTier = getAccessTier(user);
+      await loadLockedAndUnlockedWorks(currentAccessTier);
+      applyFiltersAndRender();
+    }).catch(() => {});
+  }
+}
+
+async function loadLockedAndUnlockedWorks(tier) {
+  try {
+    lockedCatalogWorks = await loadWorksCatalog();
+  } catch {
+    lockedCatalogWorks = [];
+  }
+  try {
+    if (tier === 'personal' || isPasswordTier(tier)) {
+      unlockedTierWorks = await loadWorksForTier(tier);
+    } else {
+      unlockedTierWorks = [];
+    }
+  } catch {
+    unlockedTierWorks = [];
+  }
 }
 
 document.addEventListener('DOMContentLoaded', init);

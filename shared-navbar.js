@@ -9,7 +9,6 @@
   var DEFAULT_ROOMS = [
     { id: 'Teknologi', name: 'Teknologi', subtitle: 'Web & In-App' },
     { id: 'Galeri', name: 'Galeri', subtitle: 'Desain & Visual' },
-    { id: 'Perpustakaan', name: 'Perpustakaan', subtitle: 'Tulisan & Catatan' },
     { id: 'Arsip', name: 'Arsip', subtitle: 'Kepanitiaan & Organisasi' },
   ];
 
@@ -99,8 +98,10 @@
     var activeCategory = (params.get('cat') || '').trim();
     if (path.indexOf('/playground') !== -1) return { page: 'playground', cat: '' };
     if (path.endsWith('category.html')) return { page: 'category', cat: activeCategory };
+    if (path.endsWith('perpustakaan.html')) return { page: 'perpustakaan', cat: '' };
+    if (path.endsWith('login.html')) return { page: 'login', cat: '' };
     if (path.endsWith('showcase.html')) return { page: 'showcase', cat: '' };
-    if (path.endsWith('private.html')) return { page: 'private', cat: '' };
+    if (path.endsWith('private.html')) return { page: 'login', cat: '' };
     if (path === '/' || path.endsWith('/portofolio/') || path.endsWith('index.html')) {
       return { page: 'index', cat: '' };
     }
@@ -316,6 +317,7 @@
       '          </a>',
       '          <div id="portfolio-dropdown-menu" role="menu" class="dg-sn-dropdown-menu dg-sn-hidden"></div>',
       '        </div>',
+      '        <a href="' + PORTFOLIO_BASE + 'perpustakaan.html" class="dg-sn-link' + (route.page === 'perpustakaan' ? ' dg-sn-link--active' : '') + '">Perpustakaan</a>',
       '        <a href="' + PLAYGROUND_URL + '" class="dg-sn-link' + (route.page === 'playground' ? ' dg-sn-link--active' : '') + '">Playground</a>',
       '      </nav>',
       '      <button type="button" id="theme-toggle-btn" aria-label="Aktifkan mode gelap" class="dg-sn-icon-btn">',
@@ -333,6 +335,7 @@
       '        <a href="' + PORTFOLIO_BASE + 'category.html" class="dg-sn-mobile-group-label' + (route.page === 'category' ? ' dg-sn-mobile-group-label--active' : '') + '" style="text-decoration:none;">Portofolio</a>',
       '        <div id="mobile-portfolio-links" class="dg-sn-mobile-sublinks"></div>',
       '      </div>',
+      '      <a href="' + PORTFOLIO_BASE + 'perpustakaan.html" class="dg-sn-mobile-link' + (route.page === 'perpustakaan' ? ' dg-sn-mobile-link--active' : '') + '">Perpustakaan</a>',
       '      <a href="' + PLAYGROUND_URL + '" class="dg-sn-mobile-link' + (route.page === 'playground' ? ' dg-sn-mobile-link--active' : '') + '">Playground</a>',
       '    </div>',
       '  </nav>',

@@ -14,13 +14,6 @@ export const MUSEUM_ROOMS = [
     legacyAliases: ['design', 'desain', 'galeri', 'desain & visual'],
   },
   {
-    id: 'Perpustakaan',
-    name: 'Perpustakaan',
-    subtitle: 'Tulisan & Catatan',
-    description: 'Esai, catatan belajar, dokumentasi riset, dan tulisan terbuka.',
-    legacyAliases: ['writing', 'tulisan', 'perpustakaan', 'tulisan & catatan'],
-  },
-  {
     id: 'Arsip',
     name: 'Arsip',
     subtitle: 'Kepanitiaan & Organisasi',
@@ -34,18 +27,52 @@ export const MUSEUM_ROOMS = [
   },
 ];
 
-const ROOM_MAP = new Map(MUSEUM_ROOMS.map((r) => [r.id.toLowerCase(), r]));
+export const PERPUSTAKAAN_ROOM = {
+  id: 'Perpustakaan',
+  name: 'Perpustakaan',
+  subtitle: 'Dokumen & Catatan',
+  description: 'Kumpulan dokumen Google Drive, tulisan, dan catatan terbuka maupun terbatas.',
+  legacyAliases: ['writing', 'tulisan', 'perpustakaan', 'tulisan & catatan', 'dokumen & catatan'],
+};
+
+const ALL_ROOMS = [...MUSEUM_ROOMS, PERPUSTAKAAN_ROOM];
+const ROOM_MAP = new Map(ALL_ROOMS.map((r) => [r.id.toLowerCase(), r]));
 
 const LEGACY_SUBCATEGORY_MAP = {
   'web developer': 'Web Developer',
   'in-app developer': 'In-App Developer',
 };
 
+export const PASSWORD_TIERS = ['password', 'rekan', 'keluarga'];
+
+export const VISIBILITY_TIERS = [
+  { id: 'public', label: 'Umum', description: 'Terbuka untuk siapa saja tanpa password' },
+  { id: 'password', label: 'Tamu', description: 'Terkunci — Password Tamu (tamu@fellix.id)' },
+  { id: 'rekan', label: 'Rekan', description: 'Terkunci — Password Rekan (rekan@fellix.id)' },
+  { id: 'keluarga', label: 'Keluarga', description: 'Terkunci — Password Keluarga (keluarga@fellix.id)' },
+  { id: 'personal', label: 'Personal', description: 'Tersembunyi — khusus akun Google pemilik' },
+];
+
+export function isPasswordTier(visibility) {
+  return PASSWORD_TIERS.includes(String(visibility || '').trim().toLowerCase());
+}
+
+export function normalizeVisibility(rawVisibility, legacyIsPrivate = false) {
+  const v = String(rawVisibility || '').trim().toLowerCase();
+  if (v === 'public' || v === 'personal' || PASSWORD_TIERS.includes(v)) return v;
+  return legacyIsPrivate ? 'password' : 'public';
+}
+
+export function getVisibilityLabel(visibility) {
+  const found = VISIBILITY_TIERS.find((t) => t.id === visibility);
+  return found ? found.label : 'Umum';
+}
+
 export function getMuseumRoom(nameOrId) {
   const key = String(nameOrId || '').trim().toLowerCase();
   if (!key) return null;
   if (ROOM_MAP.has(key)) return ROOM_MAP.get(key);
-  for (const room of MUSEUM_ROOMS) {
+  for (const room of ALL_ROOMS) {
     if (room.legacyAliases.includes(key)) return room;
   }
   return null;
@@ -70,7 +97,6 @@ export function inferLegacySubCategory(rawCategory, explicitSubCategory) {
   if (!key) return '';
   if (LEGACY_SUBCATEGORY_MAP[key]) return LEGACY_SUBCATEGORY_MAP[key];
 
-  // Preserve unexpected custom legacy names as subCategory so nothing gets lost
   if (!getMuseumRoom(key)) {
     return String(rawCategory).trim().slice(0, 80);
   }

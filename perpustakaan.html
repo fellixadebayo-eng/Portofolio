@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Perpustakaan — Fellix Adebayo</title>
+    <meta
+      name="description"
+      content="Daftar dokumen Google Drive dan catatan terkurasi dengan kontrol akses Umum, Password, dan Personal."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('dg_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              editorial: ['Fraunces', 'Georgia', 'serif'],
+              sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="./css/editorial-calm.css" />
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#faf9f6] text-[#141413] dark:bg-[#0d0d0c] dark:text-[#f4f3ee] selection:bg-[#111111] selection:text-white dark:selection:bg-[#f5f5f4] dark:selection:text-[#111111]">
+    <div id="shared-navbar"></div>
+    <script src="./shared-navbar.js"></script>
+
+    <main class="flex-1">
+      <section class="dg-band-calm border-b border-[#e5e2dc] dark:border-[#2a2a26]">
+        <div class="max-w-[1080px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+            <div class="max-w-2xl">
+              <div class="flex items-center gap-2 text-xs text-[#78716c] dark:text-[#a8a29e] mb-3">
+                <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>
+                <span aria-hidden="true">/</span>
+                <span class="text-[#141413] dark:text-[#f4f3ee]">Perpustakaan</span>
+              </div>
+              <h1 class="font-editorial headline-balance text-3xl sm:text-4xl font-semibold tracking-tight text-[#141413] dark:text-[#f4f3ee]">
+                Perpustakaan
+              </h1>
+              <p class="mt-3 text-sm sm:text-base text-[#57534e] dark:text-[#a8a29e]">
+                Kumpulan dokumen Google Drive dan catatan tertulis yang disusun rapi per folder sesuai tingkat akses Anda.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+              <span
+                id="lib-access-label"
+                class="text-xs font-mono-tabular uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3]"
+              ></span>
+              <button
+                type="button"
+                id="lib-logout-btn"
+                class="hidden inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[#d4d4d4] dark:border-[#333333] text-[#525252] dark:text-[#a3a3a3] hover:text-[#111111] dark:hover:text-[#f5f5f4] hover:border-[#111111] dark:hover:border-[#f5f5f4] transition-colors whitespace-nowrap"
+              >
+                Kunci Kembali
+              </button>
+            </div>
+          </div>
+
+          <!-- Adaptive Folder Filter Tabs -->
+          <nav
+            id="lib-folder-tabs"
+            aria-label="Filter folder perpustakaan"
+            class="dg-room-tabs-bar dg-no-scrollbar mt-10 w-full flex flex-nowrap items-end justify-start gap-6 overflow-x-auto"
+          ></nav>
+
+          <!-- Search & Count -->
+          <div class="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="relative flex-1 max-w-md">
+              <svg
+                class="w-4 h-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+              </svg>
+              <input
+                id="lib-search-input"
+                type="search"
+                placeholder="Cari dokumen atau catatan..."
+                aria-label="Cari dokumen di perpustakaan"
+                class="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-[#ffffff] dark:bg-[#141414] border border-[#e5e2dc] dark:border-[#2a2a26] text-[#141413] dark:text-[#f4f3ee] placeholder:text-[#78716c] focus:border-[#111111] dark:focus:border-[#f5f5f4] outline-none"
+              />
+            </div>
+
+            <span id="lib-result-count" class="text-xs font-mono-tabular text-[#78716c] dark:text-[#a8a29e] sm:ml-auto">
+              Memuat...
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="max-w-[1080px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div id="lib-error-box" class="hidden mb-6 p-4 rounded-xl border border-[#d4d4d4] dark:border-[#333333] text-sm text-[#525252] dark:text-[#a3a3a3]"></div>
+        <div id="lib-content-list" class="divide-y divide-[#e5e2dc] dark:divide-[#262626] border-t border-b border-[#e5e2dc] dark:border-[#262626]"></div>
+      </section>
+    </main>
+
+    <footer class="border-t border-[#e5e2dc] dark:border-[#2a2a26] no-print">
+      <div class="max-w-[1080px] mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#78716c] dark:text-[#a8a29e]">
+        <p data-profile="footer_text" class="whitespace-pre-line">Digital Museum &amp; Arsip Pribadi</p>
+        <div class="flex flex-wrap items-center gap-5">
+          <a href="./index.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Beranda</a>
+          <a href="./category.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Portofolio</a>
+          <a href="./perpustakaan.html" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Perpustakaan</a>
+          <a href="https://fellixadebayo-eng.github.io/playground/" class="hover:text-[#141413] dark:hover:text-[#f4f3ee] transition-colors">Playground</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('dg_profile_cache_v1');
+          if (!raw) return;
+          var p = JSON.parse(raw);
+          if (p && typeof p.footer_text === 'string' && p.footer_text.trim()) {
+            var ft = document.querySelector('footer [data-profile="footer_text"]');
+            if (ft) ft.textContent = p.footer_text.trim();
+          }
+          if (p && typeof p.site_name === 'string' && p.site_name.trim()) {
+            document.title = 'Perpustakaan — ' + p.site_name.trim();
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" src="./js/library.js"></script>
+  </body>
+</html>

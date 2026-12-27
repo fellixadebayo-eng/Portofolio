@@ -1,4 +1,5 @@
 import { parseLabeledLinks, parseLinkList, sanitizeImageUrl } from './config.js';
+import { getVisibilityLabel } from './museum.js';
 
 const LINK_PRESETS = ['Repositori', 'Instagram', 'Website / Demo', 'YouTube', 'LinkedIn', 'Figma'];
 const $ = (id) => document.getElementById(id);
@@ -143,7 +144,8 @@ export function renderAdminWorksList(works, onDeleteWork) {
     if (w.subCategory) badges.push(w.subCategory);
     badges.push(w.tanggal);
     if (w.is_recruiter_pick) badges.push('Pilihan Rekruter');
-    if (w.is_private) badges.push('PRIVAT');
+    const vis = w.visibility || (w.is_private ? 'password' : 'public');
+    if (vis !== 'public') badges.push(getVisibilityLabel(vis).toUpperCase());
 
     const titleEl = document.createElement('p');
     titleEl.className = 'text-sm font-semibold truncate';
@@ -173,7 +175,8 @@ export function renderAdminWorksList(works, onDeleteWork) {
       $('w-link-file').value = w.link_file;
       setWorkLinks(w.link_demo);
       $('w-pick').checked = Boolean(w.is_recruiter_pick);
-      $('w-priv').checked = Boolean(w.is_private);
+      const visSel = $('w-visibility');
+      if (visSel) visSel.value = w.visibility || (w.is_private ? 'password' : 'public');
       renderWorkImagePreview();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };

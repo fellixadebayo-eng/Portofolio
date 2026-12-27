@@ -1,17 +1,20 @@
-const CACHE_NAME = 'dg-static-v4.1';
+const CACHE_NAME = 'dg-static-v4.4';
 
 const SHELL_ASSETS = [
   './',
   './index.html',
   './category.html',
+  './perpustakaan.html',
+  './login.html',
   './showcase.html',
-  './private.html',
   './shared-navbar.js',
   './css/styles.css',
   './css/editorial-calm.css',
   './js/config.js',
   './js/museum.js',
   './js/firebase.js',
+  './js/drive.js',
+  './js/library-crud.js',
   './js/cloudinary.js',
   './js/theme.js',
   './js/api.js',
@@ -19,8 +22,11 @@ const SHELL_ASSETS = [
   './js/profile-sections.js',
   './js/render.js',
   './js/modal.js',
+  './js/unlock-modal.js',
   './js/app.js',
-  './js/private.js',
+  './js/library.js',
+  './js/login.js',
+  './js/admin-library.js',
   './js/admin-ui.js',
   './js/admin.js',
 ];

@@ -25,6 +25,11 @@ import {
   setWorkLinks,
   updateCvFormLabels,
 } from './admin-ui.js';
+import {
+  initAdminLibraryTab,
+  refreshAdminLibraryList,
+  syncAdminLibraryProfile,
+} from './admin-library.js';
 import { initThemeToggle } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
@@ -83,6 +88,8 @@ async function refreshDashboard() {
     const bundle = await loadAdminBundle();
     state = { works: bundle.works, cv: bundle.cvEntries, profile: bundle.profile };
     renderDashboardLists();
+    syncAdminLibraryProfile(state.profile);
+    await refreshAdminLibraryList();
     setStatus(`Terhubung ke Cloud Firestore (${state.works.length} karya, ${state.cv.length} entri CV).`);
   } catch (err) {
     setStatus(`Gagal memuat Firestore: ${err.message}`, true);
@@ -160,7 +167,8 @@ function wireDashboardEvents() {
         link_file: $('w-link-file').value,
         link_demo: readWorkLinks(),
         is_recruiter_pick: $('w-pick').checked,
-        is_private: $('w-priv').checked,
+        visibility: $('w-visibility')?.value || 'public',
+        is_private: ($('w-visibility')?.value || 'public') !== 'public',
       });
       $('work-form').reset();
       $('w-id').value = '';
@@ -229,6 +237,7 @@ async function init() {
   setWorkLinks('');
   updateCvFormLabels();
   wireDashboardEvents();
+  initAdminLibraryTab();
 
   $('google-login-btn').onclick = async () => {
     const errEl = $('admin-login-error');
@@ -250,7 +259,7 @@ async function init() {
       if (errEl) {
         errEl.textContent =
           err?.code === 'auth/user-mismatch'
-            ? 'Akun Google tidak cocok dengan akun admin yang login di Halaman Privat.'
+            ? 'Akun Google tidak cocok dengan akun admin yang login di Halaman Masuk.'
             : err.message || 'Gagal verifikasi login Google tahap kedua.';
         errEl.classList.remove('hidden');
       }

@@ -86,17 +86,17 @@
           <div>
             <p class="text-xs font-medium text-[#1d4ed8] dark:text-[#60a5fa]">Proteksi Akses Dua Tahap</p>
             <h1 class="mt-1 font-editorial text-2xl sm:text-3xl font-semibold text-[#141413] dark:text-[#f4f3ee]">
-              Masuk dari Halaman Privat Dulu
+              Masuk dari Halaman Login Dulu
             </h1>
             <p class="mt-2 text-sm leading-relaxed text-[#57534e] dark:text-[#a8a29e]">
-              Demi keamanan, Ruang Pengelola hanya dapat dibuka setelah Anda melakukan login pertama melalui Halaman Privat pada sesi browser ini.
+              Demi keamanan, Ruang Pengelola hanya dapat dibuka setelah Anda melakukan login pertama melalui Halaman Masuk pada sesi browser ini.
             </p>
           </div>
           <a
-            href="./private.html"
+            href="./login.html"
             class="w-full inline-flex items-center justify-center px-5 py-3 text-sm font-semibold rounded-lg bg-[#141413] hover:bg-[#292927] dark:bg-[#f4f3ee] dark:hover:bg-[#e5e2dc] text-[#faf9f6] dark:text-[#141413] transition-colors"
           >
-            Buka Halaman Privat (Tahap 1)
+            Buka Halaman Masuk (Tahap 1)
           </a>
         </div>
       </section>
@@ -123,10 +123,10 @@
               Login Google Tahap 2
             </button>
             <a
-              href="./private.html"
+              href="./login.html"
               class="inline-flex items-center justify-center px-4 py-3 text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c] transition-colors"
             >
-              Kembali ke Privat
+              Kembali ke Akun
             </a>
           </div>
         </div>
@@ -160,8 +160,8 @@
             <button type="button" id="admin-refresh-btn" class="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c]">
               Segarkan Data
             </button>
-            <a href="./private.html" class="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c]">
-              Kembali ke Catatan Privat
+            <a href="./login.html" class="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] hover:border-[#78716c]">
+              Kembali ke Akun &amp; Akses
             </a>
           </div>
         </div>
@@ -170,6 +170,9 @@
         <div class="flex flex-wrap gap-2 border-b border-[#e5e2dc] dark:border-[#2a2a26] pb-3">
           <button type="button" data-tab="works" class="admin-tab-btn px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#141413] text-[#faf9f6] dark:bg-[#f4f3ee] dark:text-[#141413]">
             Karya &amp; Proyek
+          </button>
+          <button type="button" data-tab="library" class="admin-tab-btn px-4 py-2 text-xs sm:text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] text-[#57534e] dark:text-[#a8a29e]">
+            Perpustakaan (Drive)
           </button>
           <button type="button" data-tab="cv" class="admin-tab-btn px-4 py-2 text-xs sm:text-sm font-medium rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] text-[#57534e] dark:text-[#a8a29e]">
             Riwayat CV (Summary)
@@ -241,9 +244,18 @@
               </div>
               <div id="w-links-wrap" class="space-y-2"></div>
             </div>
-            <div class="flex flex-wrap gap-4 pt-1 text-xs">
-              <label class="inline-flex items-center gap-2"><input type="checkbox" id="w-pick" /> Pilihan Rekruter (Summary)</label>
-              <label class="inline-flex items-center gap-2"><input type="checkbox" id="w-priv" /> Catatan Privat</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end pt-1">
+              <div>
+                <label for="w-visibility" class="block text-xs font-medium mb-1">Tingkat Akses</label>
+                <select id="w-visibility" class="w-full px-3 py-2 text-xs font-medium rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] outline-none focus:border-[#111111] dark:focus:border-[#f5f5f4]">
+                  <option value="public">Umum (Terbuka)</option>
+                  <option value="password">Tamu (Password Tamu)</option>
+                  <option value="rekan">Rekan (Password Rekan)</option>
+                  <option value="keluarga">Keluarga (Password Keluarga)</option>
+                  <option value="personal">Personal (Pemilik)</option>
+                </select>
+              </div>
+              <label class="inline-flex items-center gap-2 pb-2 text-xs"><input type="checkbox" id="w-pick" /> Pilihan Rekruter (Summary)</label>
             </div>
             <div class="flex gap-2 pt-2">
               <button type="submit" id="w-submit-btn" class="flex-1 py-2.5 text-sm font-medium rounded-lg bg-[#141413] dark:bg-[#f4f3ee] text-[#faf9f6] dark:text-[#141413]">Simpan Karya</button>
@@ -254,6 +266,85 @@
           <div class="lg:col-span-7 surface-card rounded-xl p-5 space-y-3">
             <h2 class="font-editorial text-lg font-semibold">Daftar Karya (<span id="works-count">0</span>)</h2>
             <div id="work-list" class="space-y-2.5 max-h-[720px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: LIBRARY (GOOGLE DRIVE) -->
+        <div id="tab-library" class="admin-panel hidden space-y-5">
+          <div class="surface-card rounded-xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-editorial text-lg font-semibold">Sinkronisasi Folder Google Drive</h2>
+                <p id="admin-drive-conn-state" class="text-xs text-[#737373] dark:text-[#a3a3a3]">Belum terhubung di sesi ini</p>
+              </div>
+              <button
+                type="button"
+                id="admin-drive-connect-btn"
+                class="inline-flex items-center justify-center gap-2.5 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#ffffff] dark:bg-[#131314] text-[#1f1f1f] dark:text-[#e3e3e3] border border-[#dadce0] dark:border-[#8e918f] hover:bg-[#f8f9fa] dark:hover:bg-[#1f1f21] transition-colors whitespace-nowrap"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.26-2.08 3.58-5.15 3.58-8.84z" />
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24z" />
+                  <path fill="#FBBC05" d="M5.27 14.27a7.2 7.2 0 0 1 0-4.54v-3.1H1.27a12 12 0 0 0 0 10.74l4-3.1z" />
+                  <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.63l4 3.1C6.22 6.88 8.87 4.77 12 4.77z" />
+                </svg>
+                <span id="admin-drive-connect-label">Hubungkan Google Drive</span>
+              </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="lib-folder-input"
+                type="text"
+                placeholder="Tempel link atau ID folder induk Google Drive..."
+                class="flex-1 px-3.5 py-2 text-xs font-mono-tabular rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] outline-none focus:border-[#111111] dark:focus:border-[#f5f5f4]"
+              />
+              <button
+                type="button"
+                id="lib-scan-btn"
+                class="px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#111111] hover:bg-[#262626] dark:bg-[#f5f5f4] dark:hover:bg-[#e5e5e5] text-[#ffffff] dark:text-[#111111] transition-colors whitespace-nowrap"
+              >
+                Pindai Semua Sub-Folder
+              </button>
+            </div>
+            <p id="lib-status" class="text-xs text-[#525252] dark:text-[#a3a3a3]">
+              File baru otomatis berstatus Personal (tersembunyi). Pilih Tamu, Rekan, atau Keluarga untuk mengunci dengan password berbeda, atau Umum agar terbuka.
+            </p>
+          </div>
+
+          <div class="surface-card rounded-xl p-5 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center gap-3">
+              <input
+                id="lib-search-input"
+                type="search"
+                placeholder="Cari nama file atau folder..."
+                class="flex-1 px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] outline-none focus:border-[#111111] dark:focus:border-[#f5f5f4]"
+              />
+              <select
+                id="lib-folder-filter"
+                aria-label="Filter berdasarkan folder"
+                class="px-3 py-2 text-xs sm:text-sm rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#e5e2dc] dark:border-[#2a2a26] max-w-xs"
+              >
+                <option value="__all__">Semua Folder (0)</option>
+              </select>
+              <span id="lib-admin-count" class="text-xs font-mono-tabular text-[#737373] dark:text-[#a3a3a3] whitespace-nowrap">0 / 0 file</span>
+            </div>
+
+            <div id="lib-bulk-wrap" class="hidden flex flex-wrap items-center gap-2 pt-2 border-t border-[#e5e2dc] dark:border-[#2a2a26] text-xs">
+              <span class="text-[#525252] dark:text-[#a3a3a3]">Ubah semua file di folder terpilih ke:</span>
+              <select id="lib-bulk-tier" class="px-2.5 py-1.5 text-xs rounded-lg bg-[#ffffff] dark:bg-[#1e1e1b] border border-[#d4d4d4] dark:border-[#333333]">
+                <option value="public">Umum</option>
+                <option value="password">Tamu</option>
+                <option value="rekan">Rekan</option>
+                <option value="keluarga">Keluarga</option>
+                <option value="personal">Personal</option>
+              </select>
+              <button type="button" id="lib-bulk-apply-btn" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#111111] dark:border-[#f5f5f4]">
+                Terapkan ke Folder Ini
+              </button>
+            </div>
+
+            <div id="lib-items-list" class="space-y-2.5 max-h-[640px] overflow-y-auto pr-1"></div>
           </div>
         </div>
 

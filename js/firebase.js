@@ -20,12 +20,13 @@ import {
 
 export const ADMIN_EMAIL = 'fellixadebayo@gmail.com';
 export const GUEST_VIEWER_EMAIL = 'tamu@fellix.id';
+export const TIER_EMAILS = {
+  password: 'tamu@fellix.id',
+  rekan: 'rekan@fellix.id',
+  keluarga: 'keluarga@fellix.id',
+};
+export const DRIVE_METADATA_SCOPE = 'https://www.googleapis.com/auth/drive.metadata.readonly';
 
-/**
- * TEMPELKAN firebaseConfig PROJECT FIREBASE SPARK PRIBADI ANDA DI SINI
- * saat website di-deploy ke GitHub Pages (https://fellixadebayo-eng.github.io).
- * Biarkan nilai placeholder di bawah ini jika masih memakai firebase-applet-config.json bawaan pratinjau.
- */
 export const MANUAL_FIREBASE_CONFIG = {
   apiKey: 'AIzaSyDF-qoQNidNXdVXg9i2KnoTY7VYGTr-ygU',
   authDomain: 'portfolio-51bd1.firebaseapp.com',
@@ -48,6 +49,8 @@ export const OperationType = {
 let initPromise = null;
 let cachedServices = null;
 let connectionTested = false;
+// In-memory only OAuth access token (never saved to localStorage/sessionStorage)
+let cachedDriveAccessToken = null;
 
 function hasManualFirebaseConfig() {
   return (
@@ -116,12 +119,23 @@ export function isAuthorizedAdmin(user) {
   );
 }
 
+export function getAccessTier(user) {
+  if (isAuthorizedAdmin(user)) return 'personal';
+  const email = String(user?.email || '').trim().toLowerCase();
+  for (const [tier, mappedEmail] of Object.entries(TIER_EMAILS)) {
+    if (email === mappedEmail) return tier;
+  }
+  return 'public';
+}
+
 export function isPrivateViewer(user) {
-  if (isAuthorizedAdmin(user)) return true;
-  return Boolean(
-    user &&
-      String(user.email || '').trim().toLowerCase() === GUEST_VIEWER_EMAIL
-  );
+  return getAccessTier(user) !== 'public';
+}
+
+export function canUserReadTier(userTier, itemVisibility) {
+  if (itemVisibility === 'public') return true;
+  if (userTier === 'personal') return true;
+  return userTier === itemVisibility;
 }
 
 const VAULT_STEP1_KEY = 'dg_vault_step1_uid';
@@ -162,14 +176,48 @@ export function clearSecuritySessionFlags() {
   } catch {}
 }
 
+export function getDriveAccessToken() {
+  return cachedDriveAccessToken;
+}
+
+export function clearDriveAccessToken() {
+  cachedDriveAccessToken = null;
+}
+
+export async function requestDriveAccessToken() {
+  const { auth } = await initFirebase();
+  const driveProvider = new GoogleAuthProvider();
+  driveProvider.addScope(DRIVE_METADATA_SCOPE);
+  driveProvider.setCustomParameters({ prompt: 'consent select_account' });
+
+  const result = auth.currentUser && isAuthorizedAdmin(auth.currentUser)
+    ? await reauthenticateWithPopup(auth.currentUser, driveProvider)
+    : await signInWithPopup(auth, driveProvider);
+
+  const credential = GoogleAuthProvider.credentialFromResult(result);
+  if (!credential?.accessToken) {
+    throw new Error('Token akses Google Drive tidak diterima. Silakan coba lagi.');
+  }
+  cachedDriveAccessToken = credential.accessToken;
+  return cachedDriveAccessToken;
+}
+
 export async function signInWithGoogle() {
   const { auth, googleProvider } = await initFirebase();
   return signInWithPopup(auth, googleProvider);
 }
 
-export async function signInPrivateGuest(password) {
+export async function signInForAccessTier(tier, password) {
+  const mappedEmail = TIER_EMAILS[String(tier || '').trim().toLowerCase()];
+  if (!mappedEmail) {
+    throw new Error('Tingkat akses password tidak dikenal.');
+  }
   const { auth } = await initFirebase();
-  return signInWithEmailAndPassword(auth, GUEST_VIEWER_EMAIL, String(password || ''));
+  return signInWithEmailAndPassword(auth, mappedEmail, String(password || ''));
+}
+
+export async function signInPrivateGuest(password) {
+  return signInForAccessTier('password', password);
 }
 
 export async function reauthenticateAdmin() {
@@ -181,6 +229,7 @@ export async function reauthenticateAdmin() {
 }
 
 export async function logOutAdmin() {
+  clearDriveAccessToken();
   clearSecuritySessionFlags();
   const { auth } = await initFirebase();
   return signOut(auth);
@@ -188,7 +237,12 @@ export async function logOutAdmin() {
 
 export async function subscribeAuth(callback) {
   const { auth } = await initFirebase();
-  return onAuthStateChanged(auth, callback);
+  return onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      cachedDriveAccessToken = null;
+    }
+    callback(user);
+  });
 }
 
 export function handleFirestoreError(error, operationType, path) {
