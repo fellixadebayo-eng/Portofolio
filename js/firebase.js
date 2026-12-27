@@ -17,6 +17,7 @@ import {
   getDocFromServer,
   getFirestore,
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+import { getGroupEmail, getPasswordGroups } from './museum.js';
 
 export const ADMIN_EMAIL = 'fellixadebayo@gmail.com';
 export const GUEST_VIEWER_EMAIL = 'tamu@fellix.id';
@@ -122,6 +123,10 @@ export function isAuthorizedAdmin(user) {
 export function getAccessTier(user) {
   if (isAuthorizedAdmin(user)) return 'personal';
   const email = String(user?.email || '').trim().toLowerCase();
+  if (!email) return 'public';
+  for (const g of getPasswordGroups()) {
+    if (email === String(g.email || '').trim().toLowerCase()) return g.id;
+  }
   for (const [tier, mappedEmail] of Object.entries(TIER_EMAILS)) {
     if (email === mappedEmail) return tier;
   }
@@ -208,7 +213,8 @@ export async function signInWithGoogle() {
 }
 
 export async function signInForAccessTier(tier, password) {
-  const mappedEmail = TIER_EMAILS[String(tier || '').trim().toLowerCase()];
+  const key = String(tier || '').trim().toLowerCase();
+  const mappedEmail = getGroupEmail(key) || TIER_EMAILS[key];
   if (!mappedEmail) {
     throw new Error('Tingkat akses password tidak dikenal.');
   }

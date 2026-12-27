@@ -54,17 +54,54 @@ async function driveApiFetch(url, accessToken) {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
   if (res.status === 401) {
-    const err = new Error('Sesi akses Google Drive berakhir. Klik Hubungkan Google Drive lagi.');
+    const err = new Error('Sesi akses Google Drive berakhir. Klik Perbarui Izin Google Drive lagi.');
     err.code = 'DRIVE_UNAUTHORIZED';
     throw err;
   }
-  if (res.status === 403) {
-    const err = new Error('Izin membaca folder Google Drive ditolak. Pastikan folder dapat diakses akun Google Anda.');
-    err.code = 'DRIVE_FORBIDDEN';
-    throw err;
-  }
   if (!res.ok) {
-    throw new Error(`Gagal membaca Google Drive (HTTP ${res.status}).`);
+    let reason = '';
+    let apiMessage = '';
+    try {
+      const body = await res.json();
+      apiMessage = String(body?.error?.message || '').trim();
+      reason = String(
+        body?.error?.errors?.[0]?.reason ||
+          body?.error?.details?.[0]?.reason ||
+          body?.error?.status ||
+          ''
+      ).trim();
+    } catch {
+      // Ignore non-JSON error body
+    }
+
+    if (res.status === 403) {
+      const lower = `${reason} ${apiMessage}`.toLowerCase();
+      if (lower.includes('accessnotconfigured') || lower.includes('service_disabled') || lower.includes('has not been used in project')) {
+        const err = new Error(
+          'Google Drive API belum diaktifkan di Google Cloud project Firebase Anda (portfolio-51bd1). Aktifkan "Google Drive API" di Google Cloud Console lalu coba lagi.'
+        );
+        err.code = 'DRIVE_API_DISABLED';
+        throw err;
+      }
+      if (lower.includes('insufficientpermissions') || lower.includes('insufficient_scope') || lower.includes('insufficient authentication scopes')) {
+        const err = new Error(
+          'Izin baca daftar file Google Drive tidak diberikan saat login. Klik "Perbarui Izin Google Drive" dan pastikan kotak centang Google Drive diizinkan.'
+        );
+        err.code = 'DRIVE_SCOPE_MISSING';
+        throw err;
+      }
+      const detail = apiMessage ? ` (${apiMessage})` : '';
+      const err = new Error(
+        `Izin membaca folder Google Drive ditolak${detail}. Pastikan akun Google yang terhubung memiliki akses ke folder tersebut.`
+      );
+      err.code = 'DRIVE_FORBIDDEN';
+      throw err;
+    }
+
+    const err = new Error(
+      `Gagal membaca Google Drive (HTTP ${res.status})${apiMessage ? `: ${apiMessage}` : '.'}`
+    );
+    throw err;
   }
   return res.json();
 }
@@ -115,7 +152,14 @@ export async function fetchDriveFolderTree(rootFolderInput, accessToken, onProgr
     }
     if (meta.name) rootName = String(meta.name).trim();
   } catch (err) {
-    if (err.code === 'DRIVE_UNAUTHORIZED' || err.code === 'DRIVE_FORBIDDEN') throw err;
+    if (
+      err.code === 'DRIVE_UNAUTHORIZED' ||
+      err.code === 'DRIVE_FORBIDDEN' ||
+      err.code === 'DRIVE_API_DISABLED' ||
+      err.code === 'DRIVE_SCOPE_MISSING'
+    ) {
+      throw err;
+    }
     if (String(err.message || '').includes('bukan folder')) throw err;
   }
 

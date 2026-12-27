@@ -27,22 +27,32 @@ service cloud.firestore {
         && request.auth.token.email == 'fellixadebayo@gmail.com';
     }
 
-    function isPasswordTierEmail(tier, email) {
-      return (tier == 'password' && email == 'tamu@fellix.id')
-        || (tier == 'rekan' && email == 'rekan@fellix.id')
-        || (tier == 'keluarga' && email == 'keluarga@fellix.id');
+    function isDynamicGroupMember(visibility) {
+      return isSignedIn()
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && visibility is string
+        && !(visibility in ['public', 'personal'])
+        && visibility.matches('^[a-z0-9_-]{2,40}$')
+        && exists(/databases/$(database)/documents/access_groups/$(visibility))
+        && get(/databases/$(database)/documents/access_groups/$(visibility)).data.email == request.auth.token.email;
     }
 
     function canReadVisibility(visibility) {
       return visibility == 'public'
         || isAdmin()
-        || (isSignedIn()
-          && request.auth.token.firebase.sign_in_provider == 'password'
-          && isPasswordTierEmail(visibility, request.auth.token.email));
+        || isDynamicGroupMember(visibility);
     }
 
     function isValidVisibility(val) {
-      return val is string && val in ['public', 'password', 'rekan', 'keluarga', 'personal'];
+      return val is string && val.matches('^[a-z0-9_-]{2,40}$');
+    }
+
+    function isValidCatalogVisibility(val) {
+      return isValidVisibility(val) && val != 'personal';
+    }
+
+    function isValidLockedVisibility(val) {
+      return isValidVisibility(val) && !(val in ['public', 'personal']);
     }
 
     function isPublicWork(data) {
@@ -155,6 +165,7 @@ service cloud.firestore {
           'name',
           'mimeType',
           'folderPath',
+          'category',
           'rootFolderId',
           'webViewLink',
           'modifiedTime',
@@ -168,6 +179,7 @@ service cloud.firestore {
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 300
         && data.mimeType is string && data.mimeType.size() <= 160
         && data.folderPath is string && data.folderPath.size() <= 500
+        && (!('category' in data) || (data.category is string && data.category.size() <= 80))
         && (!('rootFolderId' in data) || (data.rootFolderId is string && data.rootFolderId.size() <= 128))
         && data.webViewLink is string && data.webViewLink.size() <= 1000 && data.webViewLink.matches('^https://.*')
         && (!('modifiedTime' in data) || (data.modifiedTime is string && data.modifiedTime.size() <= 40))
@@ -192,6 +204,7 @@ service cloud.firestore {
           'name',
           'mimeType',
           'folderPath',
+          'category',
           'modifiedTime',
           'sizeBytes',
           'visibility',
@@ -201,9 +214,10 @@ service cloud.firestore {
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 300
         && data.mimeType is string && data.mimeType.size() <= 160
         && data.folderPath is string && data.folderPath.size() <= 500
+        && (!('category' in data) || (data.category is string && data.category.size() <= 80))
         && (!('modifiedTime' in data) || (data.modifiedTime is string && data.modifiedTime.size() <= 40))
         && (!('sizeBytes' in data) || (data.sizeBytes is number && data.sizeBytes >= 0))
-        && data.visibility is string && data.visibility in ['public', 'password', 'rekan', 'keluarga']
+        && isValidCatalogVisibility(data.visibility)
         && data.updatedAt is timestamp;
     }
 
@@ -230,7 +244,7 @@ service cloud.firestore {
         && data.kategori is string && data.kategori.size() >= 1 && data.kategori.size() <= 120
         && (!('subCategory' in data) || (data.subCategory is string && data.subCategory.size() <= 80))
         && data.tipe_media is string && data.tipe_media in ['image', 'gallery', 'app_demo', 'document', 'article']
-        && data.visibility is string && data.visibility in ['password', 'rekan', 'keluarga']
+        && isValidLockedVisibility(data.visibility)
         && data.updatedAt is timestamp;
     }
 
@@ -268,6 +282,25 @@ service cloud.firestore {
         && (!('deskripsi_singkat' in data) || (data.deskripsi_singkat is string && data.deskripsi_singkat.size() <= 8000))
         && (!('sort_order' in data) || (data.sort_order is number))
         && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAccessGroup(data) {
+      return data.keys().hasAll(['id', 'label', 'email', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'label', 'email', 'updatedAt'])
+        && data.id is string && data.id.matches('^[a-z0-9_-]{2,40}$')
+        && !(data.id in ['public', 'personal'])
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 60
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLibraryCategory(data) {
+      return data.keys().hasAll(['id', 'name', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'updatedAt'])
+        && data.id is string && data.id.matches('^[a-z0-9_-]{2,60}$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
         && data.updatedAt is timestamp;
     }
 
@@ -312,6 +345,17 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(profileId);
     }
 
+    match /access_groups/{groupId} {
+      allow get: if isValidId(groupId);
+      allow list: if true;
+      allow create, update: if isAdmin()
+        && isValidId(groupId)
+        && isValidAccessGroup(incoming())
+        && incoming().id == groupId
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(groupId);
+    }
+
     match /works/{workId} {
       allow get: if isValidId(workId) && canReadWork(existing());
       allow list: if canReadWork(existing());
@@ -343,13 +387,24 @@ service cloud.firestore {
     }
 
     match /works_catalog/{workId} {
-      allow get: if isValidId(workId) && (existing().visibility in ['password', 'rekan', 'keluarga'] || isAdmin());
-      allow list: if existing().visibility in ['password', 'rekan', 'keluarga'] || isAdmin();
+      allow get: if isValidId(workId);
+      allow list: if true;
       allow create, update: if isAdmin()
         && isValidId(workId)
         && isValidWorkCatalog(incoming())
         && incoming().updatedAt == request.time;
       allow delete: if isAdmin() && isValidId(workId);
+    }
+
+    match /library_categories/{catId} {
+      allow get: if isValidId(catId);
+      allow list: if true;
+      allow create, update: if isAdmin()
+        && isValidId(catId)
+        && isValidLibraryCategory(incoming())
+        && incoming().id == catId
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(catId);
     }
 
     match /library_items/{itemId} {
@@ -369,6 +424,7 @@ service cloud.firestore {
           'name',
           'mimeType',
           'folderPath',
+          'category',
           'rootFolderId',
           'webViewLink',
           'modifiedTime',
@@ -381,8 +437,8 @@ service cloud.firestore {
     }
 
     match /library_catalog/{itemId} {
-      allow get: if isValidId(itemId) && (existing().visibility in ['public', 'password', 'rekan', 'keluarga'] || isAdmin());
-      allow list: if existing().visibility in ['public', 'password', 'rekan', 'keluarga'] || isAdmin();
+      allow get: if isValidId(itemId);
+      allow list: if true;
       allow create, update: if isAdmin()
         && isValidId(itemId)
         && isValidLibraryCatalog(incoming())

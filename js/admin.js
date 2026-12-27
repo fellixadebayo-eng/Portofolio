@@ -28,8 +28,13 @@ import {
 import {
   initAdminLibraryTab,
   refreshAdminLibraryList,
+  rerenderAdminLibraryList,
   syncAdminLibraryProfile,
 } from './admin-library.js';
+import {
+  initAdminGroupsSection,
+  refreshAdminAccessGroups,
+} from './admin-groups.js';
 import { initThemeToggle } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
@@ -87,6 +92,7 @@ async function refreshDashboard() {
   try {
     const bundle = await loadAdminBundle();
     state = { works: bundle.works, cv: bundle.cvEntries, profile: bundle.profile };
+    await refreshAdminAccessGroups();
     renderDashboardLists();
     syncAdminLibraryProfile(state.profile);
     await refreshAdminLibraryList();
@@ -238,6 +244,10 @@ async function init() {
   updateCvFormLabels();
   wireDashboardEvents();
   initAdminLibraryTab();
+  initAdminGroupsSection(() => {
+    renderDashboardLists();
+    rerenderAdminLibraryList();
+  });
 
   $('google-login-btn').onclick = async () => {
     const errEl = $('admin-login-error');

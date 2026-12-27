@@ -1,3 +1,4 @@
+import { loadAccessGroups } from './access-groups.js';
 import { formatDateID, sanitizeUrl } from './config.js';
 import { formatFileSize, getFriendlyFileType } from './drive.js';
 import { canUserReadTier, getAccessTier, logOutAdmin, subscribeAuth } from './firebase.js';
@@ -17,7 +18,24 @@ let currentTier = 'public';
 let driveItems = [];
 let noteItems = [];
 let activeFolder = '__all__';
+let activeExt = '__all__';
 let pendingOpenItemId = null;
+
+function extractFileExtLabel(name, mimeType, kind) {
+  if (kind === 'note') return 'Catatan';
+  const m = String(mimeType || '').toLowerCase();
+  if (m === 'application/vnd.google-apps.document') return 'Google Docs';
+  if (m === 'application/vnd.google-apps.spreadsheet') return 'Google Sheets';
+  if (m === 'application/vnd.google-apps.presentation') return 'Google Slides';
+  if (m === 'application/vnd.google-apps.form') return 'Google Forms';
+  const cleanName = String(name || '').trim();
+  const dot = cleanName.lastIndexOf('.');
+  if (dot > 0 && dot < cleanName.length - 1) {
+    const ext = cleanName.slice(dot + 1).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (ext.length >= 2 && ext.length <= 6) return `.${ext}`;
+  }
+  return getFriendlyFileType(mimeType);
+}
 
 function setError(message = '') {
   const box = $('lib-error-box');
@@ -51,8 +69,9 @@ function getCombinedEntries() {
       kind: 'note',
       id: w.id,
       title: w.judul,
-      folderPath: w.subCategory ? `Catatan / ${w.subCategory}` : 'Catatan & Tulisan',
+      categoryLabel: w.subCategory || 'Catatan',
       fileType: 'Catatan',
+      extKey: 'Catatan',
       modifiedDate: w.tanggal || '',
       sizeLabel: '',
       visibility: w.visibility || (w.is_private ? 'password' : 'public'),
@@ -64,12 +83,14 @@ function getCombinedEntries() {
   const mappedDrive = driveItems.map((d) => {
     const safeUrl = sanitizeUrl(d.webViewLink || '');
     const locked = !canUserReadTier(currentTier, d.visibility) || !safeUrl;
+    const extKey = extractFileExtLabel(d.name, d.mimeType, 'drive');
     return {
       kind: 'drive',
       id: d.id,
       title: d.name,
-      folderPath: d.folderPath || 'Perpustakaan',
+      categoryLabel: d.category || 'Umum',
       fileType: getFriendlyFileType(d.mimeType),
+      extKey,
       modifiedDate: (d.modifiedTime || '').slice(0, 10),
       sizeLabel: formatFileSize(d.sizeBytes),
       visibility: d.visibility || 'public',
@@ -79,8 +100,8 @@ function getCombinedEntries() {
   });
 
   return [...mappedNotes, ...mappedDrive].sort((a, b) => {
-    const fCmp = a.folderPath.localeCompare(b.folderPath);
-    return fCmp !== 0 ? fCmp : a.title.localeCompare(b.title);
+    const cCmp = a.categoryLabel.localeCompare(b.categoryLabel);
+    return cCmp !== 0 ? cCmp : a.title.localeCompare(b.title);
   });
 }
 
@@ -89,18 +110,18 @@ function renderFolderTabs(entries) {
   if (!nav) return;
   nav.innerHTML = '';
 
-  const folderSet = new Set();
+  const catSet = new Set();
   for (const item of entries) {
-    if (item.folderPath) folderSet.add(item.folderPath);
+    if (item.categoryLabel) catSet.add(item.categoryLabel);
   }
-  const folders = Array.from(folderSet).sort((a, b) => a.localeCompare(b));
+  const cats = Array.from(catSet).sort((a, b) => a.localeCompare(b));
 
-  if (activeFolder !== '__all__' && !folderSet.has(activeFolder)) {
+  if (activeFolder !== '__all__' && !catSet.has(activeFolder)) {
     activeFolder = '__all__';
   }
 
-  const tabs = [{ key: '__all__', label: 'Semua Folder' }].concat(
-    folders.map((folder) => ({ key: folder, label: folder }))
+  const tabs = [{ key: '__all__', label: 'Semua Kategori' }].concat(
+    cats.map((cat) => ({ key: cat, label: cat }))
   );
 
   for (const tab of tabs) {
@@ -130,6 +151,32 @@ function triggerUnlockForItem(item) {
   });
 }
 
+function renderExtFilterOptions(entries) {
+  const sel = $('lib-ext-filter');
+  if (!sel) return;
+  const counts = new Map();
+  for (const item of entries) {
+    const key = item.extKey || item.fileType || 'Lainnya';
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  const exts = Array.from(counts.keys()).sort((a, b) => a.localeCompare(b));
+  if (activeExt !== '__all__' && !counts.has(activeExt)) activeExt = '__all__';
+
+  sel.innerHTML = '';
+  const allOpt = document.createElement('option');
+  allOpt.value = '__all__';
+  allOpt.textContent = `Semua Ekstensi (${entries.length})`;
+  sel.appendChild(allOpt);
+
+  for (const ext of exts) {
+    const opt = document.createElement('option');
+    opt.value = ext;
+    opt.textContent = `${ext} (${counts.get(ext)})`;
+    sel.appendChild(opt);
+  }
+  sel.value = activeExt;
+}
+
 function renderList(entries) {
   const listEl = $('lib-content-list');
   const countEl = $('lib-result-count');
@@ -137,9 +184,10 @@ function renderList(entries) {
 
   const query = ($('lib-search-input')?.value || '').trim().toLowerCase();
   const filtered = entries.filter((item) => {
-    if (activeFolder !== '__all__' && item.folderPath !== activeFolder) return false;
+    if (activeFolder !== '__all__' && item.categoryLabel !== activeFolder) return false;
+    if (activeExt !== '__all__' && (item.extKey || item.fileType) !== activeExt) return false;
     if (query) {
-      const hay = `${item.title} ${item.folderPath} ${item.fileType}`.toLowerCase();
+      const hay = `${item.title} ${item.categoryLabel} ${item.fileType} ${item.extKey || ''}`.toLowerCase();
       if (!hay.includes(query)) return false;
     }
     return true;
@@ -162,7 +210,7 @@ function renderList(entries) {
     sub.textContent =
       entries.length === 0
         ? 'Dokumen yang ditambahkan pemilik akan muncul di sini sesuai hak aksesnya.'
-        : 'Coba pilih folder lain atau ubah kata kunci pencarian.';
+        : 'Coba pilih kategori lain atau ubah kata kunci pencarian.';
     empty.append(title, sub);
     listEl.appendChild(empty);
     return;
@@ -188,9 +236,9 @@ function renderList(entries) {
     const sep1 = document.createElement('span');
     sep1.setAttribute('aria-hidden', 'true');
     sep1.textContent = '·';
-    const folderSpan = document.createElement('span');
-    folderSpan.textContent = item.folderPath;
-    meta.append(sep1, folderSpan);
+    const catSpan = document.createElement('span');
+    catSpan.textContent = item.categoryLabel;
+    meta.append(sep1, catSpan);
 
     if (item.modifiedDate) {
       const sep2 = document.createElement('span');
@@ -381,6 +429,7 @@ async function loadLibraryData(tier) {
 
   const combined = getCombinedEntries();
   renderFolderTabs(combined);
+  renderExtFilterOptions(combined);
   renderList(combined);
 
   if (pendingOpenItemId) {
@@ -394,7 +443,7 @@ async function loadLibraryData(tier) {
   }
 }
 
-function init() {
+async function init() {
   initThemeToggle();
 
   const searchInput = $('lib-search-input');
@@ -402,10 +451,20 @@ function init() {
     searchInput.addEventListener('input', () => renderList(getCombinedEntries()));
   }
 
+  const extSelect = $('lib-ext-filter');
+  if (extSelect) {
+    extSelect.addEventListener('change', () => {
+      activeExt = extSelect.value || '__all__';
+      renderList(getCombinedEntries());
+    });
+  }
+
   const logoutBtn = $('lib-logout-btn');
   if (logoutBtn) {
     logoutBtn.onclick = () => logOutAdmin().catch(() => {});
   }
+
+  await loadAccessGroups().catch(() => {});
 
   subscribeAuth(async (user) => {
     currentTier = getAccessTier(user);

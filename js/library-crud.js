@@ -30,6 +30,7 @@ export function normalizeLibraryItem(raw, docId = '') {
     name: String(raw.name || 'Tanpa Nama').trim(),
     mimeType: String(raw.mimeType || 'application/octet-stream').trim(),
     folderPath: String(raw.folderPath || 'Perpustakaan').trim(),
+    category: String(raw.category || 'Umum').trim() || 'Umum',
     rootFolderId: String(raw.rootFolderId || '').trim(),
     webViewLink: sanitizeUrl(String(raw.webViewLink || '')) || '',
     modifiedTime: String(raw.modifiedTime || '').trim(),
@@ -51,6 +52,7 @@ async function syncLibraryCatalog(id, data) {
     name: String(data.name || 'Tanpa Nama').trim().slice(0, 300),
     mimeType: String(data.mimeType || 'application/octet-stream').trim().slice(0, 160),
     folderPath: String(data.folderPath || 'Perpustakaan').trim().slice(0, 500),
+    category: String(data.category || 'Umum').trim().slice(0, 80) || 'Umum',
     modifiedTime: String(data.modifiedTime || '').trim().slice(0, 40),
     sizeBytes: Math.max(0, Number(data.sizeBytes || 0) || 0),
     visibility: data.visibility,
@@ -71,6 +73,7 @@ export async function loadLibraryCatalog() {
         name: String(raw.name || 'Tanpa Nama').trim(),
         mimeType: String(raw.mimeType || 'application/octet-stream').trim(),
         folderPath: String(raw.folderPath || 'Perpustakaan').trim(),
+        category: String(raw.category || 'Umum').trim() || 'Umum',
         modifiedTime: String(raw.modifiedTime || '').trim(),
         sizeBytes: Math.max(0, Number(raw.sizeBytes || 0) || 0),
         visibility: normalizeVisibility(raw.visibility, true),
@@ -86,24 +89,30 @@ export async function loadLibraryCatalog() {
 export async function loadLibraryItemsForTier(tier) {
   const { db } = await initFirebase();
   try {
-    let q;
+    let docs = [];
     if (tier === 'personal') {
-      q = query(collection(db, 'library_items'), limit(500));
+      const snap = await getDocs(query(collection(db, 'library_items'), limit(500)));
+      docs = snap.docs;
     } else if (isPasswordTier(tier)) {
-      q = query(
-        collection(db, 'library_items'),
-        where('visibility', 'in', ['public', tier]),
-        limit(400)
-      );
+      const [pubSnap, tierSnap] = await Promise.all([
+        getDocs(query(collection(db, 'library_items'), where('visibility', '==', 'public'), limit(300))),
+        getDocs(query(collection(db, 'library_items'), where('visibility', '==', tier), limit(300))),
+      ]);
+      const seen = new Map();
+      for (const d of pubSnap.docs) seen.set(d.id, d);
+      for (const d of tierSnap.docs) seen.set(d.id, d);
+      docs = Array.from(seen.values());
     } else {
-      q = query(collection(db, 'library_items'), where('visibility', '==', 'public'), limit(300));
+      const snap = await getDocs(
+        query(collection(db, 'library_items'), where('visibility', '==', 'public'), limit(300))
+      );
+      docs = snap.docs;
     }
-    const snap = await getDocs(q);
-    return snap.docs
+    return docs
       .map((d) => normalizeLibraryItem(d.data(), d.id))
       .sort((a, b) => {
-        const fCmp = a.folderPath.localeCompare(b.folderPath);
-        return fCmp !== 0 ? fCmp : a.name.localeCompare(b.name);
+        const cCmp = a.category.localeCompare(b.category);
+        return cCmp !== 0 ? cCmp : a.name.localeCompare(b.name);
       });
   } catch (err) {
     handleFirestoreError(err, OperationType.LIST, 'library_items');
@@ -131,6 +140,7 @@ export async function saveLibraryItemToFirestore(raw) {
     name: String(raw.name || 'Tanpa Nama').trim().slice(0, 300),
     mimeType: String(raw.mimeType || 'application/octet-stream').trim().slice(0, 160),
     folderPath: String(raw.folderPath || 'Perpustakaan').trim().slice(0, 500),
+    category: String(raw.category || 'Umum').trim().slice(0, 80) || 'Umum',
     rootFolderId: String(raw.rootFolderId || '').trim().slice(0, 128),
     webViewLink: safeLink.slice(0, 1000),
     modifiedTime: String(raw.modifiedTime || '').trim().slice(0, 40),
@@ -174,6 +184,25 @@ export async function updateLibraryVisibility(id, visibility) {
       if (snap.exists()) {
         await syncLibraryCatalog(safeId, { ...snap.data(), visibility: cleanTier });
       }
+    }
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, `library_items/${safeId}`);
+  }
+}
+
+export async function updateLibraryCategory(id, category) {
+  const { db } = await initFirebase();
+  const safeId = buildSafeDocId(id);
+  const cleanCat = String(category || 'Umum').trim().slice(0, 80) || 'Umum';
+  try {
+    const ref = doc(db, 'library_items', safeId);
+    await updateDoc(ref, {
+      category: cleanCat,
+      updatedAt: serverTimestamp(),
+    });
+    const snap = await getDoc(ref);
+    if (snap.exists() && snap.data().visibility !== 'personal') {
+      await syncLibraryCatalog(safeId, { ...snap.data(), category: cleanCat });
     }
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `library_items/${safeId}`);

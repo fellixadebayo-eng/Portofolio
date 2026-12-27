@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dg-static-v4.4';
+const CACHE_NAME = 'dg-static-v4.7';
 
 const SHELL_ASSETS = [
   './',
@@ -13,6 +13,8 @@ const SHELL_ASSETS = [
   './js/config.js',
   './js/museum.js',
   './js/firebase.js',
+  './js/access-groups.js',
+  './js/library-categories.js',
   './js/drive.js',
   './js/library-crud.js',
   './js/cloudinary.js',
@@ -26,6 +28,7 @@ const SHELL_ASSETS = [
   './js/app.js',
   './js/library.js',
   './js/login.js',
+  './js/admin-groups.js',
   './js/admin-library.js',
   './js/admin-ui.js',
   './js/admin.js',

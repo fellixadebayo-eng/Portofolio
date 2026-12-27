@@ -12,6 +12,7 @@ import {
   wirePortfolioDropdown,
 } from './render.js';
 import { initThemeToggle } from './theme.js';
+import { loadAccessGroups } from './access-groups.js';
 import { getRoomDescription, getRoomSubtitle, isPasswordTier, resolveMuseumRoom } from './museum.js';
 import { getAccessTier, subscribeAuth } from './firebase.js';
 import { loadWorksCatalog, loadWorksForTier } from './firestore-crud.js';
@@ -303,11 +304,15 @@ function init() {
   refreshWorks(false);
 
   if (getPageKind() !== 'showcase') {
-    subscribeAuth(async (user) => {
-      currentAccessTier = getAccessTier(user);
-      await loadLockedAndUnlockedWorks(currentAccessTier);
-      applyFiltersAndRender();
-    }).catch(() => {});
+    loadAccessGroups()
+      .catch(() => {})
+      .finally(() => {
+        subscribeAuth(async (user) => {
+          currentAccessTier = getAccessTier(user);
+          await loadLockedAndUnlockedWorks(currentAccessTier);
+          applyFiltersAndRender();
+        }).catch(() => {});
+      });
   }
 }
 

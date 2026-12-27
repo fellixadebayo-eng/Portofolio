@@ -15,9 +15,16 @@ import {
   loadAllLibraryItemsAdmin,
   saveDriveFolderSetting,
   saveLibraryItemToFirestore,
+  updateLibraryCategory,
   updateLibraryVisibility,
 } from './library-crud.js';
-import { VISIBILITY_TIERS } from './museum.js';
+import {
+  deleteLibraryCategory,
+  getLibraryCategories,
+  loadLibraryCategories,
+  saveLibraryCategory,
+} from './library-categories.js';
+import { getAllVisibilityTiers } from './museum.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -96,7 +103,7 @@ function createVisibilitySelect(currentValue, onChange) {
   const sel = document.createElement('select');
   sel.className =
     'px-2.5 py-1.5 text-xs font-medium rounded-lg bg-[#ffffff] dark:bg-[#141414] border border-[#d4d4d4] dark:border-[#333333] text-[#111111] dark:text-[#f5f5f4] outline-none focus:border-[#111111] dark:focus:border-[#f5f5f4]';
-  for (const tier of VISIBILITY_TIERS) {
+  for (const tier of getAllVisibilityTiers()) {
     const opt = document.createElement('option');
     opt.value = tier.id;
     opt.textContent = tier.label;
@@ -105,6 +112,71 @@ function createVisibilitySelect(currentValue, onChange) {
   sel.value = currentValue || 'personal';
   sel.onchange = () => onChange(sel.value, sel);
   return sel;
+}
+
+function createCategorySelect(currentCategory, onChange) {
+  const sel = document.createElement('select');
+  sel.className =
+    'px-2.5 py-1.5 text-xs rounded-lg bg-[#ffffff] dark:bg-[#141414] border border-[#e5e2dc] dark:border-[#2a2a26] text-[#111111] dark:text-[#f5f5f4] outline-none focus:border-[#111111] dark:focus:border-[#f5f5f4]';
+  const cats = getLibraryCategories();
+  const list = currentCategory && !cats.includes(currentCategory) ? [...cats, currentCategory] : cats;
+  for (const cat of list) {
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = cat;
+    sel.appendChild(opt);
+  }
+  sel.value = currentCategory || 'Umum';
+  sel.onchange = () => onChange(sel.value, sel);
+  return sel;
+}
+
+function renderLibraryCategoriesManager() {
+  const wrap = $('lib-cats-list');
+  const bulkCat = $('lib-bulk-cat');
+  const cats = getLibraryCategories();
+
+  if (bulkCat) {
+    const prev = bulkCat.value || cats[0] || 'Umum';
+    bulkCat.innerHTML = '';
+    for (const c of cats) {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      bulkCat.appendChild(opt);
+    }
+    bulkCat.value = cats.includes(prev) ? prev : cats[0] || 'Umum';
+  }
+
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  for (const cat of cats) {
+    const item = document.createElement('div');
+    item.className =
+      'inline-flex items-center gap-2 px-3 py-1 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#ffffff] dark:bg-[#161614] text-xs';
+    const label = document.createElement('span');
+    label.textContent = cat;
+    item.appendChild(label);
+    if (cat !== 'Umum') {
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.textContent = '×';
+      rm.title = `Hapus kategori ${cat}`;
+      rm.className = 'text-[#737373] hover:text-red-600 dark:hover:text-red-400';
+      rm.onclick = async () => {
+        try {
+          await deleteLibraryCategory(cat);
+          renderLibraryCategoriesManager();
+          renderLibraryAdminList();
+          setLibStatus(`Kategori "${cat}" dihapus.`);
+        } catch (err) {
+          setLibStatus(`Gagal menghapus kategori: ${err.message}`, true);
+        }
+      };
+      item.appendChild(rm);
+    }
+    wrap.appendChild(item);
+  }
 }
 
 function renderLibraryAdminList() {
@@ -166,6 +238,22 @@ function renderLibraryAdminList() {
     const controls = document.createElement('div');
     controls.className = 'flex flex-wrap items-center gap-2 shrink-0';
 
+    const catSel = createCategorySelect(item.category, async (nextCat, selEl) => {
+      selEl.disabled = true;
+      try {
+        await updateLibraryCategory(item.id, nextCat);
+        item.category = nextCat;
+        setLibStatus(`Kategori "${item.name}" diubah ke ${nextCat}.`);
+      } catch (err) {
+        selEl.value = item.category || 'Umum';
+        setLibStatus(`Gagal memperbarui kategori: ${err.message}`, true);
+      } finally {
+        selEl.disabled = false;
+      }
+    });
+    catSel.setAttribute('aria-label', `Kategori untuk ${item.name}`);
+    controls.appendChild(catSel);
+
     const visSel = createVisibilitySelect(item.visibility, async (nextTier, selEl) => {
       selEl.disabled = true;
       try {
@@ -217,9 +305,15 @@ function renderLibraryAdminList() {
   }
 }
 
+export function rerenderAdminLibraryList() {
+  renderLibraryAdminList();
+}
+
 export async function refreshAdminLibraryList() {
   try {
+    await loadLibraryCategories();
     libraryItems = await loadAllLibraryItemsAdmin();
+    renderLibraryCategoriesManager();
     renderFolderFilterOptions();
     renderLibraryAdminList();
   } catch (err) {
@@ -270,9 +364,11 @@ async function handleScanDrive() {
       const f = result.files[i];
       const existing = existingMap.get(f.driveFileId);
       const visibility = existing ? existing.visibility : 'personal';
+      const category = existing ? existing.category || 'Umum' : 'Umum';
       await saveLibraryItemToFirestore({
         ...f,
         visibility,
+        category,
       });
       if (existing) updated += 1;
       else added += 1;
@@ -343,4 +439,39 @@ export function initAdminLibraryTab() {
   $('lib-search-input')?.addEventListener('input', renderLibraryAdminList);
   $('lib-folder-filter')?.addEventListener('change', renderLibraryAdminList);
   $('lib-bulk-apply-btn')?.addEventListener('click', handleBulkFolderVisibility);
+
+  $('lib-bulk-cat-btn')?.addEventListener('click', async () => {
+    const folder = $('lib-folder-filter')?.value || '__all__';
+    const targetCat = $('lib-bulk-cat')?.value || 'Umum';
+    if (folder === '__all__') return;
+    const targets = libraryItems.filter((x) => x.folderPath === folder);
+    if (!targets.length) return;
+    setLibStatus(`Mengubah kategori ${targets.length} file di "${folder}" ke ${targetCat}...`);
+    try {
+      for (const item of targets) {
+        await updateLibraryCategory(item.id, targetCat);
+        item.category = targetCat;
+      }
+      renderLibraryAdminList();
+      setLibStatus(`Kategori ${targets.length} file di "${folder}" diperbarui ke ${targetCat}.`);
+    } catch (err) {
+      setLibStatus(`Gagal memperbarui kategori massal: ${err.message}`, true);
+    }
+  });
+
+  $('lib-cat-add-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const inp = $('lib-cat-input');
+    const name = (inp?.value || '').trim();
+    if (!name) return;
+    try {
+      await saveLibraryCategory(name);
+      if (inp) inp.value = '';
+      renderLibraryCategoriesManager();
+      renderLibraryAdminList();
+      setLibStatus(`Kategori "${name}" ditambahkan.`);
+    } catch (err) {
+      setLibStatus(`Gagal menambah kategori: ${err.message}`, true);
+    }
+  });
 }
